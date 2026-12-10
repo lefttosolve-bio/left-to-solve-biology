@@ -66,6 +66,4 @@ gamma(2^i) >= C(2^i,2)/2 - i*2^(i-2) (Anderson et al., arXiv:1709.08119; Czabark
 Szekely, Electron. J. Combin. 31 (2024) P1.57; explicit values quoted there: gamma(8) = 9,
 gamma(16) >= 44, gamma(32) >= 208). Explicit lower bounds were published only for n = 2^i, and
 for any other n the desk's contract records the first certified value as the baseline.
-`24` is that first value for n = 12: with it, C(12,2)/2 - gamma(12) <= 9, inside
-the range [n/4, (n log2 n)/4] that the question asks about. The value is certified by one
-explicit tanglegram and an exact integer computation.
+`24` is that first value for n = 12: with it, C(12,2)/2 - gamma(12) <= 9, inside the range [n/4, (n log2 n)/4] that the question asks about. The value is certified by one explicit tanglegram and an exact integer computation.
