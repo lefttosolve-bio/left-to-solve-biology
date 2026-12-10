@@ -11,10 +11,16 @@ Independent exact-rational certification for:
    - Upper bound n_min <= 6: exact rational verification of Geneson's 6-neuron counterexample
      (arXiv:2607.21396) at (eps, delta) = (1/100, 29/2500), including all 63 nonempty principal
      minors and a positive control confirming our exclusion solver does not reject it.
-2. Question (b) — standard parameters (eps, delta) = (1/4, 1/2):
-   - Exact rational verification of a 10-neuron, 18-non-edge counterexample (building on #9)
-     featuring a universal clique vertex (zero incoming and zero outgoing non-edges) and a
-     7.6x wider Hurwitz stability margin (max Re lambda(−I + W) approx −0.00471).
+
+2. Question (b) — standard parameters (eps, delta) = (1/4, 1/2), certified 7 <= n_min(1/4, 1/2) <= 10:
+   - Lower bound n_min(1/4, 1/2) >= 7 (NEW): exact exhaustive exclusion of ALL non-complete
+     6-vertex digraphs at (1/4, 1/2) via the exact c_2 > 0 bound (s + 3b <= 11), core-peeling
+     decomposition (Case A: |C| <= 5 + sinks; Case B: |C| = 6 via Pigeonhole extension of
+     all canonical 5-vertex digraphs with s + 3b <= 9), exact Fraction (I + 3N)^{-1} 1 > 0,
+     and exact integer Faddeev-LeVerrier + Fraction Routh stability check.
+   - Upper bound n_min(1/4, 1/2) <= 10: exact rational verification of a 10-neuron, 18-non-edge
+     counterexample (building on #9) featuring a universal clique vertex (v8) and a 7.6x wider
+     Hurwitz stability margin (max Re lambda(-I + W) approx -0.00471).
 
 Pure Python 3 standard library only (int and fractions.Fraction). Zero floating-point arithmetic.
 """
@@ -324,7 +330,6 @@ def build_2d_conditions(N):
              for i in range(m)]
         conds.append(poly2_det(H))
     if n == 5:
-        # Hermite-Biehler discriminant P_3^2 - 4 P_1 P_5 > 0 (implied by a_1, a_5, D_4 > 0)
         conds.append(poly2_add(poly2_mul(P[3], P[3]), poly2_mul(P[1], P[5]), -4))
     return u_polys_w, conds
 
@@ -340,7 +345,190 @@ def exclude_digraph(N):
 
 
 # ------------------------------------------------------------------
-# 4. Exact rational witness verification
+# 4. Exact exhaustive exclusion of n = 6 at standard parameters (1/4, 1/2)
+# ------------------------------------------------------------------
+def s_plus_3b(N):
+    """Exact s + 3b where s = #single non-edges, b = #bidirectional non-edges."""
+    n = len(N)
+    val = 0
+    for i in range(n):
+        Ni = N[i]
+        for j in range(i + 1, n):
+            t = Ni[j] + N[j][i]
+            if t == 1:
+                val += 1
+            elif t == 2:
+                val += 3
+    return val
+
+
+def solve_C_exact_std(N):
+    """Exact Fraction solve of (I + 3N) y = 1. Returns y if unique and strictly positive, else None."""
+    n = len(N)
+    M = [[Fraction(1 if i == j else (3 if N[i][j] else 0)) for j in range(n)] + [Fraction(1)] for i in range(n)]
+    for c in range(n):
+        piv = next((r for r in range(c, n) if M[r][c] != 0), None)
+        if piv is None:
+            return None
+        if piv != c:
+            M[c], M[piv] = M[piv], M[c]
+        rc = M[c]
+        p = rc[c]
+        for r in range(c + 1, n):
+            rr = M[r]
+            v = rr[c]
+            if v != 0:
+                f = v / p
+                for k in range(c + 1, n + 1):
+                    rr[k] -= f * rc[k]
+    y = [Fraction(0)] * n
+    for i in range(n - 1, -1, -1):
+        ri = M[i]
+        s = ri[n]
+        for j in range(i + 1, n):
+            s -= ri[j] * y[j]
+        yi = s / ri[i]
+        if yi <= 0:
+            return None
+        y[i] = yi
+    return y
+
+
+def is_hurwitz_exact_B_std(N):
+    """Exact integer Faddeev-LeVerrier + exact Fraction Routh stability test for -B = -(I + 3J + 3N)."""
+    n = len(N)
+    A = [[-4 if i == j else (-6 if N[i][j] else -3) for j in range(n)] for i in range(n)]
+    c = [1]
+    P = [[0] * n for _ in range(n)]
+    for k in range(1, n + 1):
+        ck_prev = c[-1]
+        for i in range(n):
+            P[i][i] += ck_prev
+        P = [[sum(A[i][l] * P[l][j] for l in range(n)) for j in range(n)] for i in range(n)]
+        tr = sum(P[i][i] for i in range(n))
+        assert tr % k == 0
+        ck = -tr // k
+        if ck <= 0:
+            return False
+        c.append(ck)
+    r0 = [Fraction(v) for v in c[0::2]]
+    r1 = [Fraction(v) for v in c[1::2]]
+    if len(r1) < len(r0):
+        r1.append(Fraction(0))
+    for _ in range(2, n + 1):
+        piv = r1[0]
+        if piv <= 0:
+            return False
+        nxt = [r0[j + 1] - (r0[0] / piv) * r1[j + 1] for j in range(len(r0) - 1)]
+        while len(nxt) < len(r0):
+            nxt.append(Fraction(0))
+        if nxt[0] <= 0:
+            return False
+        r0, r1 = r1, nxt
+    return True
+
+
+def certify_no_n6_standard(graphs_by_n):
+    """
+    Exhaustively prove no 6-vertex non-complete digraph has a stable full-support fixed point
+    at (eps, delta) = (1/4, 1/2), establishing n_min(1/4, 1/2) >= 7.
+    - Necessary condition 1: c_2 = 105 - 9(s + 3b) > 0 => s + 3b <= 11 (so |E(N)| <= 11).
+    - Necessary condition 2: iterative sink peeling yields a nonempty core C with min_in >= 1,
+      min_out >= 1, (I + 3N_C)^{-1} 1 > 0.
+    - Case A (|C| <= 5): enumerate all feasible cores of size 2..5 and all valid peeled-sink
+      extensions up to size 6 with s + 3b <= 11.
+    - Case B (|C| == 6): by Pigeonhole (sum (in+out) = 2|E| <= 22), some vertex v* has
+      in(v*) + out(v*) in {2, 3}. Deleting v* leaves a 5-vertex graph H5 with s+3b <= 9
+      (and H5 != K5 since 10 > 3). Extend every canonical H5 with s+3b <= 9 by all 125
+      attachments satisfying in(5) >= 1, out(5) >= 1, in(5) + out(5) <= 3.
+    """
+    hits = []
+    caseA_cores = caseA_checked = 0
+
+    def attach_sinks(N_cur, y_cur, cur_s3b):
+        nonlocal caseA_checked
+        k = len(N_cur)
+        if k == 6:
+            caseA_checked += 1
+            if is_hurwitz_exact_B_std(N_cur):
+                hits.append(("CaseA", [row[:] for row in N_cur]))
+            return
+        rem_budget = 11 - cur_s3b
+        for mask in range(1 << k):
+            deg = mask.bit_count()
+            if deg > rem_budget:
+                continue
+            yk = Fraction(1) - 3 * sum(y_cur[j] for j in range(k) if (mask >> j) & 1)
+            if yk <= 0:
+                continue
+            N_nxt = [row[:] + [0] for row in N_cur]
+            N_nxt.append([1 if (mask >> j) & 1 else 0 for j in range(k)] + [0])
+            attach_sinks(N_nxt, y_cur + [yk], cur_s3b + deg)
+
+    for m in (2, 3, 4, 5):
+        for N in graphs_by_n[m]:
+            if any(not any(row) for row in N):
+                continue
+            if any(not any(N[i][j] for i in range(m)) for j in range(m)):
+                continue
+            sb = s_plus_3b(N)
+            if sb > 11:
+                continue
+            y = solve_C_exact_std(N)
+            if y is None:
+                continue
+            caseA_cores += 1
+            attach_sinks(N, y, sb)
+
+    attachments = []
+    for in_m in range(1, 32):
+        di = in_m.bit_count()
+        if di > 2:
+            continue
+        for out_m in range(1, 32):
+            do = out_m.bit_count()
+            if di + do > 3:
+                continue
+            add_sb = (in_m ^ out_m).bit_count() + 3 * (in_m & out_m).bit_count()
+            attachments.append((in_m, out_m, add_sb))
+    assert len(attachments) == 125
+
+    caseB_h5 = caseB_deg = caseB_y = 0
+    for N5 in graphs_by_n[5]:
+        sb5 = s_plus_3b(N5)
+        if sb5 > 9:
+            continue
+        caseB_h5 += 1
+        need_from_5 = need_to_5 = 0
+        for i in range(5):
+            if not any(N5[i]):
+                need_from_5 |= 1 << i
+            if not any(N5[r][i] for r in range(5)):
+                need_to_5 |= 1 << i
+        if need_from_5.bit_count() + need_to_5.bit_count() > 3:
+            continue
+        rem_sb = 11 - sb5
+        for in_m, out_m, add_sb in attachments:
+            if add_sb > rem_sb:
+                continue
+            if (out_m & need_from_5) != need_from_5 or (in_m & need_to_5) != need_to_5:
+                continue
+            caseB_deg += 1
+            N6 = [N5[i][:] + [(out_m >> i) & 1] for i in range(5)]
+            N6.append([(in_m >> j) & 1 for j in range(5)] + [0])
+            y = solve_C_exact_std(N6)
+            if y is None:
+                continue
+            caseB_y += 1
+            if is_hurwitz_exact_B_std(N6):
+                hits.append(("CaseB", N6))
+
+    assert len(hits) == 0, f"Unexpected n=6 counterexample at (1/4, 1/2): {hits[0]}"
+    return caseA_cores, caseA_checked, caseB_h5, caseB_deg, caseB_y
+
+
+# ------------------------------------------------------------------
+# 5. Exact rational witness verification
 # ------------------------------------------------------------------
 def verify_counterexample(N, eps, delta, check_all_principal_minors=False):
     n = len(N)
@@ -350,7 +538,6 @@ def verify_counterexample(N, eps, delta, check_all_principal_minors=False):
          for i in range(n)]
     A = [[Fraction(int(i == j)) - W[i][j] for j in range(n)] for i in range(n)]
 
-    # Exact Gaussian elimination for (I - W) x = 1
     M = [row[:] + [Fraction(1)] for row in A]
     for c in range(n):
         piv = next(r for r in range(c, n) if M[r][c] != 0)
@@ -363,7 +550,6 @@ def verify_counterexample(N, eps, delta, check_all_principal_minors=False):
     assert all(sum(A[i][j] * x[j] for j in range(n)) == 1 for i in range(n))
     assert all(v > 0 for v in x), "Fixed point not strictly positive"
 
-    # Exact Faddeev-LeVerrier characteristic polynomial of -I + W = -A
     negA = [[-v for v in row] for row in A]
     coeffs = [Fraction(1)]
     P = [[Fraction(0)] * n for _ in range(n)]
@@ -374,7 +560,6 @@ def verify_counterexample(N, eps, delta, check_all_principal_minors=False):
         coeffs.append(-sum(P[i][i] for i in range(n)) / k)
     assert all(v > 0 for v in coeffs), "Characteristic polynomial has non-positive coefficient"
 
-    # Exact Hurwitz determinants D_1 .. D_n > 0
     for m in range(1, n + 1):
         H = [[coeffs[2 * j - i + 1] if 0 <= 2 * j - i + 1 <= n else Fraction(0) for j in range(m)]
              for i in range(m)]
@@ -409,7 +594,6 @@ def verify_counterexample(N, eps, delta, check_all_principal_minors=False):
     return x
 
 
-# Geneson's 6-neuron counterexample (arXiv:2607.21396)
 GENESON_6 = [
     [0, 0, 0, 0, 1, 1],
     [0, 0, 0, 0, 0, 1],
@@ -421,8 +605,6 @@ GENESON_6 = [
 GENESON_EPS = Fraction(1, 100)
 GENESON_DELTA = Fraction(29, 2500)
 
-# Standard parameters (eps, delta) = (1/4, 1/2): 10-neuron, 18-non-edge counterexample
-# with universal clique vertex v8 (row 8 = col 8 = 0)
 STANDARD_10_UNIV = [
     [0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
     [1, 0, 1, 0, 0, 0, 0, 1, 0, 0],
@@ -440,9 +622,11 @@ STANDARD_10_UNIV = [
 def main():
     lower = 6
     expected_non_complete = {2: 2, 3: 15, 4: 217, 5: 9607}
+    graphs_by_n = {}
     for n in (2, 3, 4, 5):
         graphs = enumerate_canonical_digraphs(n)
         assert len(graphs) == expected_non_complete[n]
+        graphs_by_n[n] = graphs
         c1 = c2 = bad = max_b = 0
         for N in graphs:
             status, boxes = exclude_digraph(N)
@@ -482,13 +666,22 @@ def main():
     )
     print("  x6 =", [str(v) for v in x6], flush=True)
 
-    # Question (b): Standard parameters (eps, delta) = (1/4, 1/2)
+    # Question (b) lower bound: exhaustive certification of NO n=6 counterexample at (1/4, 1/2)
+    cA_cores, cA_chk, cB_h5, cB_deg, cB_y = certify_no_n6_standard(graphs_by_n)
+    print(
+        f"standard parameters (1/4, 1/2) n=6 exclusion certified (n_min(1/4,1/2) >= 7): "
+        f"CaseA(cores={cA_cores}, checked={cA_chk}), CaseB(H5={cB_h5}, deg={cB_deg}, y>0={cB_y}), hits=0",
+        flush=True,
+    )
+
+    # Question (b) upper bound: 10-neuron, 18-non-edge counterexample with universal clique vertex
     x10 = verify_counterexample(STANDARD_10_UNIV, Fraction(1, 4), Fraction(1, 2), check_all_principal_minors=False)
+    assert is_hurwitz_exact_B_std(STANDARD_10_UNIV), "Positive control failed on is_hurwitz_exact_B_std"
     non_edges = sum(sum(row) for row in STANDARD_10_UNIV)
     assert all(STANDARD_10_UNIV[8][j] == 0 and STANDARD_10_UNIV[j][8] == 0 for j in range(10))
     print(
         f"standard parameters (1/4, 1/2): 10-neuron, {non_edges}-non-edge counterexample "
-        f"(with universal clique vertex v8) verified exactly; x10 =",
+        f"(with universal clique vertex v8) verified exactly (7 <= n_min(1/4,1/2) <= 10); x10 =",
         [str(v) for v in x10],
         flush=True,
     )
