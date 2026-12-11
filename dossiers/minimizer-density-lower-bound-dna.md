@@ -43,7 +43,7 @@ I recomputed every $g_4$ value in the statement exactly (Möbius inversion, `fra
   **(3,4): time limit reached, best objective 7,026, best bound 7,024** (gap 0.0285%, 44,332 s); (2,7): incumbent
   145,693 vs bound 145,644 (log ends at 15,230 s; note $g_4(2,7)$ count = 145,644, so (2,7) is also open but has
   $w=2$); (3,2): 464 vs 445; (2,4): 2,359 vs 2,344; logs for (4,5) and (5,6) end without a result.
-- ✅ GreedyMini (Golan, Tziony, Kraus, Orenstein, Shur; *Bioinformatics* 41 Suppl. 1, i275–i283, 2025,
+- ✅ GreedyMini (Golan, Tziony, Kraus, Orenstein, Shur; *Bioinformatics* 41 Suppl. 1, i275–i284, 2025,
   doi:10.1093/bioinformatics/btaf251) [R3]: binary minimizers hit the bound exactly for $(k,w)=(4,3),(7,3),(10,3),
   (5,4),(6,5)$ — i.e. $(w,k)=(3,4),(3,7),(3,10),(4,5),(5,6)$, the same pairs as the $\sigma=4$ targets; DNA
   minimizers within ~1% of the bound (for $w\in\{k,k-1\}$); "Extend-σ" lifts binary orders to DNA (pairs a binary
@@ -72,7 +72,7 @@ remains open; I found no 2025–2026 proof or counterexample.
 |---|---|---|---|---|---|---|
 | R1 | B. Kille, R. Groot Koerkamp, D. McAdams, A. Liu, T. J. Treangen | A near-tight lower bound on the density of forward sampling schemes | 2024 (online 12 Dec 2024) | Bioinformatics 41(1) btae736 | https://pmc.ncbi.nlm.nih.gov/articles/PMC11676336 , doi:10.1093/bioinformatics/btae736 | Theorem 1 formula, Conjecture 1, ILP ranges / limits, 40 tight cases, repo links |
 | R2 | Treangen lab | sampling-scheme-analysis | 2025 (commit 0552731, 8 Feb 2025) | GitHub | https://github.com/treangenlab/sampling-scheme-analysis | cloned: list of `fwd/dens` result files; Gurobi logs for σ=4 (I did not unpickle the .pck files) |
-| R3 | S. Golan, I. Tziony, M. Kraus, Y. Orenstein, A. Shur | GreedyMini: generating low-density DNA minimizers | 2025 | Bioinformatics 41 Suppl 1, i275–i283; doi:10.1093/bioinformatics/btaf251 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12261476/ | exact binary cases, ~1% for DNA, Extend-σ |
+| R3 | S. Golan, I. Tziony, M. Kraus, Y. Orenstein, A. Shur | GreedyMini: generating low-density DNA minimizers | 2025 | Bioinformatics 41 Suppl 1, i275–i284; doi:10.1093/bioinformatics/btaf251 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12261476/ | exact binary cases, ~1% for DNA, Extend-σ |
 | R4 | A. Shur | On Minimizers of Minimum Density | 2025 | arXiv:2506.05277 | https://arxiv.org/abs/2506.05277 | abstract: algorithm, computed (σ,k) cases |
 | R5 | S. G. Creadore, P. Berntsen | Breaking the Binary-Lifting Barrier for DNA Minimizer Density: Exact Optimization of a Native 4-ary Order at (w,k)=(12,5) | 2026 | arXiv:2611.32159 | https://arxiv.org/abs/2611.32159 | abstract numbers |
 | R6 | A. Shur, I. Tziony, Y. Orenstein | 10-Minimizers: A Promising Class of Constant-Space Minimizers | 2026 | WABI 2026, LIPIcs 390, paper 5 | https://drops.dagstuhl.de/storage/00lipics/lipics-vol390-wabi2026/LIPIcs.WABI.2026.5/LIPIcs.WABI.2026.5.pdf | title/authors/abstract; uses KGMLT bound as baseline |
@@ -170,3 +170,9 @@ remains open; I found no 2025–2026 proof or counterexample.
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 6 of 6 confirmed. R1 Crossref (Bioinformatics 41(1) btae736, 2024-12-12, Kille–Groot Koerkamp–McAdams–Liu–Treangen) + PMC text: Conjecture 1 verbatim, ILP 1 ≤ w, k ≤ 12, 2 ≤ σ ≤ 4, 12 h on 128 threads, "tight for all 40 tested parameter sets where k≡1 (mod w)". R2 cloned: HEAD 0552731, 8 Feb 2025; `fwd/dens` σ = 4 files exactly (2,1),(2,2),(2,3),(2,5),(3,1),(4,1),(5,1),(6,1); `fwd/logs/w3-k4-s4.log` ends "Time limit reached / Best objective 7026, best bound 7024, gap 0.0285%". R3 Crossref (GreedyMini, Bioinformatics 41 Suppl 1). R4, R5 arXiv metadata. R6 LIPIcs PDF: title/authors, KGMLT bound used as baseline.
+- Corrections: GreedyMini page range is i275–i284 (Crossref), not i275–i283.
+- Numeric claims spot-checked (own Möbius-inversion code): all eight g_4 values and charged counts in §1, the five next-case g_4 and g_2 values in §5, g_4(2,7)·4^9 = 145,644, M_4(7) = 2340 — all match. results.json entry for PR #3 (keddy24, [439/1024, 439/1024], commit 3d0683e) matches §6.
+- Remaining unverified: the PR tables (#41, #44–#46, #83, #84, #96, #107) were not re-checked by me; the least-letter lift argument remains informal.

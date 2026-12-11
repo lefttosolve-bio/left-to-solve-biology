@@ -22,7 +22,7 @@ hypotheses, not clinical or drug-design advice.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PDB (RCSB, PDBe) | Experimental macromolecular structures | 264,050 experimental entries (RCSB search); 10,673 entries with ≥1 RNA entity | OPEN, REST/Search | CC0 1.0 | Ground truth; temporal splits by release date |
 | 2 | AlphaFold DB | Predicted protein structures | >214M sequences (2024 NAR title); per-entry API | OPEN | CC BY 4.0 (Kinome subset CC BY-NC 4.0) | Features; not ground truth |
-| 3 | ESM Metagenomic Atlas | ESMFold predictions of metagenomic proteins | >617M (v0) + archive; v1 ~1.1B (per AWS registry) | OPEN (API, S3) | CC BY 4.0; third-party subsets CC BY-SA 4.0 | Features; remote-homology pools |
+| 3 | ESM Metagenomic Atlas | ESMFold predictions of metagenomic proteins | >617M (v0); v1 ~1.1B (per dossier catalogue, not re-read) | OPEN (API, S3) | CC BY 4.0; third-party subsets CC BY-SA 4.0 | Features; remote-homology pools |
 | 4 | UniProtKB | Sequences + annotation | release 2026_04; 576,073 reviewed | OPEN, REST | CC BY 4.0 | Sequence space, MSAs |
 | 5 | CATH | Domain classification (C/A/T/H) | latest-release folders dated 2025-01-15; v4.4.0 API | OPEN, REST/FTP | CC BY 4.0 | Fold-level splits |
 | 6 | SCOP2 | Structural classification | release 2022-06-29 | OPEN file | (unverified) | Fold/superfamily splits |
@@ -34,7 +34,7 @@ hypotheses, not clinical or drug-design advice.
 | 12 | BMRB | NMR chemical shifts, restraints | entry API (18,093 macromolecule entries per dossier) | OPEN, REST | (unverified) | Dynamics/ensembles evidence |
 | 13 | CASP | Blind-prediction targets, models, assessments | CASP1–CASP17 folders; CASP16 has targets/predictions/results | OPEN | not stated | Blind test sets |
 | 14 | CAMEO | Continuous weekly blind evaluation | benchmarks 2026.01 (e.g. 733 complex targets after 2026-01-01 cutoff) | OPEN (web/API) | terms page (unverified) | Rolling temporal test |
-| 15 | Rfam | RNA families, CMs, consensus structures | 15.1 (4,227 families per dossier) | OPEN | CC0 | Family-level RNA splits |
+| 15 | Rfam | RNA families, CMs, consensus structures | 15.1 (4,227 families per dossier catalogue) | OPEN | CC0 | Family-level RNA splits |
 | 16 | RNAcentral | Non-coding RNA sequences | Release 28 (2026-10-07): 61,026,481 sequences, 59 expert DBs | OPEN | CC0 | Sequence pools |
 | 17 | bpRNA-1m | Annotated RNA secondary structures | 102,318 structures; `dbnFiles.zip` 45,237,373 B | OPEN | none stated (unverified) | Secondary-structure training data |
 | 18 | ArchiveII (Dryad copy) and eFold data | Secondary-structure benchmarks | Dryad doi:10.5061/dryad.79cnp5j95 version 7 (2026-01-29), 368 MB | OPEN | CC0 1.0 | Classic benchmark; family-split replication |

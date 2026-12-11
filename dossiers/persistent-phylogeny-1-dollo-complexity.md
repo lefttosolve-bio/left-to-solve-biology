@@ -37,7 +37,7 @@
   - The abstract claims "a polynomial-time algorithm for the Persistent Phylogeny problem". No explicit exponent is given in the text I read: "each iteration costs polynomial time".
   - No journal reference is listed. I found no published refutation.
   - The introduction states Dollo-k NP-completeness for fixed k ≥ 2, citing Goldberg et al. 1996.
-- ✅ [R4] The same authors, "On recognizing graphs representing Persistent Perfect Phylogenies", arXiv:2507.18281 (Jul 2025). The abstract gives a polynomial algorithm for "maximal" instances (no character's species set contained in another's). Search results list a journal version as Natural Computing, doi:10.1007/s11047-025-10039-4, with the same title. Volume and pages (24:781–795) are per the problem file and were not seen by me.
+- ✅ [R4] The same authors, "On recognizing graphs representing Persistent Perfect Phylogenies", arXiv:2507.18281 (Jul 2025). The abstract gives a polynomial algorithm for "maximal" instances (no character's species set contained in another's). Search results list a journal version as Natural Computing, doi:10.1007/s11047-025-10039-4, with the same title. Volume and pages, 24(3):781–795 (2025), confirmed via Crossref by the second agent.
 - **Net:** in the refereed literature the general problem is open, and R2 (June 2026) says so explicitly. R3's claimed solution is unrefereed and unrefuted.
 
 ## 3. Key references
@@ -47,8 +47,8 @@
 | R1 | M. El-Kebir | SPhyR: tumor phylogeny estimation from single-cell sequencing data under loss and error | 2018 | Bioinformatics 34(17):i671–i679 | https://pmc.ncbi.nlm.nih.gov/articles/PMC6153375 | "hardness for k ≥ 1 remains open"; k-DPFC NP-hard for k = 0 |
 | R2 | D. W. Feng, M. El-Kebir | Dolphyin: a combinatorial algorithm for identifying 1-Dollo phylogenies in cancer | 2026 | Algorithms Mol. Biol. 21:11 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13471185/ | 1DLP ⇔ C1P, O(mn); general complexity open; citations of Bonizzoni 2012/2017 |
 | R3 | P. Bonizzoni, G. Della Vedova, M. Soto Gomez, G. Trucco | On computing the Dollo-1 phylogeny in polynomial time | 2016/2025 | arXiv:1611.01017v2 | https://arxiv.org/abs/1611.01017 | abstract claim; versions; k ≥ 2 NP-complete via ref [20] = Goldberg et al. 1996 |
-| R4 | same authors | On recognizing graphs representing persistent perfect phylogenies | 2025 | arXiv:2507.18281; Natural Computing (doi:10.1007/s11047-025-10039-4) | https://arxiv.org/abs/2507.18281 | abstract: polynomial for maximal graphs |
-| R5 | L. A. Goldberg, P. W. Goldberg, C. A. Phillips, E. Sweedyk, T. Warnow | Minimizing phylogenetic number to find good evolutionary trees | 1996 | Discrete Appl. Math. 71:111–136 | (cited as [20] in R3; not opened) | ⚠️ citation only |
+| R4 | same authors | On recognizing graphs representing persistent perfect phylogenies | 2025 | arXiv:2507.18281; Natural Computing (doi:10.1007/s11047-025-10039-4) | https://arxiv.org/abs/2507.18281 | abstract: polynomial for maximal graphs; journal 24(3):781–795 via Crossref |
+| R5 | L. A. Goldberg, P. W. Goldberg, C. A. Phillips, E. Sweedyk, T. Warnow | Minimizing phylogenetic number to find good evolutionary trees | 1996 | Discrete Appl. Math. 71:111–136 | doi:10.1016/S0166-218X(96)00060-1 (cited as [20] in R3 and as ref. 16 of R2 with this DOI) | ⚠️ citation only; body not opened |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -64,7 +64,7 @@
 ## 5. Computations, software, code, OEIS
 
 - ✅ SPhyR: https://github.com/elkebir-group/SPhyR (C++11, BSD-3; k-Dollo tools `kDP` and `kDPFC`; repository opened).
-- Dolphyin code: mentioned in R2 as an implementation. I did not open its repository (⚠️ location unverified).
+- Dolphyin code: R2 gives https://github.com/elkebir-group/Dolphyin (C++11; commit fbf400f, tag v1.0.0 used in the paper), per R2's full text read by the second agent; the repository itself was not opened.
 - For experiments in the sandbox, use a brute-force 1-Dollo decision procedure for small m, n (enumerate rooted trees on ≤ 7 leaves with gain/loss edge labels) to test candidate algorithms or gadgets. Compare with a C1P test for linear instances.
 - No OEIS entry is relevant.
 

@@ -44,11 +44,11 @@ Conjecture (target-free clique): every stable fixed point has a support σ that 
 
 - **Graph rules** (uniform in-degree, cliques, cycles, domination, parity) [R3] determine FP(G) combinatorially in many cases, but they do not decide stability of non-clique supports in general.
 - **Determinant and sign-pattern arguments** [R4, R1] prove the conjecture for small n, strong inhibition and q large. Geneson's bound q ≥ n − 2 − ((n−3)/2)ε is linear in n. The counterexample lives at q ≈ 29/25 and ε → 0, far below that range.
-- **Exhaustive exact search with parameter-space cell decomposition** (LtS, §6) settles n ≤ 5 over the *whole* legal region, and n ≤ 8 at fixed standard parameters (claimed). The barrier is combinatorial growth: about 1.5 million isomorphism classes at n = 6 (OEIS A000273, from memory; page not opened), and far more at 8–9, plus a 2-parameter region for each graph.
+- **Exhaustive exact search with parameter-space cell decomposition** (LtS, §6) settles n ≤ 5 over the *whole* legal region, and n ≤ 8 at fixed standard parameters (claimed). The barrier is combinatorial growth: 1,540,944 isomorphism classes at n = 6 (OEIS A000273, confirmed by the second agent), and far more at 8–9, plus a 2-parameter region for each graph.
 
 ## 5. Computations, software, code, OEIS
 
-- Isomorphism classes of digraphs on m nodes: 3, 16, 218, 9608 for m = 2..5. These are the counts asserted by the merged PR #5 (orbit–stabilizer check against 2^{m(m−1)}). They match OEIS A000273 from memory. ⚠️ OEIS page not opened in this session.
+- Isomorphism classes of digraphs on m nodes: 3, 16, 218, 9608 for m = 2..5. These are the counts asserted by the merged PR #5 (orbit–stabilizer check against 2^{m(m−1)}). They match OEIS A000273 (✅ confirmed against the OEIS entry by the second agent).
 - Merged certificate: `evidence/ctln-target-free-clique-smallest-counterexample/thijsmissiaen-1/run.py` (753 lines, pure int/Fraction plus NumPy int bitmasks, about 24 s).
 - My scripts are in the scratchpad (not committed): exact Geneson check, exact 9-vertex check, float 5-vertex scan (about 7 s for 9 parameter points).
 - No public repository from Geneson found or checked.
@@ -65,6 +65,7 @@ Conjecture (target-free clique): every stable fixed point has a support σ that 
 - *(b), minimum at standard parameters*: **#54** (jaykobdetar), claim [8,9]: exhaustive exclusion through 7 vertices plus the 9-vertex witness (independently verified by me, §2). **#138** (woud420-5) and **#222** (CleitinBala-3), both [9,9], claim exclusion of n = 8 (#222: 289,840,612 symmetry representatives). A commenter (wakatuna) on #138 reports an independent C++ scan with no 8-vertex counterexample. ⚠️ The n = 8 exclusion was not checked by me. #138 and #222 duplicate each other.
 - *(b) yes/no*: **#123** (CleitinBala-2), claim [1,1] ("yes"), plus parameter-continuation enclosures of the 9-vertex witness's stability region (at ε = 1/4, stable for δ ∈ (≈0.40978, ≈0.50257)). Note that δ = 1/2 is very close to the upper end of that range.
 - *All orders*: **#121** (woud420-2), claim [9,9]. It asserts every order n ≥ 9 has a stable full-support non-clique fixed point at standard parameters: explicit graphs for 9–52 and a clique blow-up family for n ≥ 53.
+- *(Added by the second agent; omitted in the first draft)* **#124** (woud420-4, builds on #121, #54), claim [1,1]. Its README claims, for every n ≥ 9, a non-clique n-vertex digraph whose full-support equilibrium is positive and stable on the whole square |s−3|, |t−3| ≤ 1/448 around the standard parameters (s = 1/ε − 1, t = 1 + δ/ε), and |s−3|, |t−3| ≤ 1/256 for n ≥ 53 (clique blow-ups of a 7-vertex graph with class sizes (1,1,1,3,4,1,k), k ≥ 42). CI: route success, evidence failure. Not verified.
 - **Conflicts**: #63 claims a lower bound ≥ 7 at standard parameters and #54 claims ≥ 8. These are consistent with each other and with the later [9,9] claims. No claim contradicts the merged value 6 or the literature. The quantity's encoding is muddled: [9,9], [8,9] and [1,1] are all claims about part (b), reported in the same "interval" slot as part (a). A maintainer has to decide what the slot means.
 
 **Closed, unmerged**: none specific to this problem. The cumulative ewre324 PRs are counted under their titled problems.
@@ -91,3 +92,10 @@ Conjecture (target-free clique): every stable fixed point has a support σ that 
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 5 confirmed (R1–R4 via arXiv API + PDFs); R5 stays ⚠️ (not opened). R4's arXiv comment says "To appear in Advances in Applied Mathematics" ✅; R3 PDF contains "the general question remains open" (Open Question 10) ✅; R1: δ = 29ε/25, "sufficiently small ε", q → 29/25, bound q ≥ n − 2 − ((n−3)/2)ε ✅.
+- **Exact re-checks with my own code** (Fraction solve + Faddeev–LeVerrier + Routh array): Geneson's graph at (1/100, 29/2500) gives min x = 15812500/564441277 and is stable; at (1/1000, 29/25000) stable; at ε = 1/20 and 1/10 on δ = 29ε/25 it is positive but **not** stable ✅ (matches §2). PR #54's 9-vertex witness at (1/4, 1/2): min x = 16/1729, Routh first column all positive, non-clique ✅.
+- OEIS A000273 (3, 16, 218, 9608, 1540944) confirmed.
+- PR history: results.json has PR #5 [6, 6] `certified` ✅. Digest lists one open PR the first draft missed: **#124** (added to §6). Other PRs and CI states (#9, #20, #54, #63, #121, #123, #138 evidence failure; #222 no checks) match ✅.
+- Remaining unverified: n = 8 exclusion (#138/#222), #121/#124 all-orders claims, PR #5's Bernstein subdivision code.

@@ -50,7 +50,7 @@ The process is the nearest-neighbour contact process on Z^2. An infected site re
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | M. Cho | Bootstrapping Nonequilibrium Stochastic Processes | 2025 (v3 29 Jul 2025) | arXiv | https://arxiv.org/abs/2505.13609 | v1–v3 dates; eq. (1.24) ρ ≤ 1915290/2610007 at λ = 1; eq. (1.25) λ_c,2 ≥ 0.362; MC 0.41220(3) [49]; L = 1 gives 1/4; 1D: 1.5388 [6], 1.942 [7], L = 10 gives 1.46; definition of D̃_L, D̄_L^j (§2.3); reference list |
+| R1 | M. Cho | Bootstrapping Nonequilibrium Stochastic Processes | 2025 (v3 29 Jul 2025) | arXiv; published as SciPost Phys. 19, 124 (2025), doi:10.21468/SciPostPhys.19.5.124 (added by second agent from the arXiv journal-ref) | https://arxiv.org/abs/2505.13609 | v1–v3 dates; eq. (1.24) ρ ≤ 1915290/2610007 at λ = 1; eq. (1.25) λ_c,2 ≥ 0.362; MC 0.41220(3) [49]; L = 1 gives 1/4; 1D: 1.5388 [6], 1.942 [7], L = 10 gives 1.46; definition of D̃_L, D̄_L^j (§2.3); reference list |
 | R2 | X. Xue | An improved upper bound for critical value of the contact process on Z^d with d ≥ 3 | 2018 | arXiv | https://arxiv.org/abs/1802.02394 | PDF v2: λ_c(3) ≤ 0.340, λ_c(1) ≤ 1.94 (Liggett 1995), λ_c(d) ≥ 1/(2d−1); abstract page says 0.384 (inconsistent with PDF) |
 | R3 | A. Sudbury | Rigorous lower bounds for the critical infection rate in the diffusive contact process | 2001 | J. Appl. Probab. 38(4):1074–1078 | doi:10.1239/jap/1011994194 | abstract: basic CP lower bound improved from 1.539 to 1.5517 |
 | R4 | Y. Shmalo | A finite criterion for non-percolation of the planar contact process and the bound λ_p > 0.444 | 2026 | Zenodo preprint | https://zenodo.org/records/24944213 | record page: λ_p not λ_c; cites λ_c ≥ 0.362 |
@@ -164,3 +164,9 @@ Cited inside R1/R2 but not opened (treat as unverified): Liggett, *Interacting P
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed (R1, R2 arXiv PDFs; R3 Crossref abstract; R4 Zenodo API record). Correction: R1 is published (SciPost Phys. 19, 124, 2025), added to the table.
+- Numeric claims spot-checked: Cho eq. (1.25) λ_c,2 ≥ 0.362 and MC 0.41220(3) [49] ✅; 1D: 1.5388 [6], 1.942 [7], numerics 1.6491, L = 10 gives 1.46 ✅; ρ ≤ 1915290/… at λ = 1 present ✅; Xue's arXiv abstract page indeed says 0.384 while the PDF says 0.340 ✅. Xue v2 PDF: λ_c(3) ≤ 0.340, λ_c(1) ≤ 1.94, λ_c(3) ∈ [0.2, 0.340] ✅. Sudbury abstract: "improve the lower bound ... from 1.539 to 1.5517" ✅. Shmalo record: λ_p > 0.444, "best rigorous lower bound we know of before this came from λ_p ≥ λ_c ≥ 0.362", and λ_c < λ_p open ✅.
+- LtS history: results.json has PR #66 [191/500, 2] and PR #108 [389/1000, 2], both outcome `certified` ✅. Digest CI: #66, #108, #74, #100, #132 route ✔ / evidence ✔; #194, #198, #235 no checks ✅. PR #235 body states 393/1000 with 147,966 classes; #198 states 363/1000 ✅.
+- Remaining unverified: the SpicyTrading per-shape thresholds (§5), Holley–Liggett/Liggett 1995/Moreira–Dickman (not opened).
