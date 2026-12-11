@@ -1,0 +1,18 @@
+{
+  "id": "two-stage-population-growth-periodic-vs-random-switching",
+  "title": "Does regular alternation give higher growth than random seasons in a two-stage population?",
+  "plain_statement": "The birth rate of a population alternates between high and low. If the time spent in each state has the same mean, does a regular schedule yield higher long-run growth than random season lengths?",
+  "statement": "For $a>b>0$ define $A(z)=\\begin{pmatrix}-1&z\\\\1&-1\\end{pmatrix}$ and let $x'(t)=A(z(t))x(t)$ with positive $x(0)$. The two components are juvenile and adult abundances. For $\\tau>0$, alternate the birth-rate states $a,b$ either periodically with each holding time exactly $\\tau$, or with independent exponential holding times of mean $\\tau$ in both states. Let $\\Lambda_{\\mathrm{per}}$ and $\\Lambda_{\\mathrm{ran}}$ be the respective limits of $t^{-1}\\log(x_1(t)+x_2(t))$, the latter taken almost surely. Prove or disprove $\\Lambda_{\\mathrm{per}}>\\Lambda_{\\mathrm{ran}}$ for every $a>b>0$ and $\\tau>0$.",
+  "why_open": "Monmarché, Schreiber and Strickler (2025, Section 4.1 and equation 17) analyze the same juvenile–adult birth-rate matrices under periodic and random switching. Their asymptotic results address slow and fast switching and their comparison at intermediate rates is numerical for a specific parameter pair. The all-rate comparison here fixes the mean duration of each individual season across the two schedules.",
+  "references": [
+    "https://arxiv.org/abs/2408.11179"
+  ],
+  "fields": [
+    "Population Dynamics",
+    "Probability",
+    "Dynamical Systems"
+  ],
+  "verify": "lean",
+  "verify_note": "Use the product of two matrix exponentials for the periodic cycle and the product over independent pairs of exponential holding times for the random model. Normalize each limit by elapsed time. Prove the strict comparison with matched mean holding times, or verify a parameter triple where the random exponent is at least the periodic one.",
+  "proposer": "Nick-Maro"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "random-phylogenetic-agreement-subtree-exponent",
+  "title": "How large is the maximum agreement subtree of two uniform random phylogenetic trees?",
+  "plain_statement": "Pick two independent evolutionary trees uniformly from all binary trees on the same labeled species. What power of the number of species describes how many labels the trees can agree on, on average?",
+  "statement": "For $n\\ge3$, let $\\mathcal T_n$ be the set of unrooted binary trees with leaves labeled by $[n]$, up to label-preserving isomorphism. Take $T,T'$ independently and uniformly from $\\mathcal T_n$. For a nonempty leaf set $S$, write $T|_S$ for the minimal subtree spanning $S$ with degree-two vertices suppressed. Put $M_n=\\max\\{|S|:T|_S\\cong T'|_S\\}$, with label-preserving isomorphisms. Determine whether $\\lim_{n\\to\\infty}\\log(\\mathbb E M_n)/\\log n$ exists and, if it does, determine its value. Concrete partial targets are $\\mathbb E M_n=\\Omega(n^{0.45})$ or $\\mathbb E M_n=O(n^{0.49})$.",
+  "why_open": "Aldous conjectured that the expected size has a well-defined exponent below $1/2$. Khezeli's Theorem 1.1 proves a lower bound of order $n^b$ for every $b$ below a constant between 0.4464 and 0.4465. Budzinski and Sénizergues prove a power saving over the square-root upper bound with high probability and extend it to the expectation in §5.2. Bäumler et al. (2026, §1.4) review these bounds, which leave the exponent undetermined.",
+  "references": [
+    "https://arxiv.org/abs/2208.05148",
+    "https://doi.org/10.5802/jep.256",
+    "https://arxiv.org/abs/2609.30098"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Probability",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Define the finite type of leaf-labeled trees modulo label-preserving isomorphism and take the expectation as the average of MAST over the Cartesian square of that type. Prove the limit with an identified exponent, prove nonexistence of the limit, or prove one of the proposed asymptotic bounds with constants valid for all sufficiently large n.",
+  "proposer": "Nick-Maro"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "maximum-diversity-four-dimensional-ball",
+  "title": "What maximizes similarity-sensitive diversity on a four-dimensional ball?",
+  "plain_statement": "Describe the distribution of organisms that maximizes a diversity index in a model where each organism has four continuous traits and similar trait profiles count less toward diversity.",
+  "statement": "For $R>0$, let $B_R=\\{x\\in\\mathbb R^4:\\|x\\|_2\\le R\\}$ be a closed Euclidean ball of possible trait profiles. The order-two Leinster–Cobbold diversity of a Borel probability measure $\\mu$ on $B_R$ with similarity kernel $e^{-\\|x-y\\|_2}$ is the reciprocal of $I_R(\\mu)=\\int_{B_R}\\int_{B_R}e^{-\\|x-y\\|_2}\\,d\\mu(x)\\,d\\mu(y)$. Determine the support of the unique minimizer of $I_R$ as a function of $R$. A concrete first target is to prove or disprove that at $R=9/2$ the support consists of the boundary sphere and exactly one concentric sphere of radius strictly between zero and $R$.",
+  "why_open": "Leinster and Roff ask for the maximizing distribution on Euclidean balls. Dajani's October 2026 preprint gives a support description in dimensions two and three and treats dimensions four and five numerically. Its Appendix B estimates the first two interior sphere transitions in dimension four at 4.103 and 4.7925, placing $R=9/2$ within the predicted two-sphere regime. Those sampled potential checks do not prove the support claim.",
+  "references": [
+    "https://doi.org/10.1890/10-2402.1",
+    "https://doi.org/10.1093/qjmath/haab003",
+    "https://arxiv.org/abs/2610.38031"
+  ],
+  "fields": [
+    "Ecology",
+    "Probability"
+  ],
+  "verify": "lean",
+  "verify_note": "Define the kernel energy and measure support on the closed ball. To certify a proposed minimizer, one route is to prove positive definiteness of the kernel for signed measures and show that the candidate potential is constant on its support and at least that constant everywhere on the ball. A two-sphere solution must have positive mass on both spheres and no mass elsewhere.",
+  "proposer": "Nick-Maro"
+}

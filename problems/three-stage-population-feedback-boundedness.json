@@ -1,0 +1,19 @@
+{
+  "id": "three-stage-population-feedback-boundedness",
+  "title": "Does intermediate-stage fertility feedback bound a three-stage population?",
+  "plain_statement": "An abstract population moves through three life stages. A crowded middle stage reduces offspring production by the last stage. Is this feedback enough to keep all three stage sizes bounded?",
+  "statement": "Let $\\eta_1\\ge\\gamma_1>0$, $\\eta_2\\ge\\gamma_2>0$, and $\\eta_3>0$. Put $B=\\eta_1\\eta_2\\eta_3/(\\gamma_1\\gamma_2)$. Let $h:[0,\\infty)\\to(0,\\infty)$ be continuously differentiable and strictly decreasing, with $h(0)>B$ and $\\lim_{z\\to\\infty}h(z)\\lt B$. Consider $x_1'=h(x_2)x_3-\\eta_1x_1$, $x_2'=\\gamma_1x_1-\\eta_2x_2$, and $x_3'=\\gamma_2x_2-\\eta_3x_3$. Prove or disprove that every solution with nonnegative initial data is bounded on $[0,\\infty)$. The assumptions on $h$ ensure there is a positive equilibrium; the question concerns all trajectories, including those starting far from it.",
+  "why_open": "Fan, Lou, Thieme and Wu (2015, Section 9, equation 9.1) explicitly flag boundedness for the case of three stages with feedback from stage two. Their sufficient conditions for boundedness in Section 7 do not settle this case in the regime admitting a positive equilibrium. The Open Problems Library records the broader boundedness question as open in November 2026.",
+  "references": [
+    "https://doi.org/10.3934/mbe.2015.12.661",
+    "https://problems.talksofrecord.com/problem/boundedness-many-stage-population-ode-models/"
+  ],
+  "fields": [
+    "Population Dynamics",
+    "Dynamical Systems",
+    "Ecology"
+  ],
+  "verify": "lean",
+  "verify_note": "Formalize a nonnegative trajectory satisfying the three componentwise differential equations for all positive times. Prove that for each initial state there is a finite bound on the sum of its three coordinates uniformly in time, or verify an admissible feedback function and an unbounded trajectory.",
+  "proposer": "Nick-Maro"
+}
