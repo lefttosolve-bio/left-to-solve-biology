@@ -127,3 +127,11 @@ Verification of the statement (✅ from [R1]):
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it. (Nicholson's 1957 blowfly series motivated the model but has no bearing on this conjecture.)
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 8 of 8 confirmed. Metadata via the arXiv API and Crossref: R1 is SIAM J. Math. Anal. 35:596–622 (2003); R5 is JMAA 275:747–760 (2002); R6 is JDE 264:7412–7462. The R1 PDF confirms the rescaling, the Győri–Trofimchuk ln q ≤ 2 citation and the sharpness of (1.3). The R4 PDF confirms Conjecture 6.1, "tried to disprove it", F′(0) = 1/2 and the C^∞ contact.
+- Corrections:
+  - **The total gap area is infinite**, because the gap width is ≈ 0.0708/c as c → ∞, so the area is log-divergent. The figure 2.146 was a truncation at c ≈ 10³. I fixed §2, §5 and the "59 %" figure in §6.
+  - The R5 claim is softened: R4 calls R5 "additional support", not a resolution.
+- Numeric claims spot-checked: the gap widths at c = 1.1, 2, 5 and 10 match to all quoted digits. The strip 1 < c < 1.01 contributes 0.37096 (matches). PR #185 (45 boxes, 108467427/10⁸) and PR #191 (1,337 rectangles) match the PR digest.
+- Remaining unverified: the PR certificates themselves; Shu–Wang–Wu (abstract not re-opened).

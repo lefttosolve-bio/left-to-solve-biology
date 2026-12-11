@@ -299,3 +299,17 @@ source with an R source collected by a *different* system.
 
 GISAID, NCBI Virus, Nextstrain sequence builds and any phylogenetic/genomic resource: excluded under the biosecurity
 scope above. CDC WONDER: answered 403 to this sandbox (see dossier). data.cdc.gov tables are usable as in #6/#8.
+
+## Verification (second agent, 2026-12-12)
+
+- Biosecurity section is the first section; scope reviewed: no sequence/genomic resources, no individual-level
+  downloads, wastewater limited to population indicators. No content removed.
+- Re-ran 22 tested examples (tiny metadata queries only): GHO (row + `$count`=3099), FluNet, FluID, ERVISS head and
+  Content-Length 2,626,135, FluSight S3 (first ensemble file 2023-10-14), COVID hub S3 (target file 2026-12-09,
+  first ensemble 2024-11-23), NHSN (2026-12-05: 22665 / 8676), Delphi fluview first/latest (3.82771 / 3.78793) and
+  covidcast, NWSS count 643,393 + licence + `2ew6-ywp6` archive note, UKHSA (count 3,237), OWID meta + grapher, JHU
+  HEAD 1,819,904, Zenodo Tycho/POLYMOD (v2, 7,765,094 B, CC BY-NC)/community count 48, Google HEAD, DHS API. All matched.
+- Licence/term pages re-read: ECDC CC BY 4.0, WHO terms, FluSight README + MIT LICENSE, Reich hub README/LICENSE,
+  JHU README, Apple notice, OWID FAQ, IHME agreement, Global.health terms. DataCite confirmed Tycho, POLYMOD, CoMix DOIs.
+- Fixed: ECDC old COVID files' Last-Modified (varies 2021-02-17 to 2023-12-01, not a single 2022-10-27);
+  Tycho record count (~600, query-dependent); Global.health licence wording. Still unverified: items so marked above.

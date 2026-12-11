@@ -160,3 +160,13 @@ Notes on the statement:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed.
+  - R1 via the arXiv API and Crossref (MBE 12(4):789–801). Its PDF confirms Thm 2, Prop. 12 (cooperative when p ≥ 1, δ ≥ μ) and "still an open question".
+  - R2 via Crossref (CMS 10(3):787–820).
+  - R3 via Crossref: J. Math. Anal. Appl. 324(1):98–117 (2006), doi:10.1016/j.jmaa.2005.11.021. This was previously unchecked.
+  - Also confirmed via Crossref: Greer–Pujo-Menjouet–Webb, JTB 242:598–606; Greer–van den Driessche–Wang–Webb, SIAM J. Appl. Math. 68:154–170; Prüss et al., DCDS-B 6:225–235.
+- Corrections: metadata only (the R3 venue, the GPW DOI); the ⚠️ marks are lifted where metadata is now confirmed.
+- Numeric claims spot-checked: I re-derived V∞ = (μ + λωM_p)/(τ + δωM_p), Q∞ = (R₀ − 1)/(τ/δ + ωM_p), and the identity P′/P = fV − μ with f's argument W^{k(p−1)}P. All are correct. PRs #32, #78, #221 and #177 match the digest; #221's regions match its PR text.
+- Remaining unverified: PR #221's paper proofs; the habilitation (2021).

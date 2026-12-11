@@ -128,3 +128,12 @@
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 5 of 5 confirmed.
+  - R1–R3 via the arXiv API. The R1 v2 PDF confirms "still unknown whether f(4) exists", the 2n − 4 construction, the gaps remark, the 8-taxon example with four 6-state characters, and the verbatim "4, 5, 6 or 7 states is still open".
+  - R4 via the Zenodo API (record 24711094, Wu & Peng, 1 Dec 2026; abstract matches).
+  - R5 via Crossref (SIAM J. Discrete Math. 25(3):1144–1175, doi:10.1137/090776305).
+- Corrections: §5 now states the β_j index range 0 ≤ j ≤ m−2, taken from PR #113's text. Read literally, the dossier's description was ambiguous, and with j = 1..m−1 the set is compatible.
+- Numeric claims spot-checked: I wrote my own stepwise-addition compatibility checker (sanity: the four-gamete pair is incompatible) and rebuilt C_m from PR #113's definition. For m = 3, 4, 5 and 6 it confirms 6 states, incompatibility of the full set, and compatibility of every (k−1)-subset, matching the §5 table. This independently supports "f(6) and f(7) do not exist".
+- Remaining unverified: PR #113's r = 4 and r = 5 exhaustive claims; PR #228; Buneman's primary source.

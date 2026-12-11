@@ -125,3 +125,12 @@
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it. (The parameters come from Kim et al.'s fits [R3], but the conjecture concerns the fixed-parameter ODE.)
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed.
+  - R1 via Crossref (AIMS Math. 5(5):4136–4150) and its PDF: Table 2 values, the threshold 0.000819195 and the verbatim conjecture.
+  - R2 via Crossref (MBE 22(12):3060–3087).
+  - R3, previously "not opened", is identified as Kim et al., MBE 12(4):841–858 (2015), doi:10.3934/mbe.2015.12.841. Metadata only.
+- Corrections: the R3 metadata.
+- Numeric claims spot-checked: I computed P*(N) and the Routh–Hurwitz quantity a₃a₂a₁ − a₁² − a₃²a₀ at 40 digits for the decimal parameters. The root is N₀ = 8.191946·10⁻⁴, matching 0.000819195. PRs #10, #212 and #219, with their files, match the digest.
+- Remaining unverified: R1's Theorems 1–2 proofs and its l₁ < 0 value (not recomputed); all PR proofs.

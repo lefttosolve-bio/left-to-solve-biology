@@ -149,3 +149,12 @@
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed.
+  - R1–R3 via Crossref: Ann. Probab. 31(4):1713–1753; AAP 12(4):1299–1321; JSP 172(1):226–278.
+  - The R1 PDF confirms 0.571455, 0.609273, the intro misprint 0.60273, "three days", 0.562682 and both quotes. The R3 PDF confirms 0.560622 and 0.5707.
+  - R4, previously "not opened", is identified as Schmiegelt–Krug, "Evolutionary accessibility of modular fitness landscapes", JSP 154:334–355 (2014), and the table is filled in.
+- Corrections: the R4 metadata only.
+- Numeric claims spot-checked, with my own Nyström code: uniform K=1 gives 0.57166775290; uniform K=2 gives 0.6224360552; Gaussian K=1 gives 0.5707591884748. All agree with §2, and all PR intervals in the §6 table match the PR digest.
+- Remaining unverified: the PR certificates (Collatz–Wielandt and Φ enclosures); the K ≥ 2 identification of λ_K with the spectral radius in R1.

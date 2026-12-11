@@ -94,3 +94,15 @@ Remarks and ambiguities:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it. (Empirical landscapes such as beta-lactamase or DHFR motivate it but cannot decide it. See `dossiers/_data/antimicrobial-resistance.md` if present.)
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 8 of 9 confirmed.
+  - R1 via the DROPS PDF: the 1.8^n attribution, the Matoušek–Szabó 2^{Ω(n^{1/3})} bound, the 0.847 < log₂1.8 criterion, "No such AUSOs are currently known to exist" and "radically new techniques".
+  - R2 and R3 via Crossref.
+  - R5–R9 via the arXiv API. R5 is "to appear in SOSA 2027", and its abstract confirms e^{√((2+o(1))n)}.
+  - R8 is matched to Genetics doi:10.1093/genetics/iyag287 via Crossref.
+  - R9 is SIAM J. Discrete Math. 21:178–190.
+  - R4: metadata confirmed via Crossref (Genetics 212(1):245–265), but the full text could not be re-opened (403 or captcha), so the Prop. 13, Thm 15 and Thm 20 details are unverified by me.
+- Corrections: the R8 DOI match is now confirmed; the R9 title and venue are fixed ("on", not "for"; SIAM J. DM 21); R5's full title and venue are added; the R4-only Thm 20 bullet is downgraded to ⚠️.
+- Numeric claims spot-checked: log₂1.8 = 0.848 > 0.847. #12 and #91 have check success in the digest, and kernl's guard re-run comment is present.
+- Remaining unverified: R4's numbered results; the R2 body (paywalled).

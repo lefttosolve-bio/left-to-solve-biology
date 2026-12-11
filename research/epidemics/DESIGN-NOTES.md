@@ -107,3 +107,11 @@ Each of these is about population-level counts and forecasts; none touches patho
 - Whether to contact CDC FluSight before publishing results on team forecasts.
 - Acceptance of IHME's non-commercial agreement; POLYMOD NC licence.
 - Exact checker tolerance and `source-changed` handling.
+
+## Verification (second agent, 2026-12-12)
+
+- Biosecurity section is first and complete (scope, forbidden list, human scope review before any data work,
+  refusal of indirect requests, stop-and-flag rule). All 8 starter investigations are population-level
+  forecasting/surveillance/intervention analyses; none uses sequences or pathogen traits. No edits needed.
+- Dataset facts the starters rely on (FluSight ensemble from 2023-10-14, COVID hub ensemble from 2024-11-23, NWSS
+  `j9g8-acpt` / `ymmh-divb`, Delphi `issues`, UKHSA `in_reporting_delay_period`) were re-checked against live APIs.

@@ -121,3 +121,12 @@ No merged results. Open PRs:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 1 of 1 confirmed: arXiv:2305.12446 v3. Crossref gives PRE 109, 034308, published 19 Mar 2024. I re-read Conjecture 1 (eq. 9), Lemma 2, Lemma 8 and the Appendix E sentence "We have not been able to prove (E8)". Corrections: none.
+- Numeric claims spot-checked:
+  - y″(0) = 1 + τ·d̄, re-derived.
+  - The star asymptotic limit 2√m/(m+1) gives 0.600 for m = 9 and 0.280 for m = 49.
+  - My own RK4 to t = 200 gives y(1+t) = 0.6020 and 0.2824, matching §2.
+- PR #76's statement uses `HasDerivAt` for all t : ℝ (confirmed in the PR diff), so the vacuity remark stands. CI states match the digest.
+- Remaining unverified: PR #30's Lean proof; the random-graph scan.

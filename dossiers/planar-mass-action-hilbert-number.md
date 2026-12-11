@@ -120,3 +120,12 @@ Notes on the statement:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed.
+  - R1 via the arXiv API and the v2 PDF: Table 1, the Lemma 6 typo "M(4) ≥ S(3) ≥ 3", Lemma 10, and the Discussion quote.
+  - R2 and R3 via the arXiv API (journal refs and abstracts match).
+  - R4 via Crossref (Chem. Phys. 63:337–348, 1981).
+- Corrections: R1 is published, not just "accepted": J. Math. Biol. 90(6):64 (2025), doi:10.1007/s00285-025-02221-0 (per Europe PMC). I also added R4's DOI.
+- Numeric claims spot-checked: the Table 1 entries; the H(2), H(3) and H(4) bounds; PR #99's "27-reaction" and [5, 5] claim. PRs #99, #109, #229 and #155 match the digest.
+- Remaining unverified: all three PR certificates (#99 Krawczyk, #109 displacement, #229 Bautin).

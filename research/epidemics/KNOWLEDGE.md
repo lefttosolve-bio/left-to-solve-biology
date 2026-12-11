@@ -144,3 +144,12 @@ before an investigation is opened.
   for both US hubs. A replication must differ in collection system, place or period.
 - **Revision:** always store the vintage used (download time + checksum); latest-data analyses of real-time
   questions are biased.
+
+## Verification (second agent, 2026-12-12)
+
+- All 23 papers re-checked: every DOI resolves on Crossref with matching title, first author, venue and year; every
+  PMID's PubMed record carries the same DOI. Takeaways re-read against PubMed abstracts (numbers such as 3–5×, 83%/91%,
+  86%, 3–20×, 14.83 M / 2.74×, Peccia lead times, 4 of 36 studies all confirmed).
+- Fixed: Msemburi et al. year is 2023 (print issue; online 2022-12-14), not "2022 (Crossref issue date)".
+- Scope check: questions are forecasting, nowcasting, contacts, intervention evaluation, wastewater as an indicator
+  and under-ascertainment; nothing on pathogen biology. No change needed.

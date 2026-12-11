@@ -34,7 +34,7 @@ agents only document.
 | A3 | ICGC 25K (Release 28) + PCAWG open bucket | Simple somatic mutations, CNV, expression (per project); PCAWG consensus SNV/indel/CNV/SV, drivers, signatures, timing, subclonal | 24,289 donors, 86 projects; PCAWG 2,658 genomes; consensus MAF 925 MB | OPEN (S3-compatible) + CTRL (SFTP) | Release 28 (summary dated 2019-03-27); portal retired June 2024 | Replication for non-US projects; discovery for WGS questions |
 | A4 | ICGC ARGO | Uniformly processed tumour/normal + clinical | 7,056 donors (via search) | CTRL (DACO) except some open variant calls | Data release 14.0 (2026-03-09) | Note only |
 | A5 | cBioPortal (public instance, API, datahub, weekly DB dumps) | Study-level mutations, CNA, expression, clinical for curated studies | 556 studies, 415,408 samples (sum of `allSampleCount`) | OPEN | Portal v7.2.8, DB schema 3.1.0 | Gateway to most replication cohorts |
-| A6 | CPTAC proteogenomics via PDC | MS proteomics/phosphoproteomics, processed reports | 286 studies, 8 programs, 218,259 files, 21,842 proteins | OPEN (open studies) | PDC Data Release V6.6 (2026-12-10) | Replication at protein level; discovery for proteogenomics |
+| A6 | CPTAC proteogenomics via PDC | MS proteomics/phosphoproteomics, processed reports | 286 studies, 8 programs, 33 projects, 218,259 files, 21,842 proteins | OPEN (open studies) | PDC Data Release V6.6 (2026-12-10) | Replication at protein level (CPTAC-3 and CPTAC-2 *prospective*); discovery for proteogenomics |
 | A7 | AACR Project GENIE | Clinical panel sequencing + limited clinical; BPC curated outcomes | 289k+ samples, 242k+ patients, 20 institutions | REG (Synapse terms) | Public release 20.0 (July 2026) | Large replication cohort (overlaps MSK) |
 | A8 | SEER | Population incidence/survival | US registries, 1975–2023 data | REG + strict DUA (AI clause) | Nov 2025 submission, released April 2026 | Population baseline; agents use public aggregates only |
 | A9 | TCIA + NCI Imaging Data Commons (IDC) | Radiology/pathology DICOM, many linked to TCGA/CPTAC | TCIA 157 collections (API); IDC v25: 179 collections, 86,324 patients, 99.9 TB | OPEN (most CC BY) + some restricted | IDC v25 (idc-index-data 25.1.1) | Imaging replication / multimodal |
@@ -318,7 +318,7 @@ agents only document.
 - **Size/version (tested 2026-12-11, `/api/v2/metadata/dataset`).** gtex_v8: 948 donors, 17,382 RNA-seq samples, 54
   tissues, GENCODE v26; gtex_v10: 946 donors, 19,788 samples, 54 tissues, GENCODE v39; gtex_v11: 946 donors,
   19,788 samples, GENCODE v47. Whether v11 is the portal's "current" release was not confirmed on a release page
-  (unverified).
+  (unverified); note the same API still labels gtex_v8 "Current GTEx Release" in its description (stale text).
 - **Access.** Open tier (gene/transcript TPM, read counts, QTL summaries) on the portal and in the public GCS
   bucket `adult-gtex` (tested listing: `bulk-gex/v3 ... v11/`; e.g.
   `bulk-gex/v10/rna-seq/GTEx_Analysis_v10_RNASeQCv2.4.2_gene_tpm.gct.gz` 2,256,625,137 B,
@@ -358,14 +358,19 @@ agents only document.
 
   | Accession | Title (truncated) | Samples | Platform | Released |
   | --- | --- | --- | --- | --- |
-  | GSE96058 | SCAN-B breast RNA-seq (Sweden Cancerome Analysis Network—Breast) | 3,409 | GPL11154; GPL18573 | 2018-03-12 |
+  | GSE96058 | Clinical Value of RNA Sequencing–Based Classifiers ... Sweden Cancerome Analysis Network—Breast Initiative [cohort 3273] (SCAN-B) | 3,409 | GPL11154; GPL18573 | 2018-03-12 |
   | GSE2034 | Breast cancer relapse free survival | 286 | GPL96 | 2005-02-23 |
-  | GSE72094 | Lung adenocarcinoma: KRAS-associated expression, p53/STK11 mutations | 442 | GPL15048 | 2015-10-21 |
-  | GSE68465 | Lung adenocarcinoma survival prediction, multi-site (caArray jacob-00182) | 462 | GPL96 | 2015-05-02 |
-  | GSE39582 | Colon cancer six molecular subtypes | 585 | GPL570 | 2013-05-22 |
-  | GSE62254 | Gastric cancer subtypes (ACRG) | 300 | GPL570 | 2015-04-17 |
-  | GSE14520 | Hepatocellular carcinoma | 488 | GPL3921; GPL571 | 2010-12-01 |
+  | GSE72094 | KRAS mutation-associated gene expression, p53 and STK11 mutations, ... in lung adenocarcinoma | 442 | GPL15048 | 2015-10-21 |
+  | GSE68465 | caArray_jacob-00182: Gene expression-based survival prediction in lung adenocarcinoma: a multi-site, blinded validation study | 462 | GPL96 | 2015-05-02 |
+  | GSE39582 | Gene expression Classification of Colon Cancer defines six molecular subtypes ... [Expression] | 585 | GPL570 | 2013-05-22 |
+  | GSE62254 | Molecular analysis of gastric cancer identifies discrete subtypes ... the ACRG study [gastric tumors] | 300 | GPL570 | 2015-04-17 |
+  | GSE14520 | Gene expression data of human hepatocellular carcinoma (HCC) | 488 | GPL3921; GPL571 | 2010-12-01 |
 
+  *Verifier note — samples ≠ patients/tumours (from the GEO summaries):* GSE96058 = 3,273 patients (title says
+  "cohort 3273"; the 136 extra samples are replicates); GSE68465 = 442 adenocarcinomas (rest non-tumour);
+  GSE39582 = 566 colon cancers (443 + 123) + 19 non-tumoral mucosas; GSE14520 = HCC tumour **plus paired non-tumour
+  and healthy-donor liver**, so roughly half the 488 samples are not tumours; GSE2034 = 286 node-negative patients
+  (180 relapse-free, 106 distant metastasis). Count tumours, not GSMs, and drop replicates/normals before analysis.
   Clinical fields (survival, stage) in each series must be checked per study (not verified here).
 - **Role.** Main pool of REPLICATION cohorts independent of TCGA (different patients, often different platforms —
   plan for cross-platform normalisation and prespecify the gene signature).
@@ -428,10 +433,10 @@ agents only document.
 | Cohort | Where | Size (tested) | Data | Independent of | Notes |
 | --- | --- | --- | --- | --- | --- |
 | METABRIC breast | cBioPortal `brca_metabric` | 2,509 samples | CNA, mRNA (array), targeted mutations (173 genes), methylation (RRBS promoters), clinical incl. OS/RFS, PAM50/claudin, IntClust | TCGA-BRCA, SCAN-B | GRCh37; profiles tested today |
-| SCAN-B breast | GEO GSE96058 | 3,409 samples | RNA-seq, biomarker status | TCGA, METABRIC | outcome fields to check |
+| SCAN-B breast | GEO GSE96058 | 3,409 samples = 3,273 patients + replicates | RNA-seq, biomarker status | TCGA, METABRIC | outcome fields to check; de-duplicate replicates |
 | MSK-IMPACT 2017 | cBioPortal `msk_impact_2017` | 10,945 samples | panel mutations/CNA, metastatic-heavy | TCGA, ICGC | overlaps GENIE (MSK) and MSK-CHORD |
 | MSK-CHORD | cBioPortal `msk_chord_2024` | 25,040 samples | panel + NLP-derived clinical, outcomes | TCGA | overlaps MSK-IMPACT/GENIE |
-| CPTAC-3 prospective | GDC (CPTAC-3), PDC, cBioPortal `*_cptac_gdc` (e.g. `luad_cptac_gdc` 241, `uec_cptac_gdc` 442, `rcc_cptac_gdc` 354) | 1,866 cases (GDC) | WES/WGS, RNA, proteome, phospho, clinical | TCGA | CPTAC-2 retrospective is TCGA |
+| CPTAC-3 (+ CPTAC-2 prospective) | GDC (CPTAC-3; CPTAC-2 = prospective breast/colon/ovary, 342), PDC, cBioPortal `*_cptac_gdc` (e.g. `luad_cptac_gdc` 241, `uec_cptac_gdc` 442, `rcc_cptac_gdc` 354; also `breast_`/`coad_`/`ovary_cptac_gdc`) | 1,866 cases (GDC CPTAC-3) | WES/WGS, RNA, proteome, phospho, clinical | TCGA | only CPTAC-2 *retrospective* (PDC `CPTAC-TCGA`) is TCGA; `*_cptac_gdc` and `*_cptac_20xx` studies are the same patients |
 | ICGC non-US projects | `icgc25k-open/release_28/data/<PROJ>` and cBioPortal (`chol_icgc_2017` 489, `paad_icgc` 99, `mbl_icgc` 125, `escc_icgc` 88) | 86 projects total incl. US mirrors | SSM, CNSM, some expression | TCGA (non-US only) | data types vary by project |
 | PCAWG | cBioPortal `pancan_pcawg_2020` (2,922 samples) + open bucket | 2,658 genomes | WGS-derived | partly TCGA (US donors) | split by project code |
 | TARGET paediatric | GDC / cBioPortal (`aml_target_gdc` 2,766 etc.) | 6,543 cases (GDC) | WGS/WXS, RNA, clinical | TCGA (adult) | different disease spectrum |
@@ -577,9 +582,9 @@ Papers for the main replication cohorts:
 | Pan-cancer mutation frequency / co-occurrence | TCGA MC3 (A2) | MSK-IMPACT 2017 or GENIE (REG), ICGC non-US projects | Do not use MSK-IMPACT and GENIE together without de-duplication |
 | Primary vs metastatic genomic differences | TCGA / PCAWG primaries | MSK-IMPACT 2017, `prad_su2c_2019`; Hartwig (CTRL, owner only) | Metastatic cohorts independent of TCGA |
 | Whole-genome features (non-coding drivers, SVs, timing, signatures) | PCAWG ICGC open part | PCAWG TCGA part (CTRL) or Hartwig (CTRL); open alternative: split PCAWG by non-overlapping projects | Weakest pair: few open WGS cohorts |
-| mRNA → protein/phospho consequence of a driver | TCGA RNA + CPTAC-2 retrospective proteomics | CPTAC-3 prospective (PDC + GDC) | CPTAC-2 retro = TCGA tumours; CPTAC-3 independent |
-| Lung adenocarcinoma expression → survival | TCGA-LUAD | GSE72094 (442), GSE68465 (462), CPTAC-3 LUAD (`luad_cptac_gdc`) | Clinical fields to verify per GEO series |
-| Colon / gastric / liver subtype → outcome | TCGA-COAD/READ, STAD, LIHC | GSE39582 (colon, 585), GSE62254 (gastric, 300), GSE14520 (HCC, 488), ICGC LIRI-JP | Platform effects; prespecify signature |
+| mRNA → protein/phospho consequence of a driver | TCGA RNA + CPTAC-2 retrospective proteomics | CPTAC-3 prospective (PDC + GDC); CPTAC-2 prospective/confirmatory (breast, colon, ovary) | CPTAC-2 retro = TCGA tumours; CPTAC-3 and CPTAC-2 prospective independent |
+| Lung adenocarcinoma expression → survival | TCGA-LUAD | GSE72094 (442), GSE68465 (442 tumours / 462 samples), CPTAC-3 LUAD (`luad_cptac_gdc`) | Clinical fields to verify per GEO series. Verifier caution: GSE72094 (Moffitt) and GSE68465 (Director's Challenge; Moffitt was one of its sites) both draw on Moffitt tissue — patient overlap not excluded (unverified); do not pool them as two independent cohorts without checking |
+| Colon / gastric / liver subtype → outcome | TCGA-COAD/READ, STAD, LIHC | GSE39582 (colon, 566 tumours / 585 samples; contains its own 443/123 discovery/validation split), GSE62254 (gastric, 300), GSE14520 (HCC; 488 samples incl. paired non-tumour), ICGC LIRI-JP | Platform effects; prespecify signature |
 | Tumour-vs-normal "tumour-specific" expression | TCGA tumours vs GTEx (Toil hub, uniform) | CPTAC-3 tumour/normal-adjacent pairs; independent GEO tumour/normal series | Toil puts TCGA and GTEx in one pipeline; GTEx donors independent |
 | Paediatric vs adult driver landscapes | TARGET (GDC) | CCDI / other paediatric GDC projects; `*_target_2018_pub` studies are TARGET again | Check TARGET duplicates across GDC/cBioPortal |
 | Imaging phenotype ↔ molecular subtype | TCIA TCGA-BRCA/LUAD (+ GDC) | TCIA/IDC CPTAC collections (+ CPTAC-3 molecular) | Independent patients |
@@ -588,3 +593,41 @@ Papers for the main replication cohorts:
 
 Rule for investigations: write the hypothesis and the replication cohort (with accession and version from this
 table) **before** opening the replication data; record overlap checks in the results.
+
+## Verification (second agent, 2026-12-12)
+
+Independent re-check run 2026-12-11/12 (scratch in the verifier's session only; metadata queries and 1-byte range
+requests, nothing controlled touched).
+
+- **Re-run commands (≈45, all reproduced the quoted output):** GDC `/status` (Release 46.0, tag 8.5.0), case facets
+  (50,571; 27 programmes; FM 18,004 … CGCI 645), 93 projects, file access split (390,418 / 946,942), open TCGA
+  data-type counts, TCGA-BRCA STAR-count query (~4.2 MB files), 7 project case counts; PanCanAtlas 4 UUID sizes
+  (exact bytes) and 15 files on the page (14 links + 1 controlled MAF); ICGC bucket prefixes, PCAWG MAF size,
+  aggregated VCF size, PCAWG clinical xlsx size, R28 README numbers, ALL-US data types, ICGC 25K docs page; ARGO DR
+  14.0 (2026-03-09, still latest); cBioPortal `/api/info`, 556 studies / 415,408 samples / 32 PanCanAtlas studies,
+  every study size in A15, METABRIC profiles, TP53 fetch (MB-0002 H178P), datasets page 200, datahub S3 403, DB-dump
+  page (ClickHouse/Parquet), datahub README ODbL; PDC stats, PDC000120, release notes V6.6; GENIE home (20.0, July
+  2026, 289k+/242k+/20/6); SEER access page and April 22, 2026 release; TCIA 157 collections, TCGA-BRCA 139, CPTAC-LUAD
+  CT/MR/PT, April 2025 DUA move; IDC v3 version/stats, v2 → 410; GTEx dataset metadata, TP53 median 24.1744 (v10) and
+  `.19` working for v11, GCS listing and two file sizes; GEO esearch counts (69,462; 8,717), esummary of all 7 GSE,
+  GSE96058 matrix files; BioStudies search (6,089, non-exact), E-MTAB-2770 info/title; Xena dataset counts
+  (24/54/889/760/64), Toil 19,131 rows, Toil S3 403; GWAS stats, v2 studies/associations (2,094), EFO_0000305 → 0,
+  legacy API message; ClinicalTrials.gov version and 2,445; PubMed 4,327,554; PMC oa.fcgi 404, PMC S3 JSON (CC BY);
+  Europe PMC 6.9 / 43,046 and Gerstung full text; OncoTree versions and LUAD; Ensembl 116 and TP53; GENCODE
+  release_50; CIViC 11,841 / 757.
+- **Citations:** all 22 PMIDs checked with PubMed esummary — first author, journal, year and DOI match in every case;
+  abstract claims spot-checked for PCAWG (2,658 genomes, 38 types, 4–5 drivers), GENIE (~19,000), Cerezo 2025 (~7,000
+  publications, >15,000 traits, >625,000 associations, 85,000 summary stats), Brueffer (3,678 patients). Zehir erratum
+  DOI resolves.
+- **Corrections made in place:** (1) CPTAC-2 is not only "retrospective = TCGA": PDC `CPTAC-2` = "CPTAC2
+  Confirmatory" and GDC `CPTAC-2` (342 cases) are prospective, non-TCGA patients (A6, A.0, A15, A.3). (2) GEO table
+  titles replaced by the real GEO titles (the SCAN-B and GSE72094 rows were paraphrases). (3) Samples ≠ tumours:
+  GSE96058 3,273 patients (+136 replicates), GSE68465 442 tumours, GSE39582 566 tumours + 19 normals, GSE14520
+  includes paired non-tumour/healthy liver (A11, A15, A.3). (4) GDC GENCODE v36 now confirmed from a file header.
+- **Hidden-overlap findings (A.3):** added cautions that cBioPortal `*_cptac_gdc` and `*_cptac_20xx` studies are the
+  same patients; that GSE72094 and GSE68465 both contain Moffitt tissue (overlap possible, unverified); and that
+  GSE39582 and METABRIC each carry an internal discovery/validation split that must not be counted as an external
+  replication. Other pairs (METABRIC/SCAN-B/GSE2034 vs TCGA-BRCA; ACRG, GSE14520, LIRI-JP; TRACERx; SU2C) look
+  independent of TCGA as stated. Existing warnings on TCGA mirrors, ICGC `-US`, MSK-IMPACT/MSK-CHORD/GENIE stand.
+- **Still unverified:** GDC total TB, PDC `data_size` unit, ARGO donor count, GENIE/GTEx/ClinicalTrials.gov terms
+  text, ISB-CGC tables (no GCP credentials), Hartwig cohort size, chol_icgc_2017 cohort composition.

@@ -117,3 +117,11 @@ The root count is exact. The admissibility and nondegeneracy checks are high-pre
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 6 of 6 confirmed. R1–R4 via the arXiv API (titles, authors, dates; R1's arXiv title "A remark on…"). R2 and R5 journal data via Crossref (BMB 76(8):1892–1916; Nonlinearity 33(11):5629–5658). R4 v2 PDF: the p. 2 quote is verbatim, and its bibliography gives R1 as J. Math. Biol. 57(1):29–52 and R3 as MBE 16(6):7589–7615. R5's abstract confirms the ⌊n/2⌋+1 stable-state result.
+- Corrections:
+  - R6: the repository also contains a manuscript (`papers/P080/paper.pdf`). It claims an explicit construction for all n with **all states nondegenerate**, plus a stability analysis. The dossier had said no preprint was given.
+  - §7: in PR #94's parameters the single inadmissible root is the *smallest* (u ≈ 0.137), not the largest.
+- Numeric claims spot-checked: I re-ran the first agent's own checker (not PR code) on PR #94's parameters. It gives a degree-11 squarefree polynomial with 10 positive roots by Sturm, 9 admissible, and the listed u-values and determinant signs, all matching §5. PR list and count (16 total, 13 open, closed #71/#147/#205) match the digest. CI evidence failure is shown on all listed evidence PRs; #102 has check success.
+- Remaining unverified: the Lean PR #102 and the R6 proofs; whether the sobrien032 READMEs really report the largest root as the inadmissible one.

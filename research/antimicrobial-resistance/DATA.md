@@ -196,3 +196,14 @@ academic/non-profit use, commercial use needs a licence. Role: **D** discovery, 
 
 Empirical fitness landscapes, ResFinder/PointFinder point-mutation tables, experimental-evolution data, and any
 genomic analysis aimed at resistance mechanisms or mutation effects. See the biosecurity section above.
+
+## Verification (second agent, 2026-12-12)
+
+- Biosecurity section is the first section. Tightened #12: AMRFinderPlus point-mutation calls may only enter a
+  concordance study inside the tool's aggregate call, never broken down or ranked per mutation.
+- Re-ran tested examples: OECD SDMX (AUS 19.3, CAN 10.3), NCBI Klebsiella header (byte range only; directory lists
+  `PDG000000012.2605` 190M, 2026-12-11), CARD HEAD (4,366,637 B, 2026-08-12), BV-BRC (Content-Range 0-1/41641).
+- Pages re-read and quotes confirmed: GLASS "Last updated 30 November 2026 with 2016-2024 data", ECDC AMC migration
+  (Nov 2026) and https://amc.ecdc.europa.eu/ (200), CDC AR&PS portal (SAAR updates), ResistanceMap (2000–2015, IQVIA,
+  75 countries), Vivli AMR, EUCAST "can never be used to infer rates of resistance", CARD licence, IHME agreement.
+- Still unverified: items so marked above (OECD terms, BV-BRC terms, CDC portal export, Vivli exact terms).

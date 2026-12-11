@@ -108,3 +108,14 @@
 ## 9. Data
 
 Not applicable as evidence: the complexity question is purely combinatorial, and no dataset can settle it. Real single-cell or multi-region mutation matrices can serve only as benchmark inputs for testing an algorithm; see `dossiers/_data/cancer-evolution.md`.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 5 of 5 confirmed (R5 by metadata only).
+  - R1 via Crossref and its PMC text: the "remains an open question" and "remains open" quotes, and that k-DPFC is NP-hard for k = 0.
+  - R2 via Crossref (AMB 21:11, 8 Jun 2026) and its Europe PMC full text: Corollary 1 O(mn), "complexity of the general 1-Dollo problem remains an open question", WABI 2025 version doi:10.4230/LIPIcs.WABI.2025.9.
+  - R3 and R4 via the arXiv API and the R3 v2 PDF: k ≥ 2 NP-complete citing [20], "each iteration costs polynomial time".
+  - R4 journal: Crossref gives Natural Computing 24(3):781–795.
+  - R5: DOI from R2's bibliography.
+- Corrections: R4's volume and pages are now confirmed; the Dolphyin repo URL is taken from R2; R5's DOI is added.
+- Numeric claims: not applicable. PRs #69 and #140 match the digest (#69 check success).
+- Remaining unverified: the Goldberg et al. 1996 content (the k ≥ 2 hardness); the correctness of R3.

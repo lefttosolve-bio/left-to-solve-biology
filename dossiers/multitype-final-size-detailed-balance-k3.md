@@ -105,3 +105,9 @@ No other source was needed or found.
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 1 of 1 confirmed (arXiv:2602.23885: title, authors Bizzotto–Ball–Britton, v1 27 Feb 2026 / v2 9 Mar 2026). In the PDF I re-read eqs (3), (11), (12), Thm 3.5, Thm 3.7, Conjecture 3.1 (verbatim), the "k > 2 open" entries of the summary table, and the sentence that the conjecture holds for k = 2 and, by a similar argument, for |A| = 2. Corrections: none.
+- Numeric claims spot-checked: the free-parameter count k(k−1)/2; the subcritical argument (all r_i ≤ 1 ⇒ ρ(M) ≤ 1 ⇒ τ ≡ 0, so conclusion (i) fails). The example π_i = 1/3, r_i = 1/2, M_ij = 1/6 matches PR #111's text.
+- §6 checked against results.json (no entry) and the PR digest: #49, #82 and #111 are open, all with check success. #82's text confirms the ε-ball interiority encoding.
+- Remaining unverified: the CI log wording quoted for #111 (only the check status is visible in the digest), and the Lean proof itself.

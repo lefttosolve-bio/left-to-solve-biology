@@ -128,3 +128,11 @@ currency/year adjustment; double counting with burden models.
 - **Selection:** sequenced genomes and industry surveillance (ATLAS) are not population samples.
 - **Non-independence:** GLASS includes EU countries also in EARS-Net; IHME used surveillance inputs; NCBI and BV-BRC
   share genomes.
+
+## Verification (second agent, 2026-12-12)
+
+- All 17 papers + the OECD report re-checked: DOIs resolve on Crossref with matching title, first author, venue,
+  year; PMIDs (incl. 35065702, 27890457) carry the same DOIs on PubMed. Takeaways re-read against abstracts
+  (4.95/1.27 M, 4.71/1.14 M, Cassini 671,689 / 33,110 / 874,541, Collignon consumption n.s. in multivariable model,
+  Baur 51/48/37/32%, Davey 43→58%, ACORN2 13.1% vs 6.2%, Feldgarden 6,242 isolates / 98.4% / 8.8%) — all consistent.
+- Scope check: Q5 is diagnostic accuracy of existing catalogues only; no mechanism or mutation content. No change.

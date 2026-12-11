@@ -101,3 +101,10 @@ Area specifics:
 - CARD licence if the platform is not an academic/non-profit operation; IHME agreement acceptance.
 - Who performs the human scope review, and the refusal/appeal procedure.
 - Storage of raw downloads for exact re-runs where dashboards have no versioned releases.
+
+## Verification (second agent, 2026-12-12)
+
+- Biosecurity section is first. Starter 5 tightened: tool-level aggregate agreement only, no per-gene, per-mutation
+  or per-variant breakdown. Starter 4 stays limited to counting named, catalogued gene families with sampling caveats.
+  Other starters are consumption, coverage, stewardship, burden and data-quality analyses. No drift toward
+  mechanism-of-resistance work found.
