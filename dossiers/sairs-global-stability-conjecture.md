@@ -42,7 +42,7 @@ There are 8 positive parameters (μ, ν, γ, α, δ_A, δ_I, β_A, β_I).
   - Verified: title, authors, venue, volume, zbMATH keywords (Lyapunov functions, geometric approach).
   - Not verified: the abstract and hypotheses (paywalled).
   - The model includes treatment, so it is a different system. **An agent should read it** to see whether its conditions specialise to a region beyond β_A < δ_I for the OSS model.
-- ⚠️ Not opened: J.-Q. Li, Y.-M. Chen, F.-Q. Zhang, "An improved algebraic approach to proving global stability of autonomous polynomial differential systems with applications to epidemic models", JMAA (2024), doi:10.1016/j.jmaa.2024.128564. Semantic Scholar lists it as citing [R1]; the abstract is unavailable. It could contain a SAIRS application, so it is worth checking.
+- ⚠️ Not opened: J.-Q. Li, Y.-M. Chen, F.-Q. Zhang, "An improved algebraic approach to proving global stability of autonomous polynomial differential systems with applications to epidemic models", JMAA 539(2) (2024) 128564, doi:10.1016/j.jmaa.2024.128564 (bibliographic data confirmed via Crossref by the second agent). Semantic Scholar lists it as citing [R1]; the abstract is unavailable. It could contain a SAIRS application, so it is worth checking.
 - No paper found (searches on 2026-12-11) that proves Conjecture 15 or gives a counterexample. The 2022–2026 papers citing [R1] (Semantic Scholar citation list scanned by title) show no title claiming to settle it.
 
 ## 3. Key references
@@ -54,7 +54,7 @@ There are 8 positive parameters (μ, ν, γ, α, δ_A, δ_I, β_A, β_I).
 | R3 | D. J. D. Earn, C. C. McCluskey | Global stability of epidemic models with uniform susceptibility | 2025 | PNAS 122(49) e2510156122 | arXiv:2512.11003 | Abstract: "can be infected only once" |
 | R4 | F. Avram, R. Adenane, A. Halanay | New results and open questions for SIR-PH epidemic models ... | 2022 | Symmetry 14(5) 995 | arXiv:2205.03700 | Title and abstract only |
 | R5 | A. A. Essak, B. Boukanjime | Global stability of an SAIRS epidemic model with vaccinations, transient immunity and treatment | 2023 | NARWA 73, 103887 | doi:10.1016/j.nonrwa.2023.103887 | Crossref metadata and zbMATH keywords only (⚠️ content unverified) |
-| R6 | M. Y. Li, J. S. Muldowney | A geometric approach to global-stability problems | 1996 | SIAM J. Math. Anal. 27 | — | ⚠️ not opened. Standard Bendixson criterion; cited by R1 and by the PRs. |
+| R6 | M. Y. Li, J. S. Muldowney | A geometric approach to global-stability problems | 1996 | SIAM J. Math. Anal. 27(4), 1070–1083 | doi:10.1137/S0036141094266449 | bibliographic data confirmed via Crossref (second agent); ⚠️ content not opened. Standard Bendixson criterion; cited by R1 and by the PRs. |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -115,3 +115,10 @@ There are 8 positive parameters (μ, ν, γ, α, δ_A, δ_I, β_A, β_I).
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 6 of 6 confirmed bibliographically. R1–R4 via the arXiv API (titles, authors, journal refs: NARWA 65 103501; MMA 2023 doi:10.1002/mma.9303; PNAS 122(49) e2510156122). R5, R6 and Li–Chen–Zhang via Crossref.
+  - Content checks: R1 PDF (R_0 formula (5), Theorems 11, 12, 13, 14, h̄_4 = −δ_I + β_A, Conjecture 15, Theorem 16); the R2 and R4 abstracts ("two variations of the original model"; "a generalization of the SAIRS epidemic model").
+  - No corrections needed.
+- Numeric claims spot-checked: the R_0 formula; the step "h̄_4 = −δ_I + β_A < 0"; the PR volumes against the PR digest (#33: 1/16,000,000,000; #200: 1/3.125·10^29; #218: 521721011907/12800000000000 ≈ 0.04076; #201: 242064869293896579/320000000000000 ≈ 756.45); the #33 CI state (evidence failure, route success).
+- Remaining unverified: the R5 content (paywalled); the Li–Chen–Zhang content; the dossier author's exact-rational check of the #218 identity (not re-run); the PR #218 caveat on Theorem 13 (H4); all PR certificates.

@@ -91,7 +91,7 @@
 ## 5. Computations, software, code, OEIS
 
 - **OEIS A001168** (fixed polyominoes), b-file for n ≤ 70 [R7].
-- Barequet–Ben-Shachar's corrected A(67) is in [R5]. Make sure any local copy of the b-file has the corrected value. I did not check which value the OEIS b-file currently holds.
+- Barequet–Ben-Shachar's corrected A(67) is in [R5]. Make sure any local copy of the b-file has the corrected value. *(Verifier, 2026-12-12: the OEIS b-file b001168.txt now holds the corrected A(67) = …117,544.)*
 - No public code for the W = 27 cylinder computation is linked in [R1].
 - Bui's certificate values are printed in the paper [R2].
 - The PR evidence scripts (#70, #165, #206, #238) are standard-library Python verifiers. Per the brief, I read them but did not run them.
@@ -153,3 +153,9 @@
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 7 of 7 confirmed. R1 Crossref (CACM 59(7):88–95, 2016) + PDF: 290 iterations, 4.002537727 ≤ λ_27 ≤ 4.002542973, ~450 GB witness, certified 4.00253176, 2 TiB / 27 bits per entry, W = 28 forecast ≈ 4.0065, 3.9801 (W = 22), 4.6496, Jensen 4.0625696 ± 0.0000005. R2 arXiv v1 1 Nov 2025 / v2 6 May 2026; PDF: 4.649551, 4.5252, 23,521,568,438,976 twigs, 4.5238, Questions 1–2. R3, R4 Crossref (Canad. J. Math. 25(3):585–602; Algorithmica 84(12):3559–3586; LATIN 2020 LNCS pp. 532–545, doi:10.1007/978-3-030-61792-9_42). R5 arXiv (journal ref Algorithmica 88:51) + PDF: A(67) published …546 → corrected …544, 4.00512 conditional on monotonicity, 4.06256912(2) and 4.06256903(5). R6 arXiv journal ref Arch. Math. 124, 517–523 (2025). R7 OEIS name and b-file.
+- Corrections: none substantive; noted that the OEIS b-file already has the corrected A(67).
+- Numeric claims spot-checked: all bounds above; OEIS b-file A(22) = 345,532,572,678 (matches PR #206's value), A(67) and A(70) present.
+- Remaining unverified: PR #70/#165/#206/#238 certificates not re-run; §6 PR list (#70, #165, #206, #238 open; #173 closed) matches the PR dump.

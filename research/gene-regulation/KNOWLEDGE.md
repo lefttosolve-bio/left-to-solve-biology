@@ -19,8 +19,9 @@ Key papers:
   doi:10.7554/eLife.74970, PMID 36515579. Takeaway: in 220 gene–trait pairs with coding-variant support, baseline
   expression explained few GWAS associations (colocalisation implicated 8% of genes, TWAS 2%, annotations+distance 4%).
 - Mostafavi H et al. "Systematic differences in discovery of genetic effects on gene expression and complex
-  traits." *Nat Genet* 2023. doi:10.1038/s41588-023-01529-1, PMID 37857933. Takeaway: eQTLs cluster near TSSs and
-  near constrained-poor genes while GWAS hits do not; selection hinders eQTL discovery for trait-relevant genes.
+  traits." *Nat Genet* 2023. doi:10.1038/s41588-023-01529-1, PMID 37857933. Takeaway: eQTLs cluster near TSSs while GWAS hits do not;
+  genes near eQTLs show relaxed constraint and simpler regulatory landscapes, and selection hinders discovery of
+  functionally relevant eQTLs.
 - Mountjoy E et al. "An open approach to systematically prioritize causal variants and genes at all published
   human GWAS trait-associated loci." *Nat Genet* 2021. doi:10.1038/s41588-021-00945-5, PMID 34711957. Takeaway:
   a model trained on 445 gold-standard loci outperformed a naive distance-based model; prioritised genes enriched
@@ -92,7 +93,7 @@ Key papers (the honest-benchmark literature, verified):
 - Kernfeld E et al. "A comparison of computational methods for expression forecasting." *Genome Biol* 2025.
   doi:10.1186/s13059-025-03840-y, PMID 41250104. Takeaway: across 11 perturbation datasets (PEREGGRN platform), "it
   is uncommon for expression forecasting methods to outperform simple baselines".
-- Viñas Torné R et al. "Systema: a framework for evaluating genetic perturbation response prediction beyond
+- Viñas Torné et al. "Systema: a framework for evaluating genetic perturbation response prediction beyond
   systematic variation." *Nat Biotechnol* 2026 (online 2025). doi:10.1038/s41587-025-02777-8, PMID 40854979.
   Takeaway: systematic perturbed-vs-control differences inflate common metrics; predicting unseen perturbations is
   "substantially harder than standard metrics suggest".
@@ -123,7 +124,7 @@ Key papers:
   RNA-seq coverage; competitive with or better than task-specific models on QTL variant scoring.
 - Avsec Ž et al. AlphaGenome, *Nature* 2026;649:1206–1218. doi:10.1038/s41586-025-10014-0, PMID 41606153.
   Takeaway: 1 Mb input, multimodal tracks; matches or exceeds the strongest external models in 25 of 26
-  variant-effect evaluations. (Access via a non-commercial API: check terms before use; not open weights for all uses — unverified.)
+  variant-effect evaluations. (Access terms: a non-commercial API/weights per secondary sources — unverified; check before use.)
 
 Datasets: ENCODE (#1) and GTEx (#5) are the training data of these models — so testing on them is in-distribution;
 eQTL Catalogue fine-mapped variants (#7) from studies not used in training are the cleaner test.

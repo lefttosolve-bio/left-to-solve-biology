@@ -45,13 +45,14 @@ Public, large-cohort data plus computation have produced real, durable knowledge
      [10.1016/j.cell.2017.06.010](https://doi.org/10.1016/j.cell.2017.06.010) · PMID 28753430. — 501 RNAi screens:
      769 differential dependencies, predictive models for 55%, and in 82% of models the top biomarker was
      *expression*, not mutation.
-   - **WRN in MSI cancers** was found independently by at least four groups mining screen data: Chan et al. 2019
-     (Broad), Behan et al. 2019 (Sanger), Kategaya et al. 2019, Lieb et al. 2019 (section 2). A clinical-stage WRN
+   - **WRN in MSI cancers** was found independently by four groups in 2019, three of them by mining large screen
+     datasets — Chan et al. (Broad), Behan et al. (Sanger), Lieb et al. — and Kategaya et al. by a targeted
+     RecQ-helicase synthetic-lethality test (section 2). A clinical-stage WRN
      inhibitor followed: Ferretti S, Hamon J, de Kanter R, et al. (2024). *Discovery of WRN inhibitor HRO761 with
      synthetic lethality in MSI cancers.* Nature. [10.1038/s41586-024-07350-y](https://doi.org/10.1038/s41586-024-07350-y)
      · PMID 38658754. — allosteric WRN inhibitor, MSI-selective growth inhibition in cell and patient-derived
      xenografts; trial NCT05838768 ongoing (per abstract).
-   - **PRMT5 in MTAP-deleted cancers** came out of large shRNA/CRISPR screens of cell-line panels (Kryukov et al.
+   - **PRMT5 in MTAP-deleted cancers** came out of large shRNA (RNAi) dependency screens of cell-line panels (Kryukov et al.
      2016; Mavrakis et al. 2016; Marjon et al. 2016; section 2). Engstrom LD, Aranda R, Waters L, et al. (2023).
      *MRTX1719 Is an MTA-Cooperative PRMT5 Inhibitor That Exhibits Synthetic Lethality in Preclinical Models and
      Patients with MTAP-Deleted Cancer.* Cancer Discov. [10.1158/2159-8290.CD-23-0669](https://doi.org/10.1158/2159-8290.CD-23-0669)

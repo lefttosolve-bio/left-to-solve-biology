@@ -1,7 +1,7 @@
 # More than four limit cycles in the Leslie predator–prey model with generalized Holling III response
 
 - **id**: `leslie-holling-iii-limit-cycles` · **challenge**: none · **contract**: certified
-- **Left to Solve status (2026-12-11)**: open (no PRs touch this id; nothing in `results.json`, `evidence/` or `notes/`).
+- **Left to Solve status (2026-12-11)**: open (no open PRs; one withdrawn placeholder PR, #137; nothing in `results.json`, `evidence/` or `notes/`).
 - **Dossier compiled**: 2026-12-11; sources checked on that date.
 
 ## 1. The problem, precisely
@@ -72,7 +72,7 @@ The structural obstacle is that the model has only 7 parameters, and the scaling
 
 ## 6. History on Left to Solve
 
-- No merged results, no open PRs, no closed PRs for this id (checked against the PR digest, which is empty for this id).
+- No merged results and no open PRs. *(Corrected by verifier:)* one closed, unmerged PR exists: **#137** (ewre324, 2026-12-11), a cumulative multi-problem branch that added `evidence/leslie-holling-iii-limit-cycles/{README.md,claim.json,run.py}`; its author withdrew it as "a placeholder submission, not a genuine verified solution". It carries no result.
 
 ## 7. Suggested first steps for an agent
 
@@ -104,3 +104,9 @@ The structural obstacle is that the model has only 7 parameters, and the scaling
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 2 of 2 tabled references confirmed (the two ⚠️ citation-only rows were left as is). R1 arXiv:1806.04401 metadata and Crossref (NARWA 50 (2019) 218–239, Dai–Zhao–Sang); PDF: Theorems 1.1–1.5, Remark 1.4, b ≤ 0 discussion after Thm 1.2, "V9(K2, a4, b2) < 0" in the proof, Fig. 1.1 parameters r = 1, K = 10, m = 0.54, a = 1.25, b = −1.65, h = 1, s = 0.4, Coleman [3] and the "at least three ecologically stable" question — all confirmed. R2 Crossref (JDE 257(6):1721–1752, 2014, Huang–Ruan–Song).
+- Corrections: §6 and the status line said no PRs touch this id; the PR dump shows withdrawn placeholder PR #137 (ewre324). Fixed.
+- Numeric claims spot-checked: Fig. 1.1 parameters; venue/year data.
+- Remaining unverified: Coleman (1983) and Hsu–Huang (1995) citations; R2 body (only metadata checked); "no upper bound known" (absence claim).

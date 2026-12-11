@@ -49,8 +49,8 @@ R_0 = sqrt(β_h S_v^0/(μ_h+δ+r_1) · β_v S_h^0/μ_v), with S_v^0 = Λ_v/μ_v 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | S. Djaoué, Q. Richard, A. Perasso, I. Damakoa | Global stability in an age-structured SIRS malaria transmission model | 2026/27 | Nonlinear Anal. RWA 94, 104716 | arXiv:2603.15201, doi:10.1016/j.nonrwa.2026.104716 | Downloaded the arXiv PDF. Read ODE (4), Thm 7 (R_0, E* formulas), Thm 8 (r_2 ≡ 0), the critique of [41], [49], and the abstract. Journal metadata via Crossref. |
-| R2 | M. Y. Li, J. S. Muldowney | A geometric approach to global-stability problems | 1996 | SIAM J. Math. Anal. 27, 1070–1083 | — | ⚠️ not opened (Thm 3.5 as quoted in PR #220) |
-| R3 | A. M. Niger, A. B. Gumel | Mathematical analysis of the role of repeated exposure on malaria transmission dynamics | 2008 | Differ. Equ. Dyn. Syst. | — | ⚠️ not opened. Cited and criticised in R1. |
+| R2 | M. Y. Li, J. S. Muldowney | A geometric approach to global-stability problems | 1996 | SIAM J. Math. Anal. 27(4), 1070–1083 | doi:10.1137/S0036141094266449 | bibliographic data confirmed via Crossref (second agent); ⚠️ content not opened (Thm 3.5 as quoted in PR #220) |
+| R3 | A. M. Niger, A. B. Gumel | Mathematical analysis of the role of repeated exposure on malaria transmission dynamics | 2008 | Differ. Equ. Dyn. Syst. 16(3), 251–287 | doi:10.1007/s12591-008-0015-1 | bibliographic data confirmed via Crossref and R1's reference [41] (second agent); ⚠️ content not opened. Cited and criticised in R1. |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -120,3 +120,8 @@ R_0 = sqrt(β_h S_v^0/(μ_h+δ+r_1) · β_v S_h^0/μ_v), with S_v^0 = Λ_v/μ_v 
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it. (Malaria parameter ranges only matter for deciding which regime is "realistic"; see PR #220's discussion of μ_v/r_2.)
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed bibliographically; R1 also in content. R1: arXiv API (v1, 16 Mar 2026), Crossref (NARWA 94, 104716, issue dated 2027) and the arXiv PDF. The PDF confirms the abstract sentence, Theorem 7 with R_0 = sqrt(β_h S_v^0/(μ_h+δ+r_1) · β_v S_h^0/μ_v), Theorem 8 under Assumption 3 (r_2 ≡ 0), and the critique of [41] (Niger–Gumel, the r_2 = 0 GAS proof treats the forces of infection as constant) and of [49] (Roop-O et al., sign arguments). R2 and R3: Crossref metadata added to the table; their content was not opened. No content corrections.
+- Numeric claims spot-checked: the R_0 formula and the r_2 ≡ 0 restriction of Thm 8 (R1 PDF); the 1053 monomials (#217) and "256 cells" (#220) against the PR digest; the CI states (#38 and #79 check success).
+- Remaining unverified: the dossier author's 200,000-sample Lozinskii check (not re-run); all mathematical claims of PRs #214, #217 and #220; the curator scan of 30,516 parameter sets.
