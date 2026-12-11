@@ -537,3 +537,58 @@ Pre-register the drug-response metric (AAC vs IC50 vs LFC) because conclusions d
 - Decisions: (a) whether agents may use non-commercial (Sanger CC BY-NC-ND, COSMIC, DrugBank, OncoKB) data at all
   given the project's licence; (b) who downloads DepMap 25Q2+ manually; (c) free registrations needed: clue.io,
   MSigDB, OncoKB, COSMIC, AACT, BioGRID ORCS REST key — none should store credentials in the repo.
+
+## Verification (second agent, 2026-12-12)
+
+Run independently on 2026-12-11/12 (UTC). Only metadata queries, tiny files and byte-ranges were used; scratch files
+stayed outside the repository.
+
+- **Papers:** all 37 DOIs resolved on PubMed (esearch `[doi]` + esummary). First author, journal, year,
+  volume and pages agree with the table for every paper. Quoted abstract phrases were checked in efetch abstracts:
+  Haibe-Kains 2013 "highly discordant"; Safikhani 2016 (15 drugs, 471 lines; "significantly more consistent");
+  Dempster 2019 ("highly concordant", "reagent library and the assay length"); Behan 2019 (324 lines, 30 types,
+  WRN/MSI); Corsello 2020 (4,518 × 578); CCLE/GDSC 2015 ("substantial agreement and biological consilience");
+  Haverty 2016 ("consistency is achievable"); Seashore-Ludlow 2015 ("largest"); SynLethDB 2.0 (16 000/14 100/1898).
+  Suveges 2026 (gkag1232) is PMID 43122383 (NAR 2026 Dec 2, no volume yet).
+- **Commands re-run (≈40, all still work as described):** DepMap forum JSON (26Q3 2026-10-05 … 24Q4 2024-09-10;
+  26Q3 notes on 150 models, chrY centring, the regularisation bug and the 96 genes confirmed); portal and download API
+  → "DepMap — Verification" HTML 200; figshare 27993248 (CC BY 4.0, 73 files, CRISPRGeneEffect 428,678,699 B,
+  header begins `,A1BG (1),…`); forum topics 4424 and 130 (quotes confirmed); figshare 25917643 (licence null, 1514 =
+  1280 + 234, 906/859 lines, LFC 479,352,899 B); DEMETER2 6025238 v6 2020-04-09 (712 lines, licence null) and
+  9170975 (`gene_effect.csv` 169,170,790 B); Bioc 3.24: depmap 1.28.0, PharmacoGx 3.18.0 GPL (>= 3); CMP API `/models`
+  and SIDM00003 (M14); Sanger data-usage-policy quotes; GDSC1/2 xlsx HEAD sizes; compound list (621 rows,
+  Erlotinib 1/MGH and 1168/SANGER); cancerrxgene 410; score.depmap 404; Project_Score2 zip 198,873,260 B; Sanger
+  drug-sensitivity and CRISPR documentation (970/403, 969/297, assays, 16 additional screens, day-18→day-14,
+  "preferentially selected"); PharmacoDB `dataset_stats` and `type_tested_on_dataset` for all 10 datasets; ORCESTRA
+  (24 canonical PSets, DOIs as listed); CTRP portal (481 × 860); CTD² path 301 → studycatalog.cancer.gov; NCI-60
+  wiki page (October 2026 release, DOSERESP 333 Mb/2.37 Gb, GI50 37 Mb, 60 + 11 lines, QC warning); CellMiner 200;
+  GEO esummary titles and GSE92742 file list incl. SHA512SUMS; LINCS2020 siginfo_beta 465,242,319 B; clue.io API
+  401; ChEMBL status (ChEMBL_37, 2026-05-01, counts as stated) and CHEMBL553 (ERLOTINIB, phase 4); ChEMBL CC BY-SA
+  3.0; Open Targets meta (26.9.0 / 26.09), EGFR (5860 diseases, NSCLC 0.850), `knownDrugs` error, new Target fields,
+  FTP 26.12 folders, CC0 docs page; HPA zip (7,225,618 B, 2026-11-10), search API, v26.0, CC BY 4.0; DGIdb BRAF
+  (binimetinib first, PLX-4720 present) and MIT LICENSE; CIViC (11,841 evidence items; BRAF 115 variants);
+  OncoKB `/info` (v7.8, 11/25/2026, oncotree_2025_10_03) and allCuratedGenes.txt without token; COSMIC v105 news
+  dated 18 Nov 2026 and licensing quotes; MSigDB v2026.2.Hs (October 2026) and licence-list quote; Reactome 98 and
+  its CC0 quote; STRING 12.5 (since 2026-09-29, 59,309,604 proteins, 12,535 organisms, CC BY 4.0; stable address
+  answers 200); BioGRID ORCS 2.0.18 counts, archive listing (2.0.18 is the newest), MIT-style terms on
+  wiki.thebiogrid.org; cancermodels.org/2025-changes 301 → BioStudies, BioStudies search (10,348 hits, S-CMO10361),
+  FTP `cbio_portal/`, old API 500; ClinicalTrials.gov version (2.0.5, dataTimestamp 2026-12-11T10:00:07) and
+  glioblastoma COMPLETED count 1043; openFDA osimertinib (TAGRISSO, 20260914, last_updated 2026-12-11) and CC0
+  licence; AACT "refreshed daily".
+- **Counts:** the overlap table was recomputed from the PharmacoDB tested-cell-line lists. All 12 values match
+  (808, 587, 511, 484, 442, 474, 415, 311, 447, 346, 292, and 343 for the three-way overlap), and so do the tested
+  totals (CCLE 503, CTRPv2 887, GDSC1 987, GDSC2 809, PRISM 480, gCSI 569). The CMP `model_list_20261013.csv` holds
+  2,292 models (2,010 cell lines, 282 organoids), 1,770 of them with a BROAD_ID. The availability table
+  `model_dataset_availability_20260727.csv` gives CRISPR Broad 757, CRISPR Sanger 350, both 177, Sanger organoids
+  162 and GDSC2 964. The discovery ↔ replication table matches these numbers and is plausible.
+- **Corrections made:**
+  1. B1: rows of 24Q4 `Model.csv` with a `SangerModelID` are 1,218, not 1,217. There are 1,217 distinct IDs
+     because SIDM00117 appears twice.
+  2. B4: the example `model_list_latest.csv.gz` is stale. It was last modified 2021-04-27 and has 1,984 models.
+     The example now reads the dated `model_list_20261013.csv`.
+  3. B10: NCI-ALMANAC and HTS384 do not appear in the NCI-60 page HTML. That item is marked unverified.
+  4. B27: the SynLethDB host now 301-redirects to https://www.synlethdb.com/.
+  5. B15: DrugBank returned 403 to the second verifier, so its version, licence and "paused" notice are marked
+     unverified by the second check.
+- **Not re-checked:** the CCLE terms page, the DepMap per-file licence panel (it needs a browser), the OncoKB terms,
+  AACT's "40+ tables", the gCSI and CTRP licences, and the DGIdb version. These were already flagged unverified.

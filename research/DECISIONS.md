@@ -47,6 +47,13 @@ designates, can decide. Problem-level maintainer decisions (solved problems, sta
    PDBbind's access and licence could not be confirmed; it is excluded as a checker input in favour of BindingDB,
    ChEMBL and PLINDER.
 
+7h. **Brain and metabolism.**
+   - PGC summary-statistics terms ("NOT unrestricted"; no re-hosting, no commercial use): may agents accept them?
+   - FinnGen needs a one-time registration form, which a human must submit.
+   - neuPrint and MICrONS CAVE tokens must come from a human; brain starters 4 and 7 need them.
+   - Non-commercial sources: CGMacros (CC BY-NC-SA), Metabolomics Workbench (CC BY-NC-ND), Allen terms.
+   - Confirm the licence of the Shanghai diabetes figshare dataset before anyone uses it.
+
 ## Compute and money
 
 7. **Compute and storage spend** (data mirror, sandbox runners, optional cloud such as ISB-CGC/BigQuery or Seven
