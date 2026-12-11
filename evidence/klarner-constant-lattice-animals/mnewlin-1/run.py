@@ -399,26 +399,27 @@ def verify_supersolution(prefix, upper, values):
 # biology PR #206, head b6d36d147dc86a18e1442266950c768b9661891d.
 
 EXPECTED = "3647c99b1b814428dc20c0c110069be89a9e1c4c6a402f2e8285fbeeb990d6e0"
-ENDPOINT = "4.485838743"
+ENDPOINT = '4.485838654'
 WITNESS = {
-    "C": "348525349838873/1000000000000000",
-    "D": "428139451300463/1000000000000000",
-    "E": "141120855418619/250000000000000",
-    "F": "1547996446649531/1000000000000000",
-    "G": "92676084537943/100000000000000",
-    "H": "90919333635561/125000000000000",
-    "P": "310617800630051/500000000000000",
-    "Q": "181138711847477/500000000000000",
-    "R": "58535952012253/250000000000000",
-    "S": "11968608710961/40000000000000",
-    "T": "28325729244751/100000000000000",
-    "U": "242850833949413/500000000000000",
-    "V": "29643537718539/250000000000000",
-    "W": "24395240989327/250000000000000",
-    "X": "82341570781677/500000000000000",
-    "Y": "17070355510213/125000000000000",
-    "Z": "56399538397227/500000000000000"
+    "C": "69704889605373/200000000000000",
+    "D": "214068765976333/500000000000000",
+    "E": "17639979565643/31250000000000",
+    "F": "386994547139523/250000000000000",
+    "G": "926752233978373/1000000000000000",
+    "H": "363674739775091/500000000000000",
+    "P": "621225954569719/1000000000000000",
+    "Q": "362272887867797/1000000000000000",
+    "R": "9365671446339/40000000000000",
+    "S": "74802986896879/250000000000000",
+    "T": "283254401607197/1000000000000000",
+    "U": "60711904938833/125000000000000",
+    "V": "59286215458393/500000000000000",
+    "W": "97579711139979/1000000000000000",
+    "X": "164681970680411/1000000000000000",
+    "Y": "8535129688031/62500000000000",
+    "Z": "112798617710879/1000000000000000"
 }
+
 
 def pair_count(fixed, degree, hook_size):
     pair_size = degree + 1 - hook_size
@@ -455,10 +456,18 @@ def refined_prefix(counts, fixed, cutoff):
         def extension(row):
             return max(row[j] * lower[degree-j] for j in range(2, len(fixed)))
 
-        tall = sum(hook(k) for k in range(8, degree + 1))
+        # The wide hooks have width and depth at least three.
+        # Distribute the excess over width/depth, or height/width/depth.
+        flat_wide = sum((r + 1) * hook(10 + 2*r)
+                        for r in range(max(0, (degree - 10)//2 + 1)))
+        flat_wide_branch = sum((r + 1) * hook(11 + 2*r)
+                               for r in range(max(0, (degree - 11)//2 + 1)))
+        tall_wide = sum(comb(r + 2, 2) * (hook(12 + 2*r) + hook(13 + 2*r))
+                        for r in range(max(0, (degree - 12)//2 + 1)))
+        tall = sum(hook(k) for k in range(8, degree + 1)) + tall_wide
         zero_sides = max(2*tall, extension(none))
-        one_side = max(hook(6), extension(one))
-        two_sides = max(2*hook(7), extension(both))
+        one_side = max(hook(6) + flat_wide, extension(one))
+        two_sides = max(2*(hook(7) + flat_wide_branch), extension(both))
         corrections = {
             "C": zero_sides,
             "D": zero_sides + one_side,

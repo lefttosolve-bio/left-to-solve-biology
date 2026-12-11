@@ -1,4 +1,4 @@
-# Klarner's constant is at most 4.485838743
+# Klarner's constant is at most 4.485838654
 
 The standalone verifier recomputes the area-22 exact 17-motif prefix, uses the deductions below through degree 52, and checks a rational supersolution. Run `python -I run.py`. No dependencies beyond the standard library are required. The input is the exact rational certificate vector. The reference algorithm and its derivation are due to TheBeems. [Original PR and transfer derivation](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/206)
 
@@ -18,6 +18,14 @@ For P, the reflected positive-height hooks can be rotated just as the original r
 
 
 
+
+## Additional disjoint families with a wider return path
+
+The bound above includes a second hook family. For height h≥0, width w≥3 and depth d≥3, the right-facing path runs up from (0,0) to (0,h), across to (w,h), down to (w,-d), left to (1,-d), then up to (1,-2). Attach the upper animal at (w,h) by its lowest-row leftmost cell and the lower animal at (1,-d) by its highest-row rightmost cell. The same attachment reconstruction used for the original hooks applies. The path has 2h+2w+2d−2 cells. As before, we may add the cell (-1,h), and both versions may be reflected.
+
+The first nonnegative row containing a side neighbor of the stem determines h. At that row, exactly one of the cells at horizontal coordinate ±2 is occupied, fixing the orientation. The opposite side neighbor identifies the added-cell variant. At row −2 neither cell at horizontal coordinate ±2 is occupied in the new family. Every original hook occupies at least one of those cells, so the two families are disjoint. After restoring the right-facing orientation, the highest row at or below −2 with a cell at horizontal coordinate 2 is the bottom of the path, at −d. The rightmost occupied cell in that row is at w. Thus the parameters, the fixed path, and the two attached animals can be recovered from the resulting animal.
+
+At h=0 these paths add to the right-only or both-side classes just as the original flat hooks do. At h>0 they add to the zero-side class in both orientations. The same rotation of the reflected positive-height paths also contributes to the H-singleton deduction for P. The code counts the flat paths by the r+1 pairs (w-3,d-3) with sum r. It counts the tall paths by the binomial(r+2,2) triples (h-1,w-3,d-3) with sum r. These are exact integer weights in the same missing-image deductions, with all other recurrence coefficients unchanged. Direct enumeration of the two old and new constructions with small attachments checked 125,440 distinct images.
 
 ## Exact tail check
 
