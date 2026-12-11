@@ -1,8 +1,8 @@
-# Klarner's constant: certified upper bound 4.5236
+# Klarner's constant: certified upper bound 4.523502
 
 **Result.** The growth constant of polyominoes (lattice animals) satisfies
 
-    lambda <= 4.5236,
+    lambda <= 4.523502,
 
 strictly improving the best published upper bound 4.5238 (Bui, *A convolutional
 approach to bounding the number of polyominoes*, arXiv:2511.00461v2, Section 4;
@@ -10,10 +10,15 @@ previous records: 4.5252 by Barequet-Shalah 2022, 4.649551 by Klarner-Rivest 197
 Together with the published lower bound 4.00253 (Barequet, Rote, Shalah, *lambda > 4*,
 ESA 2015 / CACM 2016) this certifies
 
-    4.00253 <= lambda <= 4.5236.
+    4.00253 <= lambda <= 4.523502.
 
 Only the upper endpoint is established by this submission; the lower endpoint is a
 quoted published result, not recomputed here.
+
+The bound is at the edge of what this 17-variable system can certify: the same system
+is infeasible at zeta = 1/4.523501 (the monotone iteration diverges there), so the
+improvement to 4.523502 is essentially the limit of Bui's Section 4 recurrences.  A
+smaller upper bound needs more neighbourhood types, which is outside this submission.
 
 ## Method
 
@@ -63,46 +68,45 @@ lambda <= limsup G(n)^(1/n) <= 1/zeta.
 
 This submission certifies the system above at
 
-    zeta = 2500/11309 = 1/4.5236
+    zeta = 500000/2261751 = 1/4.523502
 
-with the seventeen positive rationals (each an integer over 10^12)
+with the seventeen positive rationals (each an integer over 10^15)
 
 | variable | value | variable | value |
 |---|---|---|---|
-| c | 347072109453/10^12 | d | 428675649337/10^12 |
-| e | 570015393896/10^12 | f | 1578521633911/10^12 |
-| g | 939157166440/10^12 | h | 733011053626/10^12 |
-| p | 639364465561/10^12 | q | 369141771649/10^12 |
-| r | 236574063734/10^12 | s | 304335403751/10^12 |
-| t | 286624211052/10^12 | u | 496968665808/10^12 |
-| v | 121678205703/10^12 | w | 99946850805/10^12 |
-| x | 164946005050/10^12 | y | 136627212720/10^12 |
-| z | 112641432944/10^12 | | |
+| c | 348004121550684/10^15 | d | 430642349633351/10^15 |
+| e | 574197339772787/10^15 | f | 1597382814540466/10^15 |
+| g | 948011529702855/10^15 | h | 738335634446158/10^15 |
+| p | 649371284521299/10^15 | q | 373814189781810/10^15 |
+| r | 238645861200754/10^15 | s | 307693284723823/10^15 |
+| t | 289589619360276/10^15 | u | 503612098207476/10^15 |
+| v | 123446355163164/10^15 | w | 101230710015665/10^15 |
+| x | 166143264147545/10^15 | y | 137415151150515/10^15 |
+| z | 113113575753161/10^15 | | |
 
 every one of the seventeen inequalities holds exactly, the smallest slack being
 
-    z: 1528448891 / 31973370250000000000  ~ 4.8 * 10^-11 > 0.
+    z: 39977860323099161 / 5115517586001000000000000000  ~ 7.8 * 10^-12 > 0.
 
 ## Verification
 
-`run.py` hard-codes the seventeen rationals and the rational zeta = 2500/11309, and
-checks the seventeen inequalities in exact rational arithmetic with
+`run.py` hard-codes the seventeen rationals and the rational zeta = 500000/2261751,
+and checks the seventeen inequalities in exact rational arithmetic with
 `fractions.Fraction`; it prints the smallest slack and, on its last line, the interval
-`["4.00253", "4.5236"]`.  There is no floating-point arithmetic in the check: the
+`["4.00253", "4.523502"]`.  There is no floating-point arithmetic in the check: the
 certificate is exact and its verification is exact, so the conclusion does not depend on
 any rounding or tolerance.
 
 How the certificate was found (not part of the verification, which is what matters):
-the monotone fixed-point iteration of the system was run at zeta = 2500/11309, then the
-numerical fixed point was moved by a small step along the Perron vector of the Jacobian
-there (spectral radius about 0.997, so the step yields a strict supersolution), rounded
-upwards to the 10^-12 grid, and checked exactly.
+the monotone fixed-point iteration of the system was run at zeta = 500000/2261751, then
+the numerical fixed point was moved by a small step along the Perron vector of the
+Jacobian there (spectral radius about 0.9999, so the step yields a strict supersolution),
+rounded upwards to the 10^-15 grid, and checked exactly.
 
 For reference, the published certificate of Bui at zeta = 1/4.5238 lies well inside the
-feasible region; the present system is feasible at least up to zeta ~ 1/4.5235, so the
-improvement to 4.5236 is a genuine (if modest) improvement of the published bound.  The
-constant itself is believed to be about 4.06, and no claim is made beyond the certified
-bound: this is an upper bound, not a value.
+feasible region; the present certificate is close to the boundary (fails at zeta =
+1/4.523501).  The constant itself is believed to be about 4.06, and no claim is made
+beyond the certified bound: this is an upper bound, not a value.
 
 ## References
 
