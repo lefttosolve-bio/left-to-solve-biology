@@ -76,6 +76,13 @@ There is no `target` in the problem file.
   - My implementation takes about 1–2 s for n = 12 in pure Python and is validated on a negative control: adding ¬x_0 to row 0 creates a negative self-loop in 1024 states.
   - Screening thousands of candidates per minute is feasible for n ≤ 10.
 - **Exhaustive search**: the PRs report pure-Python searches with symmetry breaking, about 5 s for n ≤ 6 (#51) and about 118 s for n ≤ 7 (#168, claimed). n = 8 by naive extension is likely out of reach in 10 minutes without a SAT solver. The sandbox has no SAT solver, so an LRAT certificate would need a bundled checker.
+- **Negative data point (mine, not a proof).** I ran a 2-minute naive random search per family over cyclically symmetric and-nets, with literal density 0.3 and script at scratchpad `gene/mycheck/sym_search.py`. For each family (m sites in Z/m, k vertex types), the count of sampled nets and of those with no fixed point were:
+  - (m, k) = (2, 4): 5.7e5 sampled, 4.6e4 fixed-point-free;
+  - (3, 3): 2.7e5 sampled, 5.6e4 fixed-point-free;
+  - (4, 2): 6.1e5 sampled, 3.8e4 fixed-point-free;
+  - (5, 2): 1.3e5 sampled, 2.6e4 fixed-point-free.
+
+  **None** of them was also free of local negative cycles. Random sampling is clearly too weak, and structured constructions or exhaustive symmetric search are needed.
 - **OEIS**: not applicable.
 
 ## 6. History on Left to Solve

@@ -28,6 +28,11 @@ not re-checked are marked as such. Details and sources are in the dossier named 
 | `luria-delbruck-dsd-threshold` | A proof is claimed. | Statement PR #4 (check success, looks faithful) and proof PR #6. Note: Pakes truncates the last term, so the claim concerns the infinite ψ sequence. | Review. |
 | `oncolytic-virotherapy-abernathy-conjecture` | Partial results only. | PR #212 covers part (a) at N = 7 in Lean; note PR #219 covers N ∈ [7.415, δ_V) and existence of the Hopf threshold. | — |
 
+| `feliu-helmer-one-reversible-reaction-three-steady-states` | **Probably solved outside the literature**, and the file misstates what is open. | T. Correia, Zenodo preprint doi:10.5281/zenodo.24996497 (2026-12-09), AI-assisted and unreviewed, proves Conj. 4.1 for all n; the dossier agent re-derived the 2-page proof and found no gap. Feliu–Helmer Prop. 4.4 already covers same-sign exponents, so only mixed-sign pairs were open. PR #62 re-proves a known case; PR #182 misreads Prop. 4.6. | Expert review of the preprint; correct `why_open`. |
+| `and-net-attractive-cycle-local-negative-cycle` | **Answered "no" by an open PR.** | PR #56: a 12-dimensional and-net with a 24-state attractive cycle, re-checked independently (rules re-typed from the README, not running PR code). None of its 4096 local graphs has a negative cycle. | Review and merge. |
+| `n-site-phosphorylation-2n-1-steady-states` | The n = 5 target is reached in open PRs. | #65, #94, #101, closed #205. #94 re-checked: 9 nondegenerate positive steady states (80-digit arithmetic, not intervals). Other PRs claim n = 6..14 and #102 claims a Lean proof for all n. | Review. |
+| `planar-mass-action-hilbert-number` | The target of 4 is claimed. | #99 (5 cycles, trimolecular), #229 (4), #109 (9, weakly reversible). Not verified. #99 and #229 prove existence near a degenerate point, not explicit rates. | Rule on existence vs explicit rates; review. |
+
 ## B. Stale `target` fields (the checker would accept non-improvements)
 
 | Problem | Target now | Current record | Source |
