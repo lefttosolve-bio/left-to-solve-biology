@@ -1,4 +1,4 @@
-"""Axial exponential FPP. Window and turn transfer adapted from woud420-4."""
+"""A finite-window lower certificate for axial exponential first-passage percolation."""
 from fractions import Fraction
 from itertools import product
 from math import comb, factorial
@@ -9,10 +9,12 @@ import sys
 import numpy as np
 
 
-LENGTH = 15
+LENGTH = 17
 RADIUS = LENGTH // 2 - 1
 X = Fraction(269, 100)
-THETA = Fraction(30191, 10000)
+THETA = Fraction(7533, 2500)
+ENVELOPE = Fraction(607, 500)
+THREE_CONTACT_FEE = Fraction(1089, 1000)
 # The packing is injective on all relative displacements seen in a window.
 STEP = np.array([1, -1, 64, -64], dtype=np.int16)
 
@@ -51,8 +53,11 @@ def eligible(d, p, k):
 
 
 def extra_detours(vertices, mid):
-    """Count two-spoke detours between consecutive, non-turn contacts."""
-    count = np.zeros(len(vertices), dtype=np.int16)
+    """Count product factors, half-rate penalties and their one-time fees."""
+    original = np.zeros(len(vertices), dtype=np.int16)
+    enveloped = np.zeros_like(original)
+    fee = np.zeros_like(original)
+    reduced_fee = np.zeros_like(original)
     for i in range(mid+1):
         start = vertices[:, i]
         for step in STEP:
@@ -63,9 +68,29 @@ def extra_detours(vertices, mid):
             contact = (distances == 1) | (distances == 64)
             first = np.argmax(contact, axis=1)
             j = i + 1 + first
-            valid = contact[np.arange(len(rows)), first] & (j > mid) & (j-i >= 4)
-            count[rows[valid]] += 1
-    return count
+            crosses = contact[np.arange(len(rows)), first] & (j > mid)
+            # With two contacts strictly inside each half-window, all four
+            # neighbors of this absent center already have both path neighbors
+            # in the word. The center is external and this is its middle gap.
+            if i > 1:
+                cross_rows = rows[crosses]
+                inner = np.abs(vertices[cross_rows, 1:-1] - center[cross_rows, None])
+                neighbors = (inner == 1) | (inner == 64)
+                has_two_left = np.count_nonzero(neighbors[:, :mid], axis=1) == 2
+                has_two_right = np.count_nonzero(neighbors[:, mid:], axis=1) == 2
+                original[cross_rows[has_two_left & has_two_right]] += 1
+            valid = crosses & (j-i >= 4)
+            enhanced = valid & (j-i <= LENGTH-3)
+            original[rows[valid & ~enhanced]] += 1
+            enveloped[rows[enhanced]] += 1
+            begin = (i==mid) | (j==LENGTH)
+            here = np.flatnonzero(enhanced & begin)
+            marked = rows[here]
+            dist = np.abs(vertices[marked] - center[marked, None])
+            many = np.count_nonzero((dist == 1) | (dist == 64), axis=1) >= 3
+            fee[marked[~many]] += 1
+            reduced_fee[marked[many]] += 1
+    return original, enveloped, fee, reduced_fee
 
 
 def make_graph():
@@ -74,7 +99,7 @@ def make_graph():
         codes = extend(codes, length)
     n = len(codes)
     links = np.full((3, n), n, dtype=np.int32)
-    features = np.zeros((n, 9), dtype=np.int8)
+    features = np.zeros((n, 12), dtype=np.int8)
     mid = LENGTH // 2
     for start in range(0, n, 32768):
         end = min(start + 32768, n)
@@ -87,8 +112,17 @@ def make_graph():
                  for k in range(4)]
         older, newer = possible[2:4]
         merge_in, merge_out = merge[1:3]
-        older_end = merge[0] ^ merge_out
-        newer_end = merge_in ^ merge[3]
+        def sharpen_turn(k, left, right, active):
+            center = p[:, k] + STEP[d[:, k+1]]
+            # Both edges of this turn use exactly the same absolute window.
+            around = p[:, k+1-mid:k+2+mid]
+            distance = np.abs(around - center[:, None])
+            third = np.count_nonzero((distance == 1) | (distance == 64), axis=1) >= 3
+            return (left ^ right) | (active & ~left & ~right & third)
+
+        older_end = sharpen_turn(mid-1, merge[0], merge_out, older)
+        newer_end = sharpen_turn(mid, merge_in, merge[3], newer)
+        extra, half, fee, reduced_fee = extra_detours(p, mid)
         count = np.zeros(len(word), dtype=np.int16)
         for i in range(mid + 1):
             for j in range(mid + 1, LENGTH + 1):
@@ -107,7 +141,7 @@ def make_graph():
         features[start:end] = np.column_stack([
             (d[:, mid] == 0).astype(np.int8) - (d[:, mid] == 1),
             count + older.astype(np.int16) + newer,
-            older, newer, merge_in, merge_out, older_end, newer_end, extra_detours(p, mid),
+            older, newer, merge_in, merge_out, older_end, newer_end, extra, half, fee, reduced_fee,
         ])
         suffix = word & ((1 << (2 * (LENGTH - 1))) - 1)
         # Flip the low bit of each vertical direction to reflect the suffix.
@@ -121,7 +155,7 @@ def make_graph():
             assert np.array_equal(codes[ids], child)
             links[slot[rows], start + rows] = ids
             slot[rows] += 1
-    assert n == 3_208_299
+    assert n == 23_233_339
     for start in range(0, n, 262144):
         stop = min(n, start + 262144)
         for row in links[:, start:stop]:
@@ -133,7 +167,7 @@ def make_graph():
             assert np.array_equal(next_features[:, 6], current[:, 7])
     return features, links
 
-N_STATES = 9
+N_STATES = 6
 ONE, TIME, ONE_MINUS_EXP, EXP = range(4)
 
 
@@ -163,9 +197,9 @@ def options(old, status, active, endpoint):
     return [(0, ONE), (1, ONE_MINUS_EXP), (2, EXP)]
 
 
-def matrix(dx, penalty, old, new, merge_in, merge_out, old_end, new_end, extra):
-    rate = 1 + THETA + penalty
-    tilted = X ** dx
+def matrix(dx, penalty, old, new, merge_in, merge_out, old_end, new_end, extra, half, fee, reduced_fee):
+    rate = 1 + THETA + penalty + Fraction(half,2)
+    tilted = X ** dx * ENVELOPE ** fee * THREE_CONTACT_FEE ** reduced_fee
     moments = [[tilted*moment(a,b,rate,extra) for b in range(4)] for a in range(4)]
     table = [[Fraction(0) for _ in range(N_STATES)] for _ in range(N_STATES)]
     for row in range(N_STATES):
@@ -181,31 +215,41 @@ def matrix(dx, penalty, old, new, merge_in, merge_out, old_end, new_end, extra):
 
 
 def tables(features):
-    dx, penalty, *rest = features.T.astype(np.int32)
-    flags, extra = rest[:-1], rest[-1]
-    keys = (penalty*3 + (dx+1))*32 + extra
-    assert np.all((extra >= 0) & (extra < 32))
-    for flag in reversed(flags):
-        keys = 2*keys + flag
-    types, inverse = np.unique(keys, return_inverse=True)
+    # Compress small per-window feature records in batches to bound peak memory.
+    n = len(features)
+    packed = np.empty(n, dtype=np.int64)
+    for start in range(0, n, 200_000):
+        d, penalty, *rest = features[start:start+200_000].T.astype(np.int64)
+        flags, counts = rest[:6], rest[6:]
+        keys = penalty*3 + d + 1
+        for count in counts:
+            assert np.all((0 <= count) & (count < 32))
+            keys = (keys << 5) + count
+        for flag in reversed(flags):
+            keys = (keys << 1) + flag
+        packed[start:start+len(d)] = keys
+    types = np.unique(packed)
+    assert len(types) < 2**16
+    inverse = np.empty(n, dtype=np.uint16)
+    for start in range(0, n, 200_000):
+        inverse[start:start+200_000] = np.searchsorted(types, packed[start:start+200_000])
     coeff = []
     for item in map(int, types):
         flags = [(item >> j) & 1 for j in range(6)]
-        extra = (item >> 6) % 32
-        dx = (item >> 11) % 3 - 1
-        penalty = (item >> 11) // 3
-        coeff.append(matrix(dx, penalty, *flags, extra))
-    return inverse.astype(np.uint16), coeff
+        item >>= 6
+        counts = []
+        for _ in range(4):
+            counts.append(item & 31)
+            item >>= 5
+        coeff.append(matrix(item % 3 - 1, item // 3, *flags, *reversed(counts)))
+    return inverse, coeff
 
 
-def propose(keys, coeff, links, max_iterations, state=None):
-    weights = np.asarray(coeff, dtype=np.float64)
+def propose(keys, coeff, links, max_iterations):
+    weights = np.asarray(coeff, dtype=np.float32)
     n = len(keys)
-    if state is None:
-        v = np.ones((n+1, N_STATES))
-        v[n] = 0
-    else:
-        v = state
+    v = np.ones((n+1, N_STATES), dtype=np.float32)
+    v[n] = 0
     out = np.empty_like(v)
     out[n] = 0
     ratio = float("inf")
@@ -229,10 +273,10 @@ def propose(keys, coeff, links, max_iterations, state=None):
         v, out = out, v
         v[:n] /= maximum
         v[:n] += 1e-8
-    return v, ratio
+    return v
 
 
-def check(keys, coeff, links, vectors):
+def check(keys, coeff, links, proposed):
     scale = 1 << 24
 
     def ceiling(q):
@@ -240,16 +284,26 @@ def check(keys, coeff, links, vectors):
 
     upper = np.asarray([[[ceiling(q) for q in col] for col in row] for row in coeff],
                        dtype=np.int64)
-    maximum = int(vectors.max())
+    # Float32 is used only as a compact transport for the trial vector.
+    # Quantize each block in float64 and verify every subsequent operation as int64.
+    def integerize(values):
+        return np.rint(values.astype(np.float64) * (1 << 33)).astype(np.int64)
+
+    if not np.all(np.isfinite(proposed)) or proposed.min() < 0 or proposed.max() >= 4:
+        raise ArithmeticError("invalid trial vector")
+    assert np.all(upper >= 0)
+    maximum = int(integerize(np.array(proposed.max())))
     assert (3*N_STATES) * maximum * int(upper.max()) < 2**63 and maximum*scale < 2**63
-    assert np.all(vectors[-1] == 0) and vectors[:-1].min() > 0
+    assert np.all(proposed[-1] == 0)
     margin = 2**63 - 1
     for start in range(0, len(keys), 65536):
         stop = min(start+65536, len(keys))
+        here = integerize(proposed[start:stop])
+        assert here.min() > 0
         ids = links[:, start:stop]
-        source = vectors[ids[0]] + vectors[ids[1]] + vectors[ids[2]]
+        source = sum(integerize(proposed[row]) for row in ids)
         weighted = np.einsum("nrc,nc->nr", upper[keys[start:stop]], source)
-        margin = min(margin, int((scale*vectors[start:stop] - weighted).min()))
+        margin = min(margin, int((scale*here - weighted).min()))
     if margin <= 0:
         raise ArithmeticError("the proposed vector failed the integer certificate")
     print(f"{N_STATES*len(keys)} strict inequalities, minimum integer slack {margin}",
@@ -257,16 +311,21 @@ def check(keys, coeff, links, vectors):
 
 
 
+
+
 def main():
+    ordinary = sum(Fraction(1, 2)**j/factorial(j) for j in range(8))
+    assert ordinary*ENVELOPE > 2
+    assert 27*THREE_CONTACT_FEE**2 > 32
     features, links = make_graph()
     keys, coeff = tables(features)
-    state, _ = propose(keys, coeff, links, 112)
-    vectors = np.rint(state * (1 << 33)).astype(np.int64)
-    check(keys, coeff, links, vectors)
+    del features
+    potential = propose(keys, coeff, links, 80)
+    check(keys, coeff, links, potential)
     t = (X-1)/(X+1)
     lower = sum(2*t**(2*j+1)/(2*j+1) for j in range(48)) / THETA
-    assert lower > Fraction("0.32776")
-    print(json.dumps({"interval": ["0.32776", "0.503"]}))
+    assert lower > Fraction("0.328402")
+    print(json.dumps({"interval": ["0.328402", "0.503"]}))
 
 
 if __name__ == "__main__":
