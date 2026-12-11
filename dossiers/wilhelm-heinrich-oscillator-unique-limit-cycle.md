@@ -49,7 +49,7 @@ So κ2 is irrelevant. The open regime is the open triangle {b, c > 0, b + c < 1}
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | B. Boros, J. Hofbauer | Some minimal bimolecular mass-action systems with limit cycles | 2023 | Nonlinear Anal. RWA 72:103839 | arXiv:2202.11034, doi:10.1016/j.nonrwa.2023.103839 | full text §4, Thm 13 and open-problem sentence |
-| R2 | H. L. Smith | Global dynamics of the smallest chemical reaction system with Hopf bifurcation | 2012 (arXiv 2011) | J. Math. Chem. (venue per problem file; not checked) | arXiv:1109.5204 | full text pp. 1–3, Thm 1.1, Prop 1.2, open-problem sentence |
+| R2 | H. L. Smith | Global dynamics of the smallest chemical reaction system with Hopf bifurcation | 2012 (arXiv 2011) | J. Math. Chem. 50(4):989–995, doi:10.1007/s10910-011-9946-9 (Crossref, second agent) | arXiv:1109.5204 | full text pp. 1–3, Thm 1.1, Prop 1.2, open-problem sentence |
 | R3 | M. Banaji, B. Boros | The smallest bimolecular mass action reaction networks admitting Andronov–Hopf bifurcation | 2023 | Nonlinearity 36(2):1398–1433 | arXiv:2207.04971, doi:10.1088/1361-6544/acb0a8 | abstract |
 | R4 | anonymous | Convex attractor geometry, exact stability formulas and large-gain uniqueness for the Wilhelm–Heinrich oscillator | 2026 | Zenodo (unrefereed) | doi:10.5281/zenodo.23126164 | record page only |
 
@@ -105,3 +105,13 @@ Wilhelm & Heinrich 1995 (J. Math. Chem.) and 1996 (Hopf analysis) are cited in R
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed.
+  - R1: arXiv API (journal ref NARWA 72:103839, 2023) and PDF (Theorem 13 (i)–(vi); "As remarked by Hal Smith, the main open problem …" verbatim; the homogenised system and Bautin).
+  - R2: arXiv API and PDF (Theorem 1.1, Proposition 1.2, "The main open problem … Numerical simulations suggest there is only one"); Crossref for the venue.
+  - R3: arXiv API and abstract (86 minimal networks; 31 can admit more than one nondegenerate periodic orbit).
+  - R4: Zenodo API record (anonymous, v3.1.0-candidate, 2026-10-03, the r0 ≥ 1000 max(a0,b0)²/min(a0,b0) claim, "All-parameter uniqueness … not established").
+- Corrections: R2 venue confirmed and added (J. Math. Chem. 50(4):989–995).
+- Numeric claims spot-checked: the 86 / 31 network counts; PR #126's box [1999/5000, 2001/5000]², ‖∂P‖∞ ≤ 0.7952, the a priori bounds and the claim [1,1] against the PR digest; the CI states (#126 and #186 evidence failure; #209 and #210 no checks).
+- Remaining unverified: the R4 PDF; the Wilhelm–Heinrich 1995/96 papers; the dossier author's scaling derivation (it is standard, and PR #126 uses the same normalisation); all PR certificates.

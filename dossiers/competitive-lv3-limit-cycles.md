@@ -55,7 +55,7 @@ Ambiguities and points to note:
 | R2 | F. Li, Y. Tian, P. Yu | Nine Limit Cycles in a Three-Dimensional Competitive Lotka–Volterra System | 2026 | arXiv preprint | https://arxiv.org/abs/2611.41209 | Abstract page: 8 small cycles from an order-8 focus plus 1 cycle near the heteroclinic cycle, class 27, exact and interval checks |
 | R3 | M. Hu, Z. Lu, Y. Luo | Four Limit Cycles in 3D Competitive LV Systems of Class 28 in Zeeman's Classification | 2026 | arXiv:2603.24612 | https://arxiv.org/abs/2603.24612 | Abstract page |
 | R4 | M. Hu, Z. Lu, Y. Luo | Four limit cycles in 3D LV competitive systems with classes 28, 30 and 31 … via automatic search | 2023 | arXiv:2301.06809 (v4) | https://arxiv.org/abs/2301.06809 | Abstract page, versions, no journal ref |
-| R5 | P. Yu, M. Han, D. Xiao | Four small limit cycles around a Hopf singular point in 3-dimensional competitive Lotka–Volterra systems | 2016 | J. Math. Anal. Appl. 436, 521–555 | https://doi.org/10.1016/j.jmaa.2015.12.002 | MaRDI/zbMATH record (https://portal.mardi4nfdi.de/wiki/Publication:905980): content of the main result |
+| R5 | P. Yu, M. Han, D. Xiao | Four small limit cycles around a Hopf singular point in 3-dimensional competitive Lotka–Volterra systems | 2016 | J. Math. Anal. Appl. 436(1), 521–555 (Crossref-confirmed) | https://doi.org/10.1016/j.jmaa.2015.12.002 | MaRDI/zbMATH record (https://portal.mardi4nfdi.de/wiki/Publication:905980): content of the main result |
 
 All other papers named in §2 are cited only through [R1]'s reference list and are marked ⚠️.
 
@@ -132,3 +132,9 @@ All other papers named in §2 are cited only through [R1]'s reference list and a
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 5 of 5 confirmed (arXiv API metadata for R1–R4: titles, authors, dates 2026-11-22/v2 2026-12-02, 2026-11-30, 2026-03-24, 2023-01-17/v4 2023-03-15, no journal refs; R5 via Crossref). No corrections needed beyond adding the issue number of R5.
+- Numeric claims spot-checked in the R1 v2 PDF: Table 1 periods 9.693858540–9.693904646 (orbits 1–7), 16.575702060, 226.094115684 ✅; δF = μ_slow − 1 from −6.953×10⁻⁴⁹ to −2.089×10⁻⁴⁵ ✅; five attracting / four saddle ✅; min(T_{k+1} − T_k) > 2.8815×10⁻⁶ ✅; "even 30-digit rounding of A_IX flips the sign of H_RH" and 130 significant digits ✅; classes 26/28/29 at 5/5/6 and the sentence "Whether either class admits five or more limit cycles remains an open question" (classes 30/31, weak foci of orders 3 and 2) ✅; GPT-6 Astra acknowledgement ✅; v1 title "Eight limit cycles in a three-dimensional competitive Lotka-Volterra system" ✅; `anc/data/order9/` listed in Appendix A ✅. R1 also states "family (1) has eight effective parameters" after normalising and time rescaling, consistent with the first agent's count of 7 on the Hopf hypersurface. R2 abstract: 8 small cycles from an eighth-order fine focus, Tian–Yu recurrence, degree-7 reduction, exact + interval checks, ninth cycle between outermost small cycle and heteroclinic cycle ✅.
+- PR history: digest shows #227, #230 (open, no checks) and #141 (closed placeholder) ✅; no results.json entry ✅.
+- Remaining unverified: the ⚠️ secondary history (cited via R1); PRs #227/#230.
