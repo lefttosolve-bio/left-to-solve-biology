@@ -111,11 +111,12 @@ with disease (compositional effects); FinnGen may already be in a meta-analysis.
   enhancers, Hi-C, QTLs; cell-type proportions explain much cross-individual expression variation.
 - Gandal MJ et al., "Shared molecular neuropathology across major psychiatric disorders parallels polygenic overlap",
   *Science* 2018, https://doi.org/10.1126/science.aad6469, PMID 29439242. Transcriptomic changes shared across
-  autism, schizophrenia, bipolar disorder and depression track their genetic overlap.
+  autism, schizophrenia, bipolar disorder, depression and alcoholism track their genetic overlap.
 
 **Datasets:** #1 BrainSpan (42 donors), #18 PsychENCODE derived files, #19 GTEx brain, #2 developing mouse cortex.
 **Pitfalls:** few donors per developmental window; region sampling differs by age; RNA quality and cell composition
-change with age; circularity when gene sets are defined from the same data.
+change with age; circularity when gene sets are defined from the same data; Li 2018 (PsychENCODE developmental) is
+built on BrainSpan donors, so it is not independent of #1.
 
 ## Q7. Which brain–behaviour associations replicate?
 

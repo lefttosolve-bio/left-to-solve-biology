@@ -49,9 +49,9 @@ Area id `physiology-metabolism`. Data in [`DATA.md`](DATA.md), questions and pap
 
 | # | Question | Discovery | Independent replication |
 | --- | --- | --- | --- |
-| 1 | Do T2D loci split into insulin-resistance vs β-cell clusters with the same trait profile when clustering uses open sumstats only? | GCST006867 (Xue 2018 T2D) + MAGIC EUR glycaemic traits (GCST90002232/38) + GIANT BMI (GCST006900) | FinnGen R12 `T2D` (cluster-specific PGS direction), stating unchecked overlap |
+| 1 | Do T2D loci split into insulin-resistance vs β-cell clusters with the same trait profile when clustering uses open sumstats only? | GCST006867 (Xue 2018 T2D) + MAGIC EUR glycaemic traits (GCST90002232/38) + GIANT BMI (GCST006900) | MVP GCST90479885 (multi-ancestry study; a European-only file is unverified), or FinnGen R12 `T2D` (Xue includes DIAGRAM Finnish cohorts that may be in FinnGen: unverified; state it) |
 | 2 | Is the genetic correlation of fasting insulin with T2D similar across ancestries? | MAGIC European sumstats | MAGIC East Asian / African-American sumstats from the same paper (different people) |
-| 3 | Is the HOMA-IR distribution by BMI and age stable across survey cycles? | NHANES 2021–23 (`GLU_L`, `INS_L`, `DEMO_L`, weighted) | NHANES 2017–2020 pre-pandemic files (unverified names; different respondents) |
+| 3 | Is the HOMA-IR distribution by BMI and age stable across survey cycles? | NHANES 2021–23 (`GLU_L`, `INS_L`, `DEMO_L`, weighted) | NHANES 2017–March 2020 pre-pandemic files `P_GLU`, `P_INS`, `P_DEMO` (exist, 2026-12-11; different respondents) |
 | 4 | Does a CGM "time above 140 mg/dL after meals" metric separate prediabetes from normoglycaemia better than mean glucose? | CGMacros (healthy vs prediabetes vs T2D) | BIG IDEAs (prediabetic range, Dexcom) and ShanghaiT2DM (T2D) |
 | 5 | Do T2D cluster genes show cluster-specific tissue expression (islet-related vs adipose vs liver) in bulk tissue? | GTEx v8 median TPM | GTEx v10 is the same donors largely, so use an independent single-cell atlas (CELLxGENE pancreas/adipose; unverified) |
 | 6 | Do trials registered for T2D with a genetically supported target report results more often (proxy for progress)? | ClinicalTrials.gov API v2 snapshot (pinned timestamp) + gene support from open sumstats | later snapshot or a disjoint condition (obesity) as a negative/positive control |

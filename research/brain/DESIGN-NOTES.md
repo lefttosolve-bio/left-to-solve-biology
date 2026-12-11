@@ -45,14 +45,14 @@ complements the two exact maths problems of `challenges/brain-circuits.json`; it
 
 | # | Question | Discovery | Independent replication |
 | --- | --- | --- | --- |
-| 1 | Is schizophrenia SNP heritability enriched near genes specific to cortical excitatory neurons more than to glia (LDSC-SEG style)? | PGC SCZ 2022 European sumstats (figshare 19426775 v7) + ABC WHB taxonomy | FinnGen R12 `F5_SCHZPHR` with the same gene sets |
-| 2 | Are AD GWAS signals enriched in microglia-specific genes, with and without the APOE region? | GWAS Catalog GCST90027158 (Bellenguez 2022) + SEA-AD taxonomy | FinnGen R12 `G6_AD_WIDE` (check whether FinnGen is in Bellenguez) |
+| 1 | Is schizophrenia SNP heritability enriched near genes specific to cortical excitatory neurons more than to glia (LDSC-SEG style)? | PGC SCZ 2022 European sumstats (figshare 19426775 v7) + ABC WHB taxonomy | FinnGen R12 `F5_SCHZPHR` with the same gene sets (PGC3 may include Finnish cohorts also in FinnGen: unverified; state it) |
+| 2 | Are AD GWAS signals enriched in microglia-specific genes, with and without the APOE region? | GWAS Catalog GCST90027158 (Bellenguez 2022) + SEA-AD taxonomy | FinnGen R12 `G6_AD_WIDE` (FinnGen is in Bellenguez stage II only; the stage I GCST file excludes it) |
 | 3 | Which cell subclasses lose proportion earliest along AD pathology? | SEA-AD snRNA-seq (pinned bucket version) | a non-Allen AD collection on CELLxGENE (pinned Census) |
 | 4 | Is the reciprocal-connection rate above the distance-matched null in fly central brain, per cell class? | FlyWire v783 (Zenodo 10676866) | hemibrain v1.2.1 on overlapping neuropils (needs a human-held neuPrint token) |
 | 5 | Do mouse cortical GABAergic subclasses map 1:1 onto human ones with conserved markers? | ABC whole mouse brain (WMB-10X) | human cortex collections on CELLxGENE from other labs; HMBA cross-species metadata |
 | 6 | Does the area ordering by response latency hold across recording modalities? | Observatory Neuropixels (DANDI 000021) | Observatory 2-photon (same stimuli; weak, flagged as cross-modality only) |
 | 7 | Does the like-to-like connectivity effect in MICrONS survive controlling for soma distance and proofreading status? | MICrONS public tables at one pinned materialisation (CAVE: human-held account) or archived static tables | held-out visual areas of the same volume (stated as within-animal, not independent) |
-| 8 | Are developmental expression trajectories of SCZ-prioritised genes (Trubetskoy 2022 list) peaked prenatally? | BrainSpan (Allen API product 24) | PsychENCODE/brainSCOPE derived adult expression as a contrast; GTEx v8 brain tissues |
+| 8 | Are developmental expression trajectories of SCZ-prioritised genes (Trubetskoy 2022 list) peaked prenatally? | BrainSpan (Allen API product 24) | PsychENCODE/brainSCOPE derived adult expression as a contrast; GTEx v8 brain tissues (adult contrast only: no independent prenatal replication; PsychENCODE developmental data reuse BrainSpan donors) |
 
 Starter #7 and #6 have no fully independent open replication; they are allowed only as "within-dataset" findings
 and must say so. Owner decisions: whether agents may accept PGC terms and FinnGen's form, and whether a human

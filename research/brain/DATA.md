@@ -43,7 +43,7 @@ technology). A finding should pair a D source with an R source that shares no in
 | 9 | DANDI Archive | Neurophysiology in NWB | 980 dandisets listed by API | OPEN (non-embargoed) | per dandiset (often CC BY 4.0) | D/R |
 | 10 | OpenNeuro | BIDS MRI/EEG/MEG/iEEG/PET | 1,981 datasets (GraphQL count) | OPEN | CC0 per dataset (checked ds000001) | D/R |
 | 11 | FCP-INDI (ABIDE I/II, ADHD-200, HBN, CORR, Rockland…) | Multi-site human MRI | public S3 `fcp-indi` | OPEN (bucket) | per project (unverified) | D/R |
-| 12 | NeuroMorpho.Org | Neuron reconstructions (SWC) | v8.8; 15,676 human cells via API | OPEN | CC BY 4.0 | D/R |
+| 12 | NeuroMorpho.Org | Neuron reconstructions (SWC) | v8.8 (unverified: home page announces v8.7 of 2026-10-29); 15,676 human cells via API | OPEN | CC BY 4.0 | D/R |
 | 13 | ModelDB | Published model code | model 5426 etc. | OPEN | terms unread (unverified) | reference |
 | 14 | EBRAINS Knowledge Graph | European atlases, datasets, models | search UI open; API needs account (401 anonymous) | OPEN UI / TOKEN API | per dataset card | D/R |
 | 15 | GWAS Catalog summary statistics | Full GWAS sumstats incl. AD (Bellenguez 2022, GCST90027158) | 755 MB file, md5 in metadata | OPEN | CC0 for submissions since Mar 2021; older: EBI terms | D/R |
@@ -152,7 +152,8 @@ technology). A finding should pair a D source with an R source that shares no in
 
 ### 12. NeuroMorpho.Org
 - **Tested 2026-12-11:** `curl 'https://neuromorpho.org/api/neuron/select?q=species:human&size=1'` → 15,676 human
-  reconstructions; first from the Allen Cell Types archive. CC BY 4.0, v8.8 (dossier). Send an identifying user
+  reconstructions; first from the Allen Cell Types archive. CC BY 4.0, v8.8 (dossier; unverified, the home page
+  announces v8.7 of 2026-10-29). Send an identifying user
   agent; use the API, not `.jsp` pages.
 
 ### 13. ModelDB
@@ -193,7 +194,8 @@ technology). A finding should pair a D source with an R source that shares no in
   `curl 'https://storage.googleapis.com/storage/v1/b/finngen-public-data-r12/o?prefix=summary_stats/release/finngen_R12_F5_SC'`
   → `F5_SCHZPHR`, `F5_SCHIZOAFF`, …; the R13 bucket `finngen-public-data-r13` uses `summary_stats/finngen_R13_<ENDPOINT>.gz`.
 - **Role:** R: a Finnish biobank with registry-based (not consortium-ascertained) cases; check overlap if the
-  discovery meta-analysis already includes FinnGen.
+  discovery meta-analysis already includes FinnGen (Bellenguez 2022 uses FinnGen in stage II only, per its full text;
+  the GCST90027158 stage I sumstats do not include it).
 - **Owner decision:** the form is a registration; decide whether a human files it once for the project.
 
 ### 18. PsychENCODE / brainSCOPE
@@ -224,7 +226,7 @@ technology). A finding should pair a D source with an R source that shares no in
 
 | Question type | Discovery | Independent replication | Independence caveat |
 | --- | --- | --- | --- |
-| GWAS heritability enrichment in cell types | PGC SCZ 2022 European (#16) or Bellenguez AD (#15) | FinnGen R12/R13 endpoint (#17) | Check FinnGen is not in the discovery meta-analysis (Bellenguez includes FinnGen: unverified) |
+| GWAS heritability enrichment in cell types | PGC SCZ 2022 European (#16) or Bellenguez AD (#15) | FinnGen R12/R13 endpoint (#17) | Bellenguez full text: FinnGen is in stage II only; GCST90027158 is stage I (EADB + UK Biobank proxy), so it is FinnGen-disjoint, but do not take the 75 stage I+II loci as the discovery list. PGC3 SCZ may contain Finnish cohorts also in FinnGen (unverified) |
 | Cell-type taxonomy / markers | ABC whole mouse brain (#2) | CELLxGENE human brain collections from other labs (#4); HMBA cross-species (#2) | Same institute's pipelines can share biases |
 | AD cell vulnerability | SEA-AD (#3) | other AD collections on CELLxGENE (#4) | Different brain regions and staging |
 | Connectome motifs | FlyWire v783 (#7) | hemibrain / male CNS (#8, token) | Different animal and segmentation |
