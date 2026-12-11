@@ -26,7 +26,7 @@ the cases p < 1 or δ < μ. Alternatively, find parameters with a periodic orbit
 Notes on the statement:
 - "Greer–Pujo-Menjouet–Webb-type model" is loose. The *general-incidence* model is due to Greer, van den Driessche,
   Wang & Webb (SIAM J. Appl. Math. 68 (2007) 154–170; cited as [14] in [R1]). The mass-action prion PDE is Greer,
-  Pujo-Menjouet & Webb (J. Theor. Biol. 242 (2006) 598–606; ⚠️ seen only in search snippets).
+  Pujo-Menjouet & Webb (J. Theor. Biol. 242 (2006) 598–606, doi:10.1016/j.jtbi.2006.04.010; metadata confirmed via Crossref by the second agent, body not read).
 - In [R1] the saturation uses the p-th moment ∫x^p u; M_p is a moment of the self-similar profile.
 - [R1] proves GAS **of the PDE** for p ≥ 1, δ ≥ μ by passing through the non-autonomous ODE and an
   asymptotically-autonomous lemma.
@@ -56,7 +56,7 @@ Notes on the statement:
   nonlinearity. The precise nonlinearities giving cycles were not checked in detail.
 - ✅ Original mass-action prion model: Engler, Prüss & Webb (arXiv math/0507575) prove the threshold result. The DFE
   is GAS below threshold, and a unique disease equilibrium exists above it [R3]. Prüss, Pujo-Menjouet, Webb &
-  Zacher (DCDS-B 6 (2006) 225–235, doi:10.3934/dcdsb.2006.6.225) is part I (⚠️ only bibliographic data seen).
+  Zacher (DCDS-B 6 (2006) 225–235, doi:10.3934/dcdsb.2006.6.225) is part I (bibliographic data confirmed via Crossref; body not read).
 - ⚠️ The problem file says Gabriel's 2021 habilitation restates the question. Not opened.
 - ⚠️ No later resolution was found: an extended web search in Dec 2026 returned only [R1] and its arXiv/HAL copies.
 - **Numerics**:
@@ -70,7 +70,7 @@ Notes on the statement:
 |---|---|---|---|---|---|---|
 | R1 | P. Gabriel | Global stability for the prion equation with general incidence | 2015 | Math. Biosci. Eng. 12(4):789–801, doi:10.3934/mbe.2015.12.789 | https://arxiv.org/abs/1406.1807 | Thm 2, system (13)–(15), Prop. 12 (cooperative case), conclusion "open question"; journal data on aimspress page |
 | R2 | P. Gabriel | Long-time asymptotics for nonlinear growth-fragmentation equations | 2012 | Commun. Math. Sci. 10(3):787–820, doi:10.4310/CMS.2012.v10.n3.a4 | https://arxiv.org/abs/1102.2871 | abstract: ODE reduction, Lyapunov functional, periodic solutions via Poincaré–Bendixson/Hopf |
-| R3 | H. Engler, J. Prüss, G. F. Webb | Analysis of a model for the dynamics of prions II | 2006 (arXiv 2005) | (J. Math. Anal. Appl., ⚠️ not checked) | https://arxiv.org/abs/math/0507575 | abstract: threshold, DFE GAS below, unique disease equilibrium above |
+| R3 | H. Engler, J. Prüss, G. F. Webb | Analysis of a model for the dynamics of prions II | 2006 (arXiv 2005) | J. Math. Anal. Appl. 324(1):98–117, doi:10.1016/j.jmaa.2005.11.021 (Crossref, second agent) | https://arxiv.org/abs/math/0507575 | abstract: threshold, DFE GAS below, unique disease equilibrium above |
 
 ## 4. Methods tried in the literature, and why they stall
 

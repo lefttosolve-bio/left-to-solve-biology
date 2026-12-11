@@ -27,7 +27,7 @@ The statement is otherwise faithful to the source. The graph definition, the Bd 
   - They give Monte Carlo evidence for orders up to 24 (10^10 trials per fitness value for ℓ12 and ℓ24, r from 0 to 4 in steps of 0.25; S1 Fig covers orders 6–24).
   - They say the family is one "which we believe are suppressors of selection".
   - They note that under uniform initialisation "the suppression effect tends to disappear for large populations".
-- ✅ [R2] The same paper appeared as arXiv:1607.04469. I saw this only as a search result title and did not open it separately.
+- ✅ [R2] The same paper appeared as arXiv:1607.04469 (v2, Dec 2016; opened by the second agent). Note: the arXiv v2 text says 10^8 Monte Carlo trials per fitness value, while the PLoS ONE version says 10^10.
 - ✅ [R3] Giakkoupis, "Amplifiers and suppressors of selection for the Moran process on undirected graphs", arXiv:1611.01585 (2016). He constructs a strong suppressor with fixation probability Õ(n^{-1/4}). This is a different family and says nothing about ℓ-graphs.
 - ✅ A search for a 2018 paper by the same three authors found only "Evolutionary regime transitions in structured populations" (PLoS ONE 2018), which cites [R1]. I did not open it. Its relevance to the ℓ-family is ⚠️ unverified.
 - ✅ In the literature I could find, no proof for all n and no exact certificate beyond order 10 exists outside LtS (searches of 2026-12-11).
@@ -41,7 +41,7 @@ The statement is otherwise faithful to the source. The graph definition, the Bd 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | F. Alcalde Cuesta, P. González Sequeiros, Á. Lozano Rojo | Suppressors of selection | 2017 | PLoS ONE 12(7) e0180549 | https://pmc.ncbi.nlm.nih.gov/articles/PMC5503266 , doi:10.1371/journal.pone.0180549 | ℓ-graph definition; exact proofs for ℓ6, ℓ8, ℓ10; Monte Carlo for orders 12–24; "we believe" sentence; remark that the effect fades with N |
-| R2 | same | Suppressors of selection (preprint) | 2016 | arXiv:1607.04469 | https://arxiv.org/abs/1607.04469 | search-result title only |
+| R2 | same | Suppressors of selection (preprint) | 2016 | arXiv:1607.04469 | https://arxiv.org/abs/1607.04469 | opened by second agent: v2 PDF (10^8 trials stated there) |
 | R3 | G. Giakkoupis | Amplifiers and suppressors of selection for the Moran process on undirected graphs | 2016 | arXiv:1611.01585 | https://arxiv.org/abs/1611.01585 | strong suppressor with Õ(n^{-1/4}) fixation |
 | R4 | B. Allen et al. | Transient amplifiers of selection and reducers of fixation for death-Birth updating on graphs | 2020 | PLoS Comput. Biol. 16(1) e1007529 | https://ar5iv.arxiv.org/html/1906.01036 | background on terminology (suppressor vs reducer) |
 
@@ -66,7 +66,7 @@ The statement is otherwise faithful to the source. The graph definition, the Bd 
 ## 6. History on Left to Solve
 
 **Merged**
-- PR #7 (brightburrow, `brightburrow-1`, merged 2026-12-10). Certified N_max = 24 (claim `["24","24"]`). Method as in §5. results.json entry: "Certified enclosure [24, 24]". It was merged although the problem has no `target`.
+- PR #7 (brightburrow, `brightburrow-1`, opened 2026-12-10; results.json records the merge date as 2026-12-11). Certified N_max = 24 (claim `["24","24"]`). Method as in §5. results.json entry: "Certified enclosure [24, 24]". It was merged although the problem has no `target`.
 
 **Open PRs, finite orders (certified contract)** (CI = route / evidence / check):
 - #21 (sobrien032): claims N_max = 28. route success, evidence failure.
@@ -130,3 +130,9 @@ The statement is otherwise faithful to the source. The graph definition, the Bd 
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed (R1 PLoS XML + Crossref; R2 arXiv PDF; R3 arXiv PDF; R4 arXiv + Crossref). Corrections: R2 now actually opened (it states 10^8 trials, the journal version 10^10); PR #7 date fixed (results.json says 2026-12-11).
+- Numeric/textual claims spot-checked in the PLoS version of R1: "ℓ-graphs, which we believe are suppressors of selection" ✅; exact proof for ℓ6, ℓ8, ℓ10 (21, 36, 55 reduced states) ✅; Monte Carlo "10^10 trials for each fitness value", r from 0 to 4 step 0.25, orders 12 and 24, S1 Fig for 2 ≤ n ≤ 11 (orders 6–24) ✅; "the suppression effect tends to disappear for large populations" ✅. Giakkoupis: fixation probability Õ(n^{-1/4}) ✅.
+- LtS history: results.json PR #7 [24, 24] `certified` ✅. Digest: #21, #23, #27, #189, #162 evidence ✘; #207 no checks; #97 check ✔ (Lean files `Statements/...lean`, `proofs/...lean`) ✅; #162 body claims [40,40] and credits desk verification ✅.
+- Remaining unverified: PR #97's Lean statement and proof (not opened by me), PR #162's barrier coefficients, orders > 24.

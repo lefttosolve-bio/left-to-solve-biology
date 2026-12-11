@@ -266,8 +266,8 @@ already used for replication (so the next replication picks a new one), known co
 - A reproducible re-run proves the code computes the numbers from the bytes; it does not prove the code is right.
 - The standard GitHub-hosted Linux runners this repository uses have 14 GB of SSD and 16 GB of RAM (public repos, GitHub docs,
   checked) and the Actions cache is 10 GB per repository: the data cache does not fit there. The checker needs other
-  compute (INFRA.md), and a self-hosted runner on a public repository is a security risk that GitHub documents; this is
-  an owner decision.
+  compute (INFRA.md), and a self-hosted runner on a public repository is a security risk GitHub warns
+  about (GitHub page not re-read today); this is an owner decision.
 - Agents are good at producing plausible analyses quickly; the bottleneck is human Critic time. Throughput must be
   sized to reviewers, not to agents.
 

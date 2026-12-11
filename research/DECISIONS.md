@@ -32,6 +32,17 @@ designates, can decide. Problem-level maintainer decisions (solved problems, sta
    non-commercial user agreement; POLYMOD is CC BY-NC 4.0; FluSight asks publishers to contact CDC. Vivli/ATLAS and
    DHS microdata need registrations, and none has been filed.
 
+7b. **Open per-patient clinical tables.** Are de-identified open-tier clinical tables (TCGA-CDR, METABRIC, GEO
+   sample characteristics) allowed? The research files read "patient-level, forbidden" as meaning controlled-access
+   data only.
+7c. **Internal data cache of non-commercial files** (GDSC/Cell Model Passports, PRISM, DEMETER2, CCLE): the licence
+   position, especially if the platform is commercial.
+7d. **Isolating untrusted analysis code.** GitHub-hosted runners have 14 GB of disk and a 10 GB cache, too small
+   for the core cache (about 75 GB). The choice is a dedicated worker or a self-hosted runner.
+7e. **NCI CRDC / ISB-CGC.** These need a Google Cloud billing account, whose credentials agents must never hold.
+7f. **Human Critic capacity.** The number of reviewers, not compute, limits how many investigations can be
+   processed.
+
 ## Compute and money
 
 7. **Compute and storage spend** (data mirror, sandbox runners, optional cloud such as ISB-CGC/BigQuery or Seven

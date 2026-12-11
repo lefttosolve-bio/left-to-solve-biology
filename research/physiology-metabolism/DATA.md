@@ -95,7 +95,8 @@ Role: **D** discovery; **R** independent replication (different people, country,
 - BMI: GCST006900 (Yengo 2018, GIANT+UKB, sumstats true).
 - **Open T2D sumstats found today** (`efo_id=MONDO_0005148&full_pvalue_set=true` → 158 studies):
   GCST90018926 (Sakaue 2021, BBJ+UKB+FinnGen, 38,841 EUR + 45,383 EAS cases), GCST006867 (Xue 2018, 61,714 EUR
-  cases), GCST90479885 (Verma 2024, Million Veteran Program, multi-ancestry). **Not available as sumstats in the
+  cases; which cohorts it pools is not in the abstract, UK Biobank inclusion unverified), GCST90479885 (Verma 2024,
+  *Science*, https://doi.org/10.1126/science.adj1182: Million Veteran Program, 635,969 participants, 2,068 traits). **Not available as sumstats in the
   Catalog:** Mahajan 2022 (GCST90132183–88) and Suzuki 2024 (GCST90492734), which are the largest T2D GWAS.
 
 ### 8. DIAGRAM / DIAMANTE
@@ -145,7 +146,7 @@ Role: **D** discovery; **R** independent replication (different people, country,
 
 | Question type | Discovery | Independent replication | Caveat |
 | --- | --- | --- | --- |
-| T2D genetic clusters / process-specific PGS | GCST006867 (Xue 2018, EUR) | FinnGen R12 `T2D` | Xue 2018 includes UK Biobank; FinnGen disjoint from it (unverified) |
+| T2D genetic clusters / process-specific PGS | GCST006867 (Xue 2018, EUR) | FinnGen R12 `T2D`, or MVP GCST90479885 | cohort overlap of Xue 2018 with FinnGen/MVP not checked (unverified); never use Sakaue 2021 against FinnGen (FinnGen is inside it) |
 | Glycaemic-trait loci | MAGIC EUR (GCST90002232/38) | MAGIC non-EUR ancestries in the same paper (different people) or FinnGen glycaemic endpoints (unverified) | trans-ancestry LD differs |
 | CGM phenotypes | CGMacros | BIG IDEAs; ShanghaiT2DM | devices (Libre vs Dexcom), populations |
 | Population glucose/insulin patterns | NHANES 2021–23 | NHANES 2017–2020 (different people) | assay changes between cycles |

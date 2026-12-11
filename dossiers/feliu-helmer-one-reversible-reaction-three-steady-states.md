@@ -38,7 +38,8 @@ Notes on the statement:
   - Remark 4.7: for n = 4, a = [2,3,3,6], b = [1,2,4,7], Prop. 4.6 gives ≤ 7.
   - Conjecture 4.1 (p. 19): maximum three.
 - ✅ Joshi [R2] (arXiv 1207.6018) characterises when a fully open network with one non-flow reaction (reversible or irreversible) is multistationary, by an arithmetic condition on the stoichiometric coefficients. FH cite it as: ≥ 2 positive solutions for some rates **iff** a_+ > 1 or b_− > 1.
-- ✅ **Claimed full proof, unrefereed**: T. Correia [R3], "At most three positive steady states in fully open mass-action networks with one reversible reaction". Zenodo, 2026-12-09, v1.0, DOI 10.5281/zenodo.24996497. The record says a newer version exists. The author states the proof was developed with OpenAI Codex, AI-reviewed, and that human review and Lean verification are pending.
+- ✅ **Claimed full proof, unrefereed**: T. Correia [R3], "At most three positive steady states in fully open mass-action networks with one reversible reaction". Zenodo, 2026-12-09, v1.0, DOI 10.5281/zenodo.24996497. The author states the proof was developed with OpenAI Codex, AI-reviewed, and (in v1.0) that human review and Lean verification are pending.
+  - *Second agent:* newer versions exist, v2.0 (record 25010412) and v2.1 (record 25021451), both dated 2026-12-09. v2.0's description claims "a complete, zero-sorry Lean 4 formalization (1,510 library lines across 4 files plus a 132-line audit script, standard axioms only)" in GitHub `Toolbloxindex/solved-problems` (`research/feliu-helmer-fewnomial-crnt-three/verify/lean4`); v2.1 is an editorial revision (acknowledgements) with "all mathematical results, proofs, and verification artifacts unchanged". ⚠️ The Lean files were not reachable from this session (GitHub blocked) and are **not verified**.
   - **I read the whole argument.**
     - Put x_i(t) = r_i + s_i t, with r_i = κ_i/c_i, s_i = d_i/c_i and t the net flux.
     - Positive steady states are in bijection with roots of t = A(t)(1 − w(t)) on the interval I where all x_i > 0. Here A = ℓ1 x^a and w = (ℓ2/ℓ1)∏ x_i^{d_i}, so w'/w = Σ d_i²/(c_i x_i) > 0.
@@ -49,7 +50,7 @@ Notes on the statement:
     - Sharpness: 2X ⇌ 3X with 0 ⇌ X at rates (6, 1, 6, 11) gives ẋ = −(x−1)(x−2)(x−3).
   - I re-derived each displayed identity and inequality and found no gap. The argument also covers degenerate steady states.
   - **Numerical stress test (mine)**: 4000 random instances with n ≤ 3, exponents ≤ 4 and mixed signs, using sign changes of the flux equation on I. At most 3 roots were ever found.
-  - **Status**: very likely a valid proof of Conjecture 4.1. It is not peer-reviewed and not in Lean.
+  - **Status**: very likely a valid proof of Conjecture 4.1. It is not peer-reviewed. A Lean formalization is *claimed* in Zenodo v2.0/v2.1 (unverified, see above); none is on LtS.
 - ✅ Yao–Sadeghimanesh–England (arXiv 2407.01760, cited by the problem) is about positive-feedback criteria and an ML predictor for multistationarity. Its abstract does not touch steady-state counts for this family.
 
 ## 3. Key references
@@ -57,9 +58,9 @@ Notes on the statement:
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | E. Feliu, M. Helmer | Multistationarity and bistability for fewnomial chemical reaction networks | 2018/19 | Bull. Math. Biol. 81:1089–1121 | arXiv:1807.02991, doi:10.1007/s11538-018-00555-z | full PDF: network (30), eqs (31)-(32), Thm 3.6, Props 4.4–4.6, CAD table, Conj. 4.1, Rem. 4.7 |
-| R2 | B. Joshi | Complete characterization by multistationarity of fully open networks with one non-flow reaction | 2013 | Appl. Math. Comput. 219:6931–6945 (venue per R3's bibliography) | arXiv:1207.6018 | abstract |
-| R3 | T. Correia | At most three positive steady states in fully open mass-action networks with one reversible reaction | 2026 | Zenodo preprint v1.0 (unrefereed) | doi:10.5281/zenodo.24996497 | full PDF (4 pp.), proof checked line by line |
-| R4 | Yao, Sadeghimanesh, England | (multistationarity of fully open networks; positive feedback; GNN) | 2024 | arXiv | arXiv:2407.01760 | abstract only: not about counts |
+| R2 | B. Joshi | Complete characterization by multistationarity of fully open networks with one non-flow reaction | 2013 | Appl. Math. Comput. 219(12):6931–6945, doi:10.1016/j.amc.2013.01.027 (Crossref-confirmed) | arXiv:1207.6018 | abstract |
+| R3 | T. Correia | At most three positive steady states in fully open mass-action networks with one reversible reaction | 2026 | Zenodo preprint v1.0 (unrefereed); later versions 2.0/2.1 (records 25010412, 25021451) | doi:10.5281/zenodo.24996497 | full PDF (4 pp.), proof checked line by line |
+| R4 | S. Yao, A. Sadeghimanesh, M. England | Understanding multistationarity of fully open reaction networks | 2024/25 | arXiv; Bull. Math. Biol. 87(12) (2025), doi:10.1007/s11538-025-01537-8 | arXiv:2407.01760 | abstract only: not about counts |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -119,3 +120,10 @@ Notes on the statement:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed (R1 arXiv v2 PDF + Crossref: Bull. Math. Biol. 81(4):1089–1121; R2 arXiv + Crossref; R3 Zenodo API + v1.0 PDF; R4 arXiv API + Crossref). Corrections: R2 venue confirmed with DOI; R4 title/venue filled in; R3 has newer versions 2.0/2.1 that **claim a zero-sorry Lean 4 formalization** (not verified; repository unreachable here) — the dossier said "not in Lean", now qualified.
+- Numeric/textual claims spot-checked in R1: Conjecture 4.1 wording ✅; Thm 3.6(i) "at most three solutions if a+ > 1, and exactly one otherwise" ✅; Prop. 4.4 (a+ > 1, a− = 0) ✅; Prop. 4.6 bound max(a−, b+ + b− − a+) + 2 with a+ > 0, and the symmetric min(...) + 2 ✅; CAD table (n = 2: [2,1;3,0], [2,2;4,0], [2,2;4,1], [2,2;5,1], [2,2;6,1], [2,3;3,2], [3,1;4,0]; n = 3: [2,1,1;3,0,0], [2,3,1;3,2,0]) ✅; Remark 4.7 example a = [2,3,3,6], b = [1,2,4,7] gives 7 ✅.
+- R3 proof re-read: flux reduction, w'/w = Σ d_i²/(q_i x_i) > 0, reduction to w(0) < 1, U'' ≤ 0, nonnegative derivatives of x_i^{d_i} up to order 3 for both signs of d_i, V'' = 2h' + t h'' > 0, Rolle ⇒ ≤ 3 roots; sharpness example 6x² − x³ + 6 − 11x = −(x−1)(x−2)(x−3) re-expanded ✅. I also find no gap.
+- PR history: digest shows #62, #182 (route ✔ / evidence ✘) and #239 (no checks) ✅; no results.json entry ✅.
+- Remaining unverified: the claimed Lean formalization of R3; PR #182's 144-pair accounting; PR #239's statement file.
