@@ -71,13 +71,13 @@ $0.614333 \le \gamma_4 \le 0.708236$. The milestone (width $<0.04$) needs, e.g.,
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | T. Tao et al. (crowdsourced) | Optimization constants, page 31b "Chvátal–Sankoff constant for a four-letter alphabet" | 2026 | GitHub `teorth/optimizationproblems` | https://github.com/teorth/optimizationproblems/blob/main/constants/31b.md | full raw page: all bound rows, certificate sizes, refs, asterisk meaning (README) and dated changelog lines (Frazier 28 Nov, Parmar 2 Dec and 8 Dec 2026) |
+| R1 | T. Tao et al. (crowdsourced) | Optimization constants, page 31b "Chvátal–Sankoff constant for a four-letter alphabet" | 2026 | GitHub `teorth/optimizationproblems` | https://github.com/teorth/optimizationproblems/blob/main/constants/31b.md | full raw page: all bound rows, certificate sizes, refs; asterisk meaning and dated changelog lines (Kirschenman 27 Nov, Frazier 28 Nov, Parmar 2 Dec and 8 Dec 2026) are in the repository README, not on page 31b |
 | R2 | G. T. Heineman, C. Miller, D. Reichman, A. Salls, G. Sárközy, D. Soiffer | Improved Lower Bounds on the Expected Length of Longest Common Subsequences | 2024 | arXiv:2407.10925 | https://arxiv.org/abs/2407.10925 | abstract (binary 0.792665992); HTML table σ=4: 0.614333, ℓ=8, previous 0.599248 |
 | R3 | Q. Liu, C. Houdré | Simulations, Computations, and Statistics for Longest Common Subsequences | 2017 | arXiv:1705.06826 | https://arxiv.org/abs/1705.06826 | PDF text: γ4* ≈ 0.654 from 529 pairs, n = 10^6 |
-| R4 | G. S. Lueker | Improved bounds on the average length of longest common subsequences | 2009 | J. ACM 56(3) | https://dl.acm.org/doi/10.1145/1516512.1516519 | ⚠️ not opened; cited via R1 (method used by all lower-bound and some upper-bound certificates) |
+| R4 | G. S. Lueker | Improved bounds on the average length of longest common subsequences | 2009 | J. ACM 56(3):1–38 | https://dl.acm.org/doi/10.1145/1516512.1516519 | metadata confirmed via Crossref (second agent); content not opened; cited via R1 |
 | R5 | V. Dančík | Expected length of longest common subsequences (PhD thesis) | 1994 | Univ. Warwick | https://wrap.warwick.ac.uk/id/eprint/107547/ | ⚠️ not opened; values via R1 |
-| R6 | M. Kiwi, J. Soto | On a speculated relation between Chvátal–Sankoff constants of several sequences | 2009 | CPC 18 | doi:10.1017/S0963548309009900 | ⚠️ not opened; value via R1/R2 |
-| R7 | Z. Frazier | Certified lower bounds above 0.8 for the Chvátal–Sankoff constant via a symmetric DP automaton | 2026 | GitHub `zfrzr/chvatal-sankoff` (tag corner-automata-2026), Zenodo 10.5281/zenodo.24492459 | via R1 | ⚠️ repository not opened; description via R1 |
+| R6 | M. Kiwi, J. Soto | On a speculated relation between Chvátal–Sankoff constants of several sequences | 2009 | CPC 18(4):517–532 | doi:10.1017/S0963548309009900 | metadata confirmed via Crossref (second agent); content not opened; value via R1/R2 |
+| R7 | Z. Frazier | Certified lower bounds above 0.8 for the Chvátal–Sankoff constant via a symmetric DP automaton | 2026 | GitHub `zfrzr/chvatal-sankoff` (tag corner-automata-2026), Zenodo 10.5281/zenodo.24492459 | via R1 | ⚠️ repository not opened; description via R1. The Zenodo record exists (titled "Verified Lower-Bound Certificates for the Chvatal-Sankoff Constants (k = 2, 3, 4)", 2026-11-24, contains `k4w7.kcert`; its description points to `github.com/zfrzr/lean`) |
 | R8 | A. V. Parmar | corner-automaton certificates at larger widths; h=10 Lueker certificate + Lean | 2026 | GitHub `avp1598/c31-corner-gpu-certs`, `avp1598/c31b-chvatal-sankoff-dna` | via R1 | ⚠️ repositories not opened; description via R1 |
 | R9 | W. Kirschenman | A rigorous upper bound for the four-letter Chvátal–Sankoff constant | 2026 | GitHub `willk30/optimization-certificates` (c31b-upper) | via R1 | ⚠️ repository not opened; description via R1 |
 
@@ -156,3 +156,9 @@ $0.614333 \le \gamma_4 \le 0.708236$. The milestone (width $<0.04$) needs, e.g.,
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 9 of 9 resolve (R1 raw page + README changelog; R2, R3 arXiv; R4, R6 Crossref metadata; R5 thesis link listed on R1; R7 Zenodo record; R8, R9 only via R1). Corrections: the dated changelog lines are in the repository README (fixed in the table); Lueker and Kiwi–Soto page ranges added; Zenodo record title for R7 noted.
+- Numeric claims spot-checked: all eleven bound rows of §2 match page 31b exactly (0.545454, 0.599248, 0.614333, 0.61422, 0.617356, 14702/23735, 0.625620068, 0.629155079; 0.77291, 0.708236, 0.683622, 0.679701, 0.678861544257 with z = 79/500); state counts (260,436,573; 6,259,730,197; 282,744,268), 43,818,306,067-byte certificate, checker times 4,293 s / 1,592 s ✅. README shows 31b at "0.614333 (0.629155079*) | 0.708236 (0.678862*)" ✅. Heineman et al. HTML table: 0.614333 and previous 0.599248 ✅; Liu–Houdré: 529 pairs, n = 10^6, γ4* ≈ 0.654 ✅. Rosenfeld's arXiv:2407.18113 is titled "Upper bounds on the average edit distance between two random strings"; R1 cites exactly that paper for 0.61422 ✅.
+- PR history: digest shows #234 (open, no checks) and #143 (closed ewre324 placeholder) ✅; no results.json entry ✅. The figures "5.5 M states, ~327 s" are not in the PR body digest (presumably from the PR files) and were not re-checked.
+- Remaining unverified: R8/R9 repositories; PR #234's soundness.

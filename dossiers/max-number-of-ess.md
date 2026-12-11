@@ -170,3 +170,9 @@ These are lower bounds only, for this family. **n = 26 and n = 27 would also bea
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed. R1 Crossref (Math. Oper. Res. 43(2):651–674, 2018) + optimization-online preprint: 24×24 first row 15,15,7,15,15,7,15,7,7,15,15,7 → 15120, "did not find the matrices with the largest number of ESSs possible", Corollary 22 (c) 6300^{1/22} ≈ 1.4883 for n ≥ 420, 30^{1/9} ≈ 1.4592 history; per-n values 157…9060 and cyclic U_23 = 2507 all occur in the text. R2 Crossref (Proc. R. Soc. Lond. A 443(1919):573–584, 1993). R3 Crossref (J. Theor. Biol. 131(3):273–277, 1988). R4 arXiv:2310.04340 PDF: "(15120)^{n/24} ≈ (1.4933)^n … currently seems to be the largest one known".
+- Corrections: none.
+- Numeric claims spot-checked: own exact-rational re-implementation of conditions (1)–(3) on the 4×7 rook matrix (0/490/1000): 16 spanning trees on 4 rows (so 16·7! = 80,640 supports); 40 of 40 random tree-pattern supports pass; a negative control (3-cycle pattern instead of a tree) fails. 80640^{1/28} ≈ 1.49704 > 15120^{1/24} ≈ 1.49330 confirmed. Not re-checked: the exhaustive "only these 16 classes" scan, U_23 ≥ 9252, and the n = 25–27 counts.
+- Remaining unverified: R2/R3 content beyond metadata; §6 PR list (#53, #183 open; #148 closed) matches the PR dump.

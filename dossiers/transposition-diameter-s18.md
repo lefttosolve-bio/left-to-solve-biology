@@ -140,7 +140,7 @@ Not applicable: this is a question about an idealised model; no dataset bears on
 - References re-opened: 8 of 8 confirmed. R1, R3: arXiv API. R1: PDF v3. R2: GitHub README. R4–R8: Crossref.
   - R1 PDF: Eriksson et al. history (TD(11) = 6, TD(12) = 7, five torically inequivalent 13-permutations); the Meidanis–Walter–Dias and Elias–Hartman lower bounds; Korchmaros's TD(17) = 10; the Lu–Yang refutation by Cunha et al.; Theorem 7.5 TD(16) = 9; Corollary 7.6 TD(19) = 11; Corollary 7.7; the sentence "only TD(18) remains undetermined"; the hardware and timings (≈ 92 GB in the paper, ≈ 90 GB in the README).
 - Corrections:
-  - The theorem numbers in the R3 table row (formerly "Thm 41, Cor. 42–43") changed to the PDF v3 numbering 7.5 / 7.6–7.7.
-  - The R4–R8 rows had five cells instead of seven; they are now completed with DOIs and the Crossref confirmation.
+  - The theorem numbers in the R1 table row (formerly "Thm 41, Cor. 42–43") changed to the PDF v3 numbering 7.5 / 7.6–7.7.
+  - The R4–R8 rows lacked the link column; they now have DOIs and the Crossref confirmation.
 - Numeric claims spot-checked: ⌊(2·18−2)/3⌋ = 11; ⌊19/2⌋+1 = 10; 18!/16! = 306; Bafna–Pevzner bound (19−1)/2 = 9 for c_odd = 1; TD(19) ≤ TD(16)+2 = 11.
 - Remaining unverified: the content of R4–R8, which is taken only via R1.

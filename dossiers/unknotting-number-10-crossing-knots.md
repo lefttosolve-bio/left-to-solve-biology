@@ -41,7 +41,7 @@
 - ✅ For 959 alternating knots that keep the range [2,3], every crossing of the reduced alternating diagram is excluded as an "unknotting-number-one" crossing. By Lemma 2.3 (flyping theorem), this covers all minimal diagrams.
 - ✅ Appendix F of [R1] (v2 PDF) lists exactly 10_6, 10_11, 10_47, 10_51, 10_54, 10_61, 10_76, 10_77, 10_79 and 10_100 among the 959. So u = 2 for any of them would also be a counterexample to the *strong* Bernhard–Jablan equality.
 - ✅ Lee's paper identifies 13n3370 as an explicit counterexample to the original Bernhard–Jablan conjecture.
-- ✅ Minor inconsistency in [R1]: the text mentions "2,734 exact determinations" in §5 while the abstract says 2,540. This is irrelevant to the ten knots.
+- ✅ [R1] reports 2,734 exact determinations in total; 2,540 of them were unknown in the 9 Sep 2026 KnotInfo snapshot (the abstract's figure). This is not an inconsistency (corrected by the second agent), and it is irrelevant to the ten knots.
 
 **Related advances (do not settle the ten)**
 - ✅ Brittenham–Hermiller 2025 [R4]: unknotting number is not additive. For K = 7_1, u(K # K̄) ≤ 5 < 6.
@@ -61,7 +61,7 @@
 |---|---|---|---|---|---|---|
 | R1 | Seong-Jin Lee | Computation of unknotting numbers: which knot breaks the Bernhard–Jablan conjecture? | 2026 | arXiv:2609.09861 (v2, 11 Sep 2026) | https://arxiv.org/abs/2609.09861 | Abstract; v2 PDF text: §5.2 method, Appendix F header and the ten 10-crossing entries, code repo URL |
 | R2 | M. Brittenham, S. Hermiller | Unknotting number and connected sums: the knots 4_1 and 5_1 | 2026 | arXiv:2601.18757 | https://arxiv.org/abs/2601.18757 | Abstract plus HTML/PDF: 10_6 typo history, Thm 1.3 u(10_6) ∈ {2,3}, u_BJ(10_6) = 3, "ten knots" sentence |
-| R3 | M. Brittenham, S. Hermiller | A counterexample to the Bernhard–Jablan unknotting conjecture | 2017 | arXiv:1705.05985 (v2), Exp. Math. | https://arxiv.org/abs/1705.05985 | PDF §4 ("The future"): list of nine knots, weak BJ number 3, 20-crossing projection remark |
+| R3 | M. Brittenham, S. Hermiller | A counterexample to the Bernhard–Jablan unknotting conjecture | 2017 | arXiv:1705.05985 (v2); Exp. Math. 30(4) (2021) 547–556, doi:10.1080/10586458.2019.1580633 | https://arxiv.org/abs/1705.05985 | PDF §4 ("The future"): list of nine knots, weak BJ number 3, 20-crossing projection remark |
 | R4 | M. Brittenham, S. Hermiller | Unknotting number is not additive under connected sum | 2025 | arXiv:2506.24088 (v2 Sep 2025) | https://arxiv.org/abs/2506.24088 | Abstract plus HTML: K = 7_1, u(K#K̄) ≤ 5, search method |
 | R5 | T. Applebaum, S. Blackwell, A. Davies, T. Edlich, A. Juhász, M. Lackenby, N. Tomašev, D. Zheng | The unknotting number, hard unknot diagrams, and reinforcement learning | 2024/25 | arXiv:2409.09032 (to appear Exp. Math.) | https://arxiv.org/abs/2409.09032 | Abstract numbers |
 | R6 | J. C. Cha, C. Livingston | Unknown values in the table of knots | 2005–2018 | arXiv:math/0503125 v23 | https://arxiv.org/abs/math/0503125 | Abstract and version (v23, 15 Aug 2018) only |
@@ -135,3 +135,16 @@
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 6 of 6 confirmed. All six via the arXiv API; R3 also via Crossref. PDFs read for R1, R2, R3 and R4.
+  - R1: abstract numbers 2,540 and 959; Appendix F lists 10_6, 10_11, 10_47, 10_51, 10_54, 10_61, 10_76, 10_77, 10_79 and 10_100; Lemma 2.3; the 13n3370 counterexample; the GitHub URL.
+  - R2: the Kawauchi typo history; Theorem 1.3; |σ(10_6)| = 4; the "(now) ten knots" sentence.
+  - R3 §4: the nine knots; weak BJ number 3; the 20-crossing projection found as a 37-crossing braid.
+  - R4: K = 7_1 with u(K#K̄) ≤ 5 < 6; the K14a18636 step.
+  - R5: abstract numbers 57k, 2.6M and 43.
+- Corrections:
+  - (1) The supposed "2,734 vs 2,540 inconsistency" in R1 is explained in R1 itself (2,734 exact values, of which 2,540 were unknown in the snapshot); fixed.
+  - (2) R3 journal data added.
+- Numeric claims spot-checked: 959 alternating knots; the ten Appendix F entries; |σ(10_6)| = 4; the 20 / 37 crossings; u(7_1#7̄_1) ≤ 5.
+- Remaining unverified: KnotInfo itself (not opened); the Lee GitHub repository (not opened); the CI exit-3 mechanism (not re-checked for this problem, which has had no CI run).
