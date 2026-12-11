@@ -25,13 +25,13 @@ Put i.i.d. Exp(1) passage times τ_e on the nearest-neighbour edges of Z². Let 
 - ✅ [R1] Alm and Parviainen, "Lower and Upper Bounds for the Time Constant of First-Passage Percolation", Combin. Probab. Comput. 11(5):433–445 (2002), doi:10.1017/S0963548302005266.
   - The abstract describes a transition-matrix method for lower bounds and numerical results for the exponential and uniform laws.
   - The abstract does not give the numbers. The values 0.30 and 0.503 are as restated in R2.
-- ✅ [R2] Alm and Deijfen, "First passage percolation on Z² – a simulation study", arXiv:1412.5924 (Dec 2014); J. Stat. Phys. 161 (2015) 657–678 (journal details from a citation listing).
+- ✅ [R2] Alm and Deijfen, "First passage percolation on Z² – a simulation study", arXiv:1412.5924 (Dec 2014); J. Stat. Phys. 161 (2015) 657–678, doi:10.1007/s10955-015-1356-0 (confirmed via Crossref).
   - Quote: "the methods in [2] give 0.30 ≤ μ ≤ 0.503 for Exp(1) passage times", and these bounds "tend to be quite crude".
   - Estimates: μ(e₁) = 0.4041702 and μ₄₅ = 0.4095065, with standard errors of about 2·10⁻⁶.
   - It also quotes 0.243 ≤ μ ≤ 0.403 for U(0,1).
 - ✅ [R3] Kumar and Dhar, "Improved Upper Bounds on the Asymptotic Growth Velocity of Eden Clusters", arXiv:1909.12001 (2019); related DOI 10.1007/s10955-020-02498-z.
   - The abstract describes IBP-based velocity upper bounds (i.e. lower bounds on μ), which improve on the plain IBP bound by "only a few percent" in d = 2.
-  - The value 4.1134, i.e. μ ≥ 0.243, is per the problem file only (⚠️ not seen by me).
+  - The value 4.1134, i.e. μ ≥ 0.243: ✅ confirmed by the second agent in the arXiv PDF (IBP₂ axis velocity 4.1134 for d = 2; diagonal 3.9653).
 - ✅ [R4] Renlund, "First-passage percolation with exponential times on a ladder", Combin. Probab. Comput. 19(4) (2010) 593–601, arXiv:1002.3709. The time constant on the ladder Z × {0, 1} is ≈ 0.6827. That is the width-2 strip, a trivial upper bound for Z² far weaker than 0.503.
 - ✅ No published improvement of the 0.30 / 0.503 bounds was found by searches on 2026-12-11.
 - LtS records (merged, reproducible in the sandbox; method soundness is for human review): lower **0.328402** (#179), upper **0.478426**, claimed as 0.4785 (#47).
@@ -41,8 +41,8 @@ Put i.i.d. Exp(1) passage times τ_e on the nearest-neighbour edges of Z². Let 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | S. E. Alm, R. Parviainen | Lower and upper bounds for the time constant of first-passage percolation | 2002 | CPC 11(5):433–445 | https://doi.org/10.1017/S0963548302005266 | bibliographic data, abstract (method; no numbers in the abstract) |
-| R2 | S. E. Alm, M. Deijfen | First passage percolation on Z² – a simulation study | 2015 | J. Stat. Phys. 161:657–678; arXiv:1412.5924 | https://arxiv.org/abs/1412.5924 | 0.30 ≤ μ ≤ 0.503 attributed to R1; μ(e₁) = 0.4041702, μ₄₅ = 0.4095065 |
-| R3 | A. Kumar, D. Dhar | Improved upper bounds on the asymptotic growth velocity of Eden clusters | 2019/2020 | arXiv:1909.12001; doi:10.1007/s10955-020-02498-z | https://arxiv.org/abs/1909.12001 | abstract (IBP improvements, a few % in d = 2) |
+| R2 | S. E. Alm, M. Deijfen | First passage percolation on Z² – a simulation study | 2015 | J. Stat. Phys. 161:657–678, doi:10.1007/s10955-015-1356-0; arXiv:1412.5924 | https://arxiv.org/abs/1412.5924 | 0.30 ≤ μ ≤ 0.503 attributed to R1; μ(e₁) = 0.4041702, μ₄₅ = 0.4095065 |
+| R3 | A. Kumar, D. Dhar | Improved upper bounds on the asymptotic growth velocity of Eden clusters | 2019/2020 | arXiv:1909.12001; J. Stat. Phys. 180 (2020) 710–720, doi:10.1007/s10955-020-02498-z | https://arxiv.org/abs/1909.12001 | abstract (IBP improvements, a few % in d = 2) |
 | R4 | H. Renlund | First-passage percolation with exponential times on a ladder | 2010 | CPC 19(4):593–601; arXiv:1002.3709 | https://arxiv.org/abs/1002.3709 | ladder time constant ≈ 0.6827 |
 
 ## 4. Methods tried in the literature, and why they stall
@@ -134,3 +134,9 @@ Merged LtS certificates (`evidence/eden-fpp-time-constant-z2/`):
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed (R1 Crossref: CPC 11(5):433–445, 2002; R2–R4 arXiv PDFs + Crossref). Corrections: R2 DOI and R3 journal volume/pages added; the Kumar–Dhar value 4.1134 (μ ≥ 0.243) is now verified in the PDF (was ⚠️).
+- Numeric claims spot-checked: Alm–Deijfen "the methods in [1] give 0.30 ≤ μ ≤ 0.503 for Exp(1) ... and 0.243 ≤ μ ≤ 0.403 for U(0,1)", "quite crude", μ(e₁) = 0.4041702 and μ₄₅ = 0.4095065 ✅; Renlund ladder ≈ 0.6827 ✅; Kumar–Dhar "only a few percent" in d = 2 ✅.
+- LtS history: results.json has PR #47 [0.3201, 0.4785], PR #151 [0.324781, 0.503], PR #179 [0.328402, 0.503], all `certified` ✅. Digest: #195 (0.300175324662), #203 (0.457, 125000000/274065057), #208 (0.32845659, 0.45541, 10,861,350 states) open with no checks ✅.
+- Remaining unverified: soundness of the merged and open certificates (human review), the R1 numbers themselves (abstract has none; taken from R2).
