@@ -22,12 +22,19 @@ not re-checked are marked as such. Details and sources are in the dossier named 
 | `max-number-of-ess` | **An open PR beats the published record.** | Open PR #53: a 28×28 "rook" matrix with ≥ 80,640 ESSs, so γ ≥ 80640^{1/28} ≈ 1.49704 against the published 15120^{1/24} ≈ 1.49330 (Bomze–Schachinger–Ullrich, MOR 2018). The count was re-checked in exact arithmetic by the dossier agent: 16 symmetry classes plus 300 random supports. PR #183's U₂₃ ≥ 9,252 was also confirmed. | Review and merge. |
 | `nk-model-uniform-local-maxima-growth-constant` | All three sub-targets are claimed by open PRs. | K=1 uniform: #22/#24/#178/#226. K=2: #34/#37/#216. Gaussian K=1: #29. Independent float checks agree. **The verify_note is wrong**: Rayleigh-quotient certificates are invalid for K=2 (the kernel is not symmetric); only Collatz–Wielandt bounds work. | Fix the verify_note; review. |
 
+| `bd-reducers-of-fixation-exist` | **The existence question (rational weights allowed) looks answered** by an open PR. | Open PR #17: a weighted K4 (cross-edge weights 3, 25, 15). Φ0 − Φ_G = 6r³(r−1)²(1+7r²)/[(1+r²)B(r)], with B having positive coefficients, was re-checked exactly at 58 rational points (more than the degree bound needs). Allen et al. 2020 (PLoS Comput Biol) list this as an open question. More witnesses are in #164, #188, #224 and #225. The unweighted case stays open. | Review; consider re-scoping to unweighted graphs. |
+| `perfect-phylogeny-local-obstructions-four-states` | The r = 6, 7 records in the file are superseded. | Open PR #113: an infinite family of minimally incompatible 6-state character sets, so f(6) and f(7) do not exist. The family was rebuilt and checked exhaustively for m = 3..8 and 10. The r = 4 question in the title stays open. | Review; update the file. |
+| `ell-graph-suppressors-moran-bd` | Possibly solved; **the file's record is stale** (it still says N_max = 10, but merged PR #7 gives 24). | Open PR #97: Lean proof for all orders, `check` success; its statement was read and looks faithful, the proof was not audited. PR #162 gives a Python certificate for all orders (cubic barrier). No `target` field. | Update the record; review #97. |
+| `luria-delbruck-dsd-threshold` | A proof is claimed. | Statement PR #4 (check success, looks faithful) and proof PR #6. Note: Pakes truncates the last term, so the claim concerns the infinite ψ sequence. | Review. |
+| `oncolytic-virotherapy-abernathy-conjecture` | Partial results only. | PR #212 covers part (a) at N = 7 in Lean; note PR #219 covers N ∈ [7.415, δ_V) and existence of the Hopf threshold. | — |
+
 ## B. Stale `target` fields (the checker would accept non-improvements)
 
 | Problem | Target now | Current record | Source |
 | --- | --- | --- | --- |
 | `contact-process-z2-critical-rate-lower-bound` | lower > 0.362 | 0.389 (merged PR #108) | results.json. Open PR #198 (0.363) would pass. |
 | `random-rna-max-base-pairs-constant` | lower > 0.30, upper < 0.49 | [0.33575, 0.4231] (merged #139, #64) | results.json |
+| `eden-fpp-time-constant-z2` | the 2002 bounds (0.30 / 0.503) | [0.328402, 0.4785] (merged #179, #47); none signed off | Open PR #195 (0.300175) would pass. |
 | `chvatal-sankoff-dna-alphabet` | lower > 0.625620068 | 0.629155079 (Parmar, posted 2026-12-08, not refereed) | teorth/optimizationproblems `constants/31b.md`. The statement's "Davis–Ivanisvili–Tao" should read teorth/optimizationproblems. |
 
 Many certified problems have **no `target` at all**, so every run ends `needs_review` (exit 3). Examples: the HP
@@ -41,6 +48,7 @@ benchmarks, the GC-content codes, edit-distance codes, minimizer, TD(18), and th
 - `sirs-nonmonotone-saturated-incidence-four-limit-cycles`: PR #75 claims an upper bound of 3, which would settle the problem negatively; it needs an audit (float64 charts). The file says about 5 free parameters; there are 4 after the Hopf condition.
 - `smoluchowski-self-similar-uniqueness`: the two statement PRs (#42, #90) differ in strength; #90 adds an existence claim.
 - Attributions: in `hp-2d-square-benchmark-100mers`, S85 comes from König & Dandekar 1999 / Liang & Wong 2001, not Unger–Moult. In `prion-general-incidence-global-stability`, the model is Greer, van den Driessche, Wang & Webb 2007. In `glucose-insulin-sdm-global-stability`, the equations are Li et al. 2012 model (1), not TBMM 2007. In `hexagonal-grid-firefighter-one-per-turn`, Messinger 2004 is a Master's thesis, not a PhD.
+- `persistent-phylogeny-1-dollo-complexity`: the why_open says fixed-k k-Dollo (k ≥ 2) is NP-complete. Bonizzoni et al. say so, citing Goldberg et al. 1996, but El-Kebir (SPhyR) says hardness for k ≥ 1 is open. The attribution is contested.
 - `minimizer-density-lower-bound-dna`: merged PR #3 was re-verified as sound. Open PRs give valid optimal schemes for nearly every listed σ = 4 case, so the progress list is almost exhausted.
 
 ## D. Infrastructure
