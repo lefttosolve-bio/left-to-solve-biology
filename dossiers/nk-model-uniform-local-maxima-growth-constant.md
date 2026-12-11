@@ -65,7 +65,7 @@
 | R1 | R. Durrett, V. Limic | Rigorous results for the NK model | 2003 | Ann. Probab. 31(4) 1713–1753 | doi:10.1214/aop/1068646364; https://sites.math.duke.edu/~rtd/reprints/paper127.pdf | Read the PDF text: Thm 2.1, kernel (1.4), bounds (4.6)/(4.7), intro misprint 0.60273, quotes |
 | R2 | S. N. Evans, D. Steinsaltz | Estimating some features of NK fitness landscapes | 2002 | Ann. Appl. Probab. 12(4) 1299–1321 (UCB Stat tech report 590) | doi:10.1214/aoap/1037125864; https://stat.berkeley.edu/sites/default/files/tech-reports/590.pdf | Tech-report text: abstract, integer-gamma reduction; journal data via Crossref |
 | R3 | S. Hwang, B. Schmiegelt, L. Ferretti, J. Krug | Universality classes of interaction structures for NK fitness landscapes | 2018 | J. Stat. Phys. 172, 226–278 | doi:10.1007/s10955-018-1979-z; arXiv:1708.06556v2 | PDF text: 0.560622 exact case, Gaussian 0.5707 numerical method |
-| R4 | (problem file reference) | arXiv:1306.1938 | — | — | https://arxiv.org/pdf/1306.1938 | ⚠️ not opened |
+| R4 | B. Schmiegelt, J. Krug | Evolutionary accessibility of modular fitness landscapes | 2014 | J. Stat. Phys. 154, 334–355; arXiv:1306.1938 | https://arxiv.org/abs/1306.1938 | metadata via arXiv API (second agent); body not read, not used for any claim here |
 
 ## 4. Methods tried in the literature, and why they stall
 

@@ -134,6 +134,8 @@ source with an R source collected by a *different* system.
   # or: aws s3 ls s3://cdcepi-flusight-forecast-hub/ --no-sign-request
   ```
 - **Version:** pin by S3 object ETag / git commit; forecasts are immutable per reference date, truth data are revised.
+  Earliest `model-output/FluSight-ensemble/` file in S3: `2023-10-14-FluSight-ensemble.parquet` (listed today);
+  earlier seasons (ILI-based FluSight 2013–2019) are elsewhere (unverified).
 - **Questions:** ensemble vs. component skill; calibration; skill near peaks; value of revised vs. real-time truth.
   **Role:** D. Replicate on #5 (other disease) or the European hub (unverified current host).
 
@@ -144,7 +146,8 @@ source with an R source collected by a *different* system.
   2024, the US COVID-19 Forecast Hub no longer accepted new submissions"; CDC opened `CDCgov/covid19-forecast-hub` in
   November 2024 (hospital admissions from NHSN, ED-visit proportion since 2025-06-18).
 - **Access:** OPEN; S3 bucket `covid19-forecast-hub` (target file `covid-hospital-admissions.csv` last modified
-  2026-12-09). Example (tested 2026-12-11):
+  2026-12-09; earliest `model-output/CovidHub-ensemble/` file `2024-11-23`). Reich-lab hub files are in the git
+  repository and Zoltar (S3 location unverified). Example (tested 2026-12-11):
   ```bash
   curl "https://covid19-forecast-hub.s3.amazonaws.com/?list-type=2&prefix=target-data/&max-keys=5"
   ```

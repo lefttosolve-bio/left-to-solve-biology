@@ -21,7 +21,7 @@ Notes:
   - J_H1 ∈ [9.775437995393, 9.775437995394] and J_H2 ∈ [154.522433665808, 154.522433665809] at E_l = 10.613, shifting by exactly 0.3·(10.613 − E_l);
   - H1 is subcritical and H2 supercritical;
   - bistability at J = 8, where the stable periodic orbit has period in [16.0058, 16.0140] ms;
-  - "the fold of cycles at J_LPC ≈ 6.26 is numerical only, not proved", so the bistable interval (J_LPC, J_H1) is not established.
+  - under "Numerical only (manuscript, Section 8)": "the fold of cycles near J = 6.26, so the bistable range (J_LPC, J_H1) as an interval of J" — i.e. the fold is not proved and the bistable interval is not established. *(Verifier: quote corrected to the README's exact wording; the README points to Section 8, the problem file to Sec. 11 — possibly numerics vs. open-problems sections; manuscript not opened.)*
   - Runtimes: about 53 min (two workers) for the bistability program and about 7 s for equilibria/Hopf.
   - ⚠️ I did not open the manuscript PDF. The "Sec. 11" location, the value 6.260321 and the period 19.8952 come from the problem file and the PRs; the README confirms only "≈ 6.26".
 - ✅ **Guckenheimer & Oliva, "Chaos in the Hodgkin–Huxley model"**, SIAM J. Appl. Dyn. Syst. 1(1) (2002) 105–114 [R3] (author PDF opened). Key points:
@@ -41,7 +41,7 @@ Notes:
 | R1 | C. Hendrick | Hopf bifurcations and bistability in the Hodgkin-Huxley equations at the 1952 parameters: computer-assisted proofs | 2026 | Zenodo preprint v1.0.6 | https://doi.org/10.5281/zenodo.23096223 | record metadata (title, version, date, description, J = 8 period) |
 | R2 | C. Hendrick | hh-dynamics (code) | 2026 | GitHub | https://github.com/ChaseHendrick/hh-dynamics | README: J_H1/J_H2 enclosures, fold numerical only, files (hh_lohner.py etc.), license, runtimes |
 | R3 | J. Guckenheimer, R. A. Oliva | Chaos in the Hodgkin–Huxley model | 2002 | SIAM J. Appl. Dyn. Syst. 1(1):105–114 | https://doi.org/10.1137/S1111111101394040 (PDF: pi.math.cornell.edu/~gucken/PDF/hh_chaos.pdf) | three fold turning points, Hopf ≈ 9.78, I = 7.8617827403, no rigorous proof claimed |
-| R4 | J. Rinzel, R. N. Miller | Numerical calculation of stable and unstable periodic solutions to the Hodgkin–Huxley equations | 1980 | Math. Biosci. 49:27–59 | (not opened) | ⚠️ citation only, via R3 bibliography |
+| R4 | J. Rinzel, R. N. Miller | Numerical calculation of stable and unstable periodic solutions to the Hodgkin–Huxley equations | 1980 | Math. Biosci. 49:27–59 | doi:10.1016/0025-5564(80)90109-1 | metadata confirmed via Crossref (verifier); paper not opened |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -91,3 +91,9 @@ Notes:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed. R1 Zenodo API: title, v1.0.6, 2026-10-02, author C. Hendrick; description confirms unique equilibrium for J ∈ [0,200], E_l ∈ [10.59, 10.62], J_H1/J_H2 enclosures, shift 0.3(10.613 − E_l), H1 subcritical / H2 supercritical, J = 8 period in [16.0058, 16.0140]. R2 README: runtimes ≈ 7 s and ≈ 53 min (two workers), files list, Apache-2.0, fold "Numerical only". R3 Crossref (SIADS 1(1):105–114, 2002) and author PDF: Hopf at I ≈ 9.78 subcritical, "three turning points", I = 7.8617827403, period doubling near 7.92197, no rigorous proof of chaos. R4 Crossref metadata matches (DOI added).
+- Corrections: README quote replaced by its exact wording (it cites manuscript Section 8, not Sec. 11); R4 DOI added.
+- Numeric claims spot-checked: J_H1, J_H2, period interval at J = 8, runtimes, R3 parameter values — all match sources. §6 PR list (#116, #122, #176, #223 open; #170 closed) matches the PR dump.
+- Remaining unverified: 6.260321 and period 19.8952 ms (from problem file / PRs; manuscript PDF not opened); PR enclosures not re-run; author's RK4 check not re-run.
