@@ -43,6 +43,10 @@ designates, can decide. Problem-level maintainer decisions (solved problems, sta
 7f. **Human Critic capacity.** The number of reviewers, not compute, limits how many investigations can be
    processed.
 
+7g. **Protein and gene-regulation data.** ChEMBL is CC BY-SA 3.0, so published derived tables inherit share-alike.
+   PDBbind's access and licence could not be confirmed; it is excluded as a checker input in favour of BindingDB,
+   ChEMBL and PLINDER.
+
 ## Compute and money
 
 7. **Compute and storage spend** (data mirror, sandbox runners, optional cloud such as ISB-CGC/BigQuery or Seven
