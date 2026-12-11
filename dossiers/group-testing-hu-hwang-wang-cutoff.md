@@ -41,7 +41,7 @@ Adaptive combinatorial group testing:
   - Fischer–Klasner–Wegener, "On the cut-off point for combinatorial group testing", Discrete Appl. Math. 91 (1999) 83–92, doi:10.1016/S0166-218X(98)00119-X [R5].
   - I could not open either full text (paywall or empty page).
 - ⚠️ **"Riccio–Colbourn all-d cutoff 251/95 ≈ 2.642"** is claimed in PRs #92 and #163 to be on p. 673 of [R4]. Unverified.
-- ✅ **Wu–Cheng–Yang–Chu–He, arXiv:2310.09320 (2023)** [R6]: its only cutoff-type statement is an inequality "for r > 21/8". No newer cutoff found.
+- ✅ **Wu–Cheng–Yang–Chu–He, arXiv:2310.09320 (2023)** [R6]: it only restates Du–Hwang ("If (8/21)n ≤ d < n, then M(d,n) = n − 1", its Theorem 2) and uses an inequality "for r > 21/8". No newer cutoff found.
 - ✅ **No resolution found** in searches on 2026-12-11.
 - ✅ **My own exhaustive check** (memoised minimax over sets of consistent hypotheses, all 2^n − 1 pools, no symmetry reduction, exact):
 
@@ -62,7 +62,7 @@ Adaptive combinatorial group testing:
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | R. Scheidweiler, E. Triesch | Upper and Lower Bounds for Competitive Group Testing | 2020 | arXiv (later DAM 2023) | https://arxiv.org/abs/2012.02630 | PDF: Conjecture 1.1; the list of partial results with constants; Theorem 1.2 (Leu–Lin–Weng); reference list (HHW SIAM J. Alg. Disc. Math. 2 (1981) 81–87; Du–Hwang SIAM J. Alg. Disc. Meth. 3 (1982) 523–528) |
+| R1 | R. Scheidweiler, E. Triesch | Upper and Lower Bounds for Competitive Group Testing | 2020 | arXiv (later Discrete Appl. Math. 333 (2023), doi:10.1016/j.dam.2023.03.014) | https://arxiv.org/abs/2012.02630 | PDF: Conjecture 1.1; the list of partial results with constants; Theorem 1.2 (Leu–Lin–Weng); reference list (HHW SIAM J. Alg. Disc. Math. 2 (1981) 81–87; Du–Hwang SIAM J. Alg. Disc. Meth. 3 (1982) 523–528) |
 | R2 | U. Čižikovienė, V. Skorniakov | On a Couple of Unresolved Group Testing Conjectures | 2021 | arXiv:2101.04729 | https://arxiv.org/abs/2101.04729 | title/authors/date only (the problem file says it concerns other conjectures) |
 | R3 | M.-G. Leu | A note on the Hu–Hwang–Wang conjecture for group testing | 2008 | ANZIAM J. 49(4):561–571 | doi:10.1017/S1446181108000175 | abstract (equivalent conjectures, no resolution) |
 | R4 | L. Riccio, C. J. Colbourn | Sharper bounds in adaptive group testing | 2000 | Taiwanese J. Math. 4(4):669–673 | doi:10.11650/twjm/1500407300 | Crossref metadata only; full text not opened |
@@ -130,3 +130,9 @@ No merged results. Open PRs (claims not independently verified):
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 6 of 6 confirmed. R1/R2/R6 arXiv metadata match; R1 PDF re-read: Conjecture 1.1, 21/8 (Du–Hwang), 43/16 for d ≥ 193 (Leu–Lin–Weng, Thm 1.2), log_{3/2} 3 ≈ 2.709 (Riccio–Colbourn), size-≤2 tests (Fischer–Klasner–Wegener) all present. R3 (ANZIAM J. 49(4):561–571, 2008) abstract contains the quoted phrase verbatim. R4, R5 Crossref metadata match.
+- Corrections: added R1's journal DOI (DAM 333, 2023); R6 also restates Du–Hwang as its Theorem 2 (wording refined).
+- Numeric claims spot-checked: own exact minimax re-run (no symmetry reduction) gives M(1,3)=2, M(2,5)=4, M(2,6)=5, M(2,7)=5, M(3,8)=7, M(3,9)=8, M(3,10)=8 — all match the §2 table. PR #92 body says 27/10; PR #202 body calls #92's uniform cutoff "269/100" and claims 35/13 — the §6 conflict note is accurate.
+- Remaining unverified: "251/95" Riccio–Colbourn constant (R4 full text unavailable); M(4,11)=10 and M(4,12)=11 not re-run; PR #163 Lean proof not re-run.

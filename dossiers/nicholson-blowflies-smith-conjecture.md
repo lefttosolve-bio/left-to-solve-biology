@@ -41,7 +41,7 @@ Verification of the statement (✅ from [R1]):
 - ✅ **Liz–Röst [R3]**, NA-RWA 11 (2010) (arXiv:0807.3452): the dichotomy for S-maps and Conjecture 1, which is the general form.
 - ✅ **Liz, "Four theorems and one conjecture…" [R4]** (lecture notes, about 2004).
   - States Smith's problem and Conjecture 6.1.
-  - Records that the authors "tried to disprove it", because the global curve has slope 1/2 at $(c,\theta)=(1,0)$ while the local curve has $C^\infty$ contact. That apparent discrepancy at $c\to1^+$ was later resolved in favour of the conjecture by [R5].
+  - Records that the authors "tried to disprove it", because the global curve has slope 1/2 at $(c,\theta)=(1,0)$ while the local curve has $C^\infty$ contact. [R4] cites [R5] (its ref. [16]) only as "additional support": the optimal global-stability curve has slope zero at $c=1$. This supports, but does not resolve, the conjecture near $c\to1^+$.
 - ✅ **Liz–Trofimchuk–Trofimchuk [R5]**, arXiv:math/0111318 (JMAA 2002).
   - For $x'=-x+\zeta f(x(t-h))$ with a fixed $f$ ($Sf<0$, $f'(0)=-1$): global stability when $h(\zeta-1)^{1/8}$ is small.
   - Nicholson's $w_c$ is not a scalar multiple of one fixed $f$, so this does not directly certify any box here. It shows the optimal curve has slope 0 at $c=1$.
@@ -49,7 +49,7 @@ Verification of the statement (✅ from [R1]):
 - ✅ **Díaz–Hasík–Kopfová–Trofimchuk, arXiv:2502.15965** [R8]: the 37/24 criterion for Wright-type equations with no $-\delta x$ term. It does not treat Nicholson.
 - **Other Nicholson literature found, not applicable**: Shu–Wang–Wu, JDE 255 (2013) 2565–2586, studies a *different* Nicholson model with the death rate inside the delayed feedback; it covers Hopf branches and multiple stable periodic solutions (I checked the abstract). Diffusive and non-autonomous variants are also not applicable.
 - **No resolution found** in a Dec 2026 search, extended mode.
-- **Gap size** (my float computation, non-rigorous): the total area of the gap $\{c>1, \tau_{LTT}(c)<\tau<\tau_c(c)\}$ is about **2.146**.
+- **Gap size** (non-rigorous quadrature). **Correction (second agent): the total gap area is infinite.** For large $c$, $\tau_c(c)\approx\pi/(2c)$ and $\tau_{LTT}(c)\approx 3/(2c)$, so the width is $\approx(\pi/2-3/2)/c\approx0.0708/c$ (checked numerically: $c\cdot$width $=0.0729, 0.0710, 0.0708$ at $c=10^2,10^3,10^4$), and the area diverges like $0.0708\ln c$. The first agent's figure 2.146 matches truncation at $c\approx10^3$ (area up to $c=10$: 1.804; to $10^3$: 2.153; to $10^6$: 2.643).
   - The strip $1<c<1.01$ alone contributes about 0.371; the gap there is long in $\tau$.
   - Sample widths: $c=1.1$: $[3.022, 5.918]$; $c=2$: $[1.0088, 1.2092]$; $c=5$: $[0.3348, 0.3617]$; $c=10$: $[0.15829, 0.16794]$.
   - The $c=10$ slice is the same linear data ($\delta=1$, $a=-10$) as the Mackey–Glass problem `mackey-glass-decreasing-local-implies-global`.
@@ -83,7 +83,7 @@ Verification of the statement (✅ from [R1]):
 
 ## 5. Computations, software, code, OEIS
 
-- My float numbers in §2 used a scratch script, not committed. Area $\approx2.146$ via the substitution $c=1+u^2$ and the trapezoid rule; treat it as indicative only.
+- My float numbers in §2 used a scratch script, not committed. Area via the substitution $c=1+u^2$; the whole-gap area is infinite (log-divergent as $c\to\infty$, see §2), so only truncated areas are meaningful.
 - Software used for analogous proofs: interval arithmetic plus Newton–Kantorovich ([R6]), and CAPD-DDE (Szczelina–Zgliczyński) is named in the verify_note (⚠️ I did not open it).
 - No OEIS entry.
 
@@ -99,7 +99,7 @@ Verification of the statement (✅ from [R1]):
   - Method: eventual bounds from Liz–Röst DCDS-A 2009 (Lemma 7, Cor. 9), an explicit sector bound, and the Popov criterion as formulated by Wigren (IET CTA 10 (2016), citing Vidyasagar Thm 6.7.63).
   - Standard library only, Decimal intervals at 48 digits. No CI checks were recorded. It "builds on" #185.
 - **Closed unmerged**: #142 (ewre324), withdrawn as a placeholder.
-- **Overlap**: #185 and #191 overlap almost entirely: #191's region contains about 99.98% of #185's by its own computation. If both are accepted, the union is about 59% of my estimated total gap area (2.146).
+- **Overlap**: #185 and #191 overlap almost entirely: #191's region contains about 99.98% of #185's by its own computation. If both are accepted, the union (≈1.276) is about 71% of the gap area with $c\le10$ (1.804); a percentage of the whole gap is meaningless because the whole gap has infinite area (§2).
 - **Shared caveat**: both rely on the Popov criterion for delay systems and on attractor bounds cited from papers, with the reduction argued in prose. The verify_note says sufficiency must follow from "a published theorem, cited precisely". A reviewer must check three things:
   1. that the cited Popov theorem's hypotheses hold, including the restart-after-a-late-zero trick and the sector extension outside the absorbing interval;
   2. that the absorbing-interval lemma applies uniformly on each box;

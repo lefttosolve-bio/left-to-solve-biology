@@ -31,7 +31,8 @@ Remarks on the statement:
 - ✅ Web searches on 2026-12-11 found no peer-reviewed paper attaining 9 for n = 5.
 - ⚠️ An **unreviewed external claim** of the full conjecture exists. GitHub `mmislan/palomar-p080-phosphorylation-attainment` (Michael Mislan) [R6] claims "For every integer n >= 1 … admits positive reaction rates and 2n-1 distinct positive stationary states". The claim is backed by a Lean development; the theorem name is `PhosphorylationSharpness.sharp_lower_bound`.
   - I opened the README and CLAIM-EVIDENCE.md. I also downloaded `Registry/P080/Challenge.lean`: the statement, with `sorry` as is normal for a challenge file, on toolchain `leanprover/lean4:v4.35.0-rc2`.
-  - I did **not** see or build the proof modules. CLAIM-EVIDENCE says nondegeneracy is **not** part of the formal statement. No date or preprint is given.
+  - I did **not** see or build the proof modules. CLAIM-EVIDENCE says nondegeneracy is **not** part of the formal statement.
+  - Correction (second agent): the repo does contain a manuscript, `papers/P080/paper.pdf` ("The 2n − 1 steady-state bound is sharp for sequential distributive phosphorylation", undated). Its abstract claims an explicit algebraic construction for every n, with all 2n−1 states **nondegenerate** (proved on paper, not in Lean), n−1 of them unstable, and the other n certified asymptotically stable for n ≤ 10. Not peer-reviewed.
   - Treat it as unverified.
 
 ## 3. Key references
@@ -43,7 +44,7 @@ Remarks on the statement:
 | R3 | M. Giaroli, R. Rischter, M. Pérez Millán, A. Dickenstein | Parameter regions that give rise to 2⌊n/2⌋+1 positive steady states in the n-site phosphorylation system | 2019 | Math. Biosci. Eng. 16:7589–7615 | arXiv:1904.11633 | abstract |
 | R4 | E. Feliu, N. Kaihnsa, T. de Wolff, O. Yürük | Parameter region for multistationarity in n-site phosphorylation networks | 2022/23 | arXiv (v2 Mar 2023) | arXiv:2206.08908 | full text p. 2 quote and bibliography |
 | R5 | E. Feliu, A. D. Rendall, C. Wiuf | A proof of unlimited multistability for phosphorylation cycles | 2020 | Nonlinearity 33(11):5629 | doi:10.1088/1361-6544/ab9a1e | abstract |
-| R6 | M. Mislan | Attainment of 2n-1 positive steady states in sequential distributive phosphorylation (repository) | undated | GitHub, unreviewed | github.com/mmislan/palomar-p080-phosphorylation-attainment | README, CLAIM-EVIDENCE.md, Challenge.lean only |
+| R6 | M. Mislan | Attainment of 2n-1 positive steady states in sequential distributive phosphorylation (repository) | undated | GitHub, unreviewed | github.com/mmislan/palomar-p080-phosphorylation-attainment | README, entries/P080/CLAIM-EVIDENCE.md, Challenge.lean; manuscript papers/P080/paper.pdf abstract (second agent) |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -101,7 +102,7 @@ The root count is exact. The admissibility and nondegeneracy checks are high-pre
    - Check that the Lean statement really encodes "nondegenerate, positive, same compatibility class".
    - Check that it does not use `native_decide`, extra axioms or vacuous hypotheses.
    - Run `tools/guard.py`.
-3. If certifying larger n, use the observed pattern of the elimination polynomial: degree 2n+1, with 2n positive roots of which the largest is inadmissible. Push one n at a time with exact Sturm sequences. Degree about 30 is still fast with Fractions.
+3. If certifying larger n, use the observed pattern of the elimination polynomial: degree 2n+1, with 2n positive roots of which one is inadmissible (the sobrien032 READMEs report the largest; in PR #94's n = 5 parameters it is the *smallest*, u ≈ 0.137, per a re-run by the second agent). Push one n at a time with exact Sturm sequences. Degree about 30 is still fast with Fractions.
 4. Nondegeneracy must be certified rigorously, for example with interval Gaussian elimination on the (3n+3)×(3n+3) matrix [ODE rows; conservation rows]. Alternatively, prove that each root of the univariate polynomial is simple and use the standard fact that simple roots of the elimination polynomial correspond to nondegenerate steady states when the parametrization is a diffeomorphism. That needs a careful argument.
 
 ## 8. Pitfalls

@@ -24,7 +24,7 @@ Here A = e + aI_b and B = a G_b d f′(G_b) = c·γaI_b/(1 + (G_b/α)^γ). The c
 
 **Attribution caveats.**
 - The TBMM 2007 paper [R1], cited as "the model", writes the SDM glucose equation as dG/dt = −K_xgI·I·G + T_gh/V_g, which has no −eG term. The −eG term appears in Li et al.'s model (1) [R2] and in the DCDS-B family [R3].
-- Li et al.'s stability analysis is done on their simplified model (3), which sets e = 0, while their fitted values include e > 0 [R2].
+- Li et al. also write a simplified model (3) with e = 0 (used in §4 only for the constant R = aI_b), but their Lemma 2, Theorem 3 and Corollaries 1–2 are stated for model (1) with e ≥ 0, and their fitted values include e > 0 [R2]. *(Corrected by verifier: the original dossier said the analysis was for e = 0.)*
 - The problem's equation set is Li et al.'s model (1). That is what the Lean statement in PR #40 formalises.
 
 ## 2. State of the art (verified)
@@ -40,7 +40,7 @@ Here A = e + aI_b and B = a G_b d f′(G_b) = c·γaI_b/(1 + (G_b/α)^γ). The c
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | S. Panunzi, P. Palumbo, A. De Gaetano | A discrete Single Delay Model for the Intra-Venous Glucose Tolerance Test | 2007 | Theor. Biol. Med. Model. 4:35 | https://pmc.ncbi.nlm.nih.gov/articles/PMC2072949/ | model equations (no −eG term), local stability statement, citation of R3 |
-| R2 | J. Li, M. Wang, A. De Gaetano, P. Palumbo, S. Panunzi | The range of time delay and the global stability of the equilibrium for an IVGTT model | 2012 | Math. Biosci. 235(2):128–137 | https://pmc.ncbi.nlm.nih.gov/articles/PMC4332817/ | Thm 3, Cor 1–2, Table 3 (7, 13, 27 N.A.), Fig 3/5 parameter captions, e = 0 simplification |
+| R2 | J. Li, M. Wang, A. De Gaetano, P. Palumbo, S. Panunzi | The range of time delay and the global stability of the equilibrium for an IVGTT model | 2012 | Math. Biosci. 235(2):128–137 | https://pmc.ncbi.nlm.nih.gov/articles/PMC4332817/ | Thm 3, Cor 1–2, Table 3 (7, 13, 27 N.A.), Fig 3/5 parameter captions, model (3) is the e = 0 special case (theorems are for model (1)) |
 | R3 | P. Palumbo, S. Panunzi, A. De Gaetano | Qualitative behavior of a family of delay-differential models of the glucose-insulin system | 2007 | DCDS-B 7(2):399–424 | https://doi.org/10.3934/dcdsb.2007.7.399 | abstract: GAS suggested by simulation, criteria not satisfied for physiological values |
 
 ## 4. Methods tried in the literature, and why they stall
@@ -98,9 +98,15 @@ Here A = e + aI_b and B = a G_b d f′(G_b) = c·γaI_b/(1 + (G_b/α)^γ). The c
 - **Attractivity ≠ GAS**: a statement with only `Tendsto` (as in #80) omits Lyapunov stability.
 - **History regularity**: solutions from merely continuous histories are not differentiable at t = 0 and possibly not at t = τ, 2τ, … in higher derivatives. Requiring `HasDerivAt` at t = 0 would wrongly exclude genuine solutions; #40 avoids this.
 - **Real powers**: γ is non-integer, so `rpow` on negative bases is junk in Mathlib. #40 handles this with `max x 0`, and positivity must be derived.
-- **e = 0 vs e > 0**: Li et al.'s theorems are for e = 0. Do not cite their bounds as if they covered model (1).
+- **e = 0 vs e > 0**: Li et al.'s theorems are stated for model (1) (e ≥ 0); their model (3) is the e = 0 special case. Their τ bounds do apply to model (1), but are N.A. for subjects 7 and 27. *(Corrected by verifier.)*
 - Floating-point simulation of convergence is not evidence of *global* stability. The delay-independent ratio > 1 means global behaviour depends genuinely on τ.
 
 ## 9. Data
 
 Real data enters only through the fitted parameter values of Li et al. 2012, quoted exactly above. No further dataset bears on the mathematical question. See `dossiers/_data/physiology-metabolism.md` if present.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed (R1 PMC2072949: title/authors/4:35, glucose eq. has no −eG term, local-stability sentence; R2 PMC4332817: Math. Biosci. 235(2):128–137, Table 3 "N.A." for 7, 13, 27, Fig 3/5 captions match all 16 parameter values, exponent labelled r; R3 aimsciences: DCDS-B 7(2):399–424, abstract as summarised).
+- Corrections: R2's Lemma 2 / Theorem 3 / Corollaries 1–2 are stated for model (1) with e ≥ 0, not for the e = 0 model (3); fixed in §1, §3 table and §8.
+- Numeric claims spot-checked (own mpmath re-run): G_b, I_b, ratio B/(cA) = 2.0912 / 2.7589, ω and τ₀ = 74.882 / 254.561 for both subjects — all match. PR list in §6 (#40, #80, #120 open; #167 closed) matches the PR dump; #120 body confirms the invariant boxes quoted in §4.
+- Remaining unverified: R3 full text ("Thm 6"); PR #120 CI log and Lean source not re-run by me; "97% of fits" figure (problem-file claim).
