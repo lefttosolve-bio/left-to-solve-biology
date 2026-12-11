@@ -1,0 +1,48 @@
+# Flags for the owner (compiled 2026-12-11/12)
+
+These are problems found while compiling the per-problem dossiers in `dossiers/` and the research-track material in
+`research/`. Nothing in `problems/`, `challenges/`, tools or workflows was changed: each item is a decision for a
+maintainer. "Checked" means a coordinator or research agent re-did the computation or opened the source; PR claims
+not re-checked are marked as such. Details and sources are in the dossier named in each item.
+
+## A. Already solved, or a target that cannot be met
+
+| Problem | Finding | Evidence | Action suggested |
+| --- | --- | --- | --- |
+| `hp-2d-square-benchmark-100mers` | **S85 is solved: −53 is optimal**, so "S85 with E ≤ −54" is impossible. | S85 has 59 H residues and 49 consecutive H–H bonds. By Harary–Harborth, 59 lattice points have at most 2·59 − ⌈2√59⌉ = 102 neighbouring pairs, so contacts ≤ 102 − 49 = 53 (recomputed by the coordinator), and a 53-contact fold exists (PR #14's fold re-checked). Open PRs #14 and #199 give the same argument. | Drop the S85 target or mark it settled. The same bound is not tight for S100a (≤ 56) or S100b (≤ 58). |
+| `household-herd-immunity-hd-exceeds-hc` | Possibly solved on LtS. | Open PR #187: a statement plus a 1,285-line Lean proof of Ball–Critcher–Neal–Sirl Conj. 4.12; CI `check` is green. The statement was read and looks faithful; the proof was not rebuilt here. | Review the statement. |
+| `multitype-final-size-detailed-balance-k3` | Possibly solved on LtS; **the original statement is false when every r_i ≤ 1** (then τ ≡ 0). | Open PR #111 has a corrected statement and a proof the kernel accepted (CI log). The competing statement PRs #49 and #82 are unprovable as written. | Correct the problem statement (supercritical case), then review #111. |
+| `glucose-insulin-sdm-global-stability` | Possibly solved on LtS. | Open PR #120: a 2,915-line Lean proof, CI kernel-accepted, proving the statement of open PR #40, which looks faithful. | Review and merge statement #40; #120 can then merge. |
+| `group-testing-hu-hwang-wang-cutoff` | The main target is claimed. | Open PR #163: Lean proof for n ≤ (133/50)·d for all d (CI check passed), bundling the unreviewed statement from #77. Notes #92 and #202 disagree on the uniform constant. | Review. |
+| `mackey-glass-decreasing-local-implies-global` | The whole instance is claimed analytically. | Open PR #93; its numerical inequalities were re-checked on a grid, but the analytic prose is unreviewed. | Expert review. |
+| `dna-edit-distance-codes-short` | E₄(6,4) = 30 is claimed. | Open note PR #237 (computer proof of ≤ 30); Yeung's 30-word code was re-checked as valid. | Review and re-run independently. |
+| `ross-macdonald-waning-immunity-global-stability` | The δ = 0 sub-target is settled on paper. | Open PR #220 (Li–Muldowney argument; its key inequality was checked numerically on 200,000 samples). The δ > 0 case stays open. | Review. |
+| `ctln-target-free-clique-smallest-counterexample` | Part (b) is answered yes. | PR #54's 9-vertex witness was checked in exact arithmetic. Merged PR #5 (n_min = 6) looks sound. One interval slot currently serves both parts (a) and (b). | Decide what the record slot means. |
+
+| `max-number-of-ess` | **An open PR beats the published record.** | Open PR #53: a 28×28 "rook" matrix with ≥ 80,640 ESSs, so γ ≥ 80640^{1/28} ≈ 1.49704 against the published 15120^{1/24} ≈ 1.49330 (Bomze–Schachinger–Ullrich, MOR 2018). The count was re-checked in exact arithmetic by the dossier agent: 16 symmetry classes plus 300 random supports. PR #183's U₂₃ ≥ 9,252 was also confirmed. | Review and merge. |
+| `nk-model-uniform-local-maxima-growth-constant` | All three sub-targets are claimed by open PRs. | K=1 uniform: #22/#24/#178/#226. K=2: #34/#37/#216. Gaussian K=1: #29. Independent float checks agree. **The verify_note is wrong**: Rayleigh-quotient certificates are invalid for K=2 (the kernel is not symmetric); only Collatz–Wielandt bounds work. | Fix the verify_note; review. |
+
+## B. Stale `target` fields (the checker would accept non-improvements)
+
+| Problem | Target now | Current record | Source |
+| --- | --- | --- | --- |
+| `contact-process-z2-critical-rate-lower-bound` | lower > 0.362 | 0.389 (merged PR #108) | results.json. Open PR #198 (0.363) would pass. |
+| `random-rna-max-base-pairs-constant` | lower > 0.30, upper < 0.49 | [0.33575, 0.4231] (merged #139, #64) | results.json |
+| `chvatal-sankoff-dna-alphabet` | lower > 0.625620068 | 0.629155079 (Parmar, posted 2026-12-08, not refereed) | teorth/optimizationproblems `constants/31b.md`. The statement's "Davis–Ivanisvili–Tao" should read teorth/optimizationproblems. |
+
+Many certified problems have **no `target` at all**, so every run ends `needs_review` (exit 3). Examples: the HP
+benchmarks, the GC-content codes, edit-distance codes, minimizer, TD(18), and the five dynamical-systems problems.
+
+## C. Statements or records that need care
+
+- `sairs-global-stability-conjecture`: the raw 8-D parameter-volume metric is not invariant under rescaling time (multiplying all rates by k multiplies the volume by k^8). PR #201 gets about 750 of its ≈756 volume from β_A ∈ [12, 36]. Normalise (e.g. δ_I = 1) before ranking PRs.
+- `competitive-lv3-limit-cycles` and `cubic-kolmogorov-hilbert-number`: every attempt certifies an algebraic system with a Krawczyk enclosure, not the explicit rational coefficients the verify_note asks for. Decide whether existence by openness counts. Two unrefereed Nov-2026 preprints already claim 9 cycles in class 27 (arXiv 2611.29524, 2611.41209), against a refereed record of 4.
+- `nimfa-sis-decay-complete-graph-bound`: open statement PR #76 is vacuous (it assumes the derivative exists at every real t, but the solution blows up backward in time).
+- `sirs-nonmonotone-saturated-incidence-four-limit-cycles`: PR #75 claims an upper bound of 3, which would settle the problem negatively; it needs an audit (float64 charts). The file says about 5 free parameters; there are 4 after the Hopf condition.
+- `smoluchowski-self-similar-uniqueness`: the two statement PRs (#42, #90) differ in strength; #90 adds an existence claim.
+- Attributions: in `hp-2d-square-benchmark-100mers`, S85 comes from König & Dandekar 1999 / Liang & Wong 2001, not Unger–Moult. In `prion-general-incidence-global-stability`, the model is Greer, van den Driessche, Wang & Webb 2007. In `glucose-insulin-sdm-global-stability`, the equations are Li et al. 2012 model (1), not TBMM 2007. In `hexagonal-grid-firefighter-one-per-turn`, Messinger 2004 is a Master's thesis, not a PhD.
+- `minimizer-density-lower-bound-dna`: merged PR #3 was re-verified as sound. Open PRs give valid optimal schemes for nearly every listed σ = 4 case, so the progress list is almost exhausted.
+
+## D. Infrastructure
+
+- `.github/workflows/check.yml` evidence step: under GitHub's default `bash -e`, `biology_run.sh ...; RC=$?` aborts on exit 3. A `needs_review` run therefore shows as a red check and writes no verdict (confirmed in PR #60's job log). Per the parent session, a fix is waiting on branch `fix/check-rc`.
