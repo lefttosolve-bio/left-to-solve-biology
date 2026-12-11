@@ -687,3 +687,36 @@ curl -s https://api.platform.opentargets.org/api/v4/graphql -H 'Content-Type: ap
 # PubMed abstract retrieval used to verify every paper above (tested 2026-12-11)
 curl -s 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=30971823' | head -c 400
 ```
+
+## Verification (second agent, 2026-12-12)
+
+Independent adversarial check, without reusing the first agent's retrievals.
+
+- **Bibliographic records (83/83).** All 83 PMIDs in the paper index were fetched with NCBI E-utilities `esummary`
+  (one batched call) and compared programmatically with the text: first author (and the next two named authors
+  where the file lists them), year (print or e-pub), journal, full title and DOI. All 83 match; no PMID–paper
+  mismatch, no wrong DOI. (The KEYNOTE-158 title is deliberately abridged with "..." in the file.) The index list
+  and the in-text citations contain the same 83 PMIDs.
+- **Takeaways vs abstracts.** Abstracts for all 83 were fetched with `efetch rettype=abstract`; every numeric value in
+  the takeaways was checked automatically against its abstract, and the takeaway text of all 83 was then read
+  against the abstract (Tarabichi et al. 2018, which has no abstract, against its PMC full text, PMC6548558). Every
+  statement in §0 (driver catalogues, Tsherniak, WRN/MSI, HRO761 and NCT05838768, PRMT5/MTAP, MRTX1719 and the ~10%
+  biomarker figure, Hayashi 2019 1-year survival 44.0% vs 54.9%, McGrail 2021 ORRs) and in the pitfall table was
+  re-checked.
+- **Corrections made (7, all minor wording; no numbers were wrong):**
+  1. §0 WRN: "found independently by at least four groups mining screen data" — Kategaya et al. used a targeted
+     RecQ-helicase SL test, not screen-data mining; now says three of the four mined screen datasets.
+  2. §0 PRMT5/MTAP: "shRNA/CRISPR screens" → "shRNA (RNAi) dependency screens" (Mavrakis and Marjon specify shRNA
+     screens; Kryukov's abstract names no screen technology; none mentions CRISPR).
+  3. §0 McGrail: "TCGA-based re-analysis" → TCGA used for the neoantigen–CD8 correlation, combined with ICB-treated
+     cohorts for response.
+  4. §3 Tarabichi: "unable to infer neutrality" softened to "will often misclassify tumours" (the letter's own wording).
+  5. §7 Gundem: "polyclonal seeding in five" → transfer of multiple clones between metastatic sites in five (the
+     abstract's wording).
+  6. §2 Lee (ISLE): removed the unsupported list of TCGA features (co-occurrence, expression, survival); the abstract
+     only says ISLE "mines TCGA".
+  7. §10 Dorling/Hu: Hu et al. report pathogenic (not only truncating) variants; BARD1/RAD51C/RAD51D are mainly
+     ER-negative risk genes (Dorling also lists them for overall risk at weaker significance).
+- **Not checked:** DATA.md, the cBioPortal / GWAS Catalog / Open Targets API outputs quoted in the file (not
+  re-queried), and claims in "Open", "Pitfalls" and "Investigations" that cite no paper. No item needed an
+  "(unverified)" mark beyond those already present.

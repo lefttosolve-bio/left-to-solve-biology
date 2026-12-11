@@ -59,9 +59,9 @@ with Λ, d, μ, δ > 0, k > 0, p > 0, α ≥ 0, q ≥ 0, p and q real. This is t
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | P. Yu, W. Tang, Y. Zeng | A codimension-5 Hopf bifurcation yielding 5 limit cycles in a SIRS epidemic model with nonlinear incidence rate | 2026 | arXiv preprint | arXiv:2609.38874 | Downloaded v1 PDF. Read the abstract, Thm 1.1, scaling (6)–(9), (29)–(33), (35)–(40), Prop. 5.7, Section 5.5.5, Section 5.6 including Conjecture 5.9 verbatim, Conclusion, Appendix A, and refs [4], [8], [14], [15], [16]. |
-| R2 | W. Cui, Y. Zhao | Saddle-node bifurcation and Bogdanov–Takens bifurcation of a SIRS epidemic model with nonlinear incidence rate | 2024 | J. Differ. Equ. 384, 252–278 | — | ⚠️ only as cited in R1 |
-| R3 | W.-M. Liu, S. A. Levin, Y. Iwasa | Influence of nonlinear incidence rates upon the behavior of SIRS epidemiological models | 1986 | J. Math. Biol. 23(2) 187–204 | — | ⚠️ only as cited in R1 |
-| R4 | Z. Hu, P. Bi, W. Ma, S. Ruan | Bifurcations of an SIRS epidemic model with nonlinear incidence rate | 2011 | DCDS-B 15(1) 93–112 | — | ⚠️ only as cited in R1 |
+| R2 | W. Cui, Y. Zhao | Saddle-node bifurcation and Bogdanov–Takens bifurcation of a SIRS epidemic model with nonlinear incidence rate | 2024 | J. Differ. Equ. 384, 252–278 | doi:10.1016/j.jde.2023.11.030 | bibliographic data confirmed via Crossref (second agent); ⚠️ content only as cited in R1 |
+| R3 | W.-M. Liu, S. A. Levin, Y. Iwasa | Influence of nonlinear incidence rates upon the behavior of SIRS epidemiological models | 1986 | J. Math. Biol. 23(2) 187–204 | doi:10.1007/BF00276956 | bibliographic data confirmed via Crossref (second agent); ⚠️ content only as cited in R1 |
+| R4 | Z. Hu, P. Bi, W. Ma, S. Ruan | Bifurcations of an SIRS epidemic model with nonlinear incidence rate | 2011 | DCDS-B 15(1) 93–112 | doi:10.3934/dcdsb.2011.15.93 | bibliographic data confirmed via Crossref (second agent); ⚠️ content only as cited in R1 |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -108,3 +108,13 @@ with Λ, d, μ, δ > 0, k > 0, p > 0, α ≥ 0, q ≥ 0, p and q real. This is t
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed. R1: arXiv API (v1 only, 30 Sep 2026) and PDF. R2–R4: Crossref metadata, now in the table.
+  - R1 PDF confirms Proposition 5.7 at a = 321/11764 and the Krawczyk box of radius 10⁻³⁸.
+  - It confirms the numerical location a ≈ 0.0272866, ξ ≈ 2.23054·10⁻⁵, η ≈ 3.28485.
+  - It confirms the scaled values p ≈ 1.0273089427, q ≈ 3.2848749860, s ≈ 61.7832417793, X̃ ≈ 0.0065866579, B_H ≈ 6.7904·10⁻⁶, r ≈ 62.2836378231, and the 171 projected roots over 30 slices with a ∈ [10⁻⁵, 10²].
+  - It confirms the Case (B) branch near (27.8179, 61.2225, 1.64151), the bounds m > 2a+2, n > a+1, g > a+1, "Case (B) remains open", Conjecture 5.9 verbatim, and codim(BT) ≤ 2, codim(Hopf) ≥ 5.
+- Corrections: none to content; DOIs added for R2–R4.
+- Numeric claims spot-checked: all those listed above.
+- Remaining unverified: the R2–R4 content.

@@ -122,3 +122,9 @@ All agree with the problem file.
 ## 9. Data
 
 Not applicable as evidence: this is an analytic property of an explicit sequence. Fluctuation-assay counts (bacterial resistance, cancer cell lines) motivate the law but cannot prove anything about ψ_γ. See `dossiers/_data/antimicrobial-resistance.md` (which lists no dataset for this problem) and `dossiers/_data/cancer-evolution.md`.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 2 of 2 confirmed. R1 Crossref (Axioms 11(11):584, 2022, A. Pakes) and MDPI full text: r_j formula with truncated r_{K−1} = θK(K^{−γ} − (K+δ)^{−γ}) and r_j = 0 for j ≥ K; Theorem 1(b) "K ≥ 2 and γ ≥ γ* ≈ 0.3663"; "critical value γ0 ≈ 0.284 such that r0 < r1 …"; "a similar jump from 1 to 2 … γ1 ≈ 0.179"; "suggest the existence of a sequence of critical values". R2 Crossref (Nature 546(7658):431–435, 2017; Shaffer … Raj).
+- Corrections: none.
+- Numeric claims spot-checked (own mpmath, 30 digits): γ* = 0.366373258613057, γ_0..γ_5 = 0.283775526169968, 0.179404207956246, 0.131620697665665, 0.104042084022014, 0.086053298731834, 0.073382294938048 — all match §1. Confirmed that #65/#71/#94 cited in PR #204's closing comment belong to `n-site-phosphorylation-2n-1-steady-states` (PR dump). §6 PR list (#4, #6 open; #174, #204 closed) matches.
+- Remaining unverified: identity of Pakes's σ-based γ* with the root of ψ_γ'(1) = 0 (numerically agree to 4 digits); PR #6 Lean proof not re-run; n·γ_{n−1} → 1/2 claim.

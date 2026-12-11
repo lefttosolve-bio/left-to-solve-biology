@@ -21,7 +21,7 @@ with b, d, k, δ, μ, α > 0 and β > −2√α. The condition on β is exactly 
 - prove the multiplicity is ≤ 3.
 
 **Notes on the statement:**
-- **Attribution is right.** The kIS/(1+βI+αI²) model with the codim-3 Hopf result is the JDDE 2021 paper [R1]. The JDE 2019 paper [R2] treats kI²S/(1+βI+αI²), with weak focus of multiplicity at most two per [R1]'s introduction. PR #75's README cites the JDE 2019 paper as the source, which is wrong.
+- **Attribution is right.** The kIS/(1+βI+αI²) model with the codim-3 Hopf result is the JDDE 2021 paper [R1]. The JDE 2019 paper [R2] treats kI²S/(1+βI+αI²), with weak focus of multiplicity at most two per [R1]'s Section 6 (discussion), where it is cited as [20]. PR #75's README cites the JDE 2019 paper as the source, which is wrong.
 - **Theorem 4.9 lives in the scaled planar system (4.21) of [R1]:**
 
       x' = x(p(1+m+n) + q + 1 − x − qy) − px(1+mx+nx²)
@@ -50,7 +50,7 @@ with b, d, k, δ, μ, α > 0 and β > −2√α. The condition on β is exactly 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | M. Lu, J. Huang, S. Ruan, P. Yu | Global dynamics of a susceptible-infectious-recovered epidemic model with a generalized nonmonotone incidence rate | 2021 | J. Dyn. Differ. Equ. 33(4) 1625–1661 | doi:10.1007/s10884-020-09862-3, PMC7322403 | Europe PMC JATS full text: model with δR, β > −2√α, system (4.21) with conditions (4.22), a*, Thms 4.6, 4.8, 4.9 (values), Remark 4.10 verbatim |
-| R2 | M. Lu, J. Huang, S. Ruan, P. Yu | Bifurcation analysis of an SIRS epidemic model with a generalized nonmonotone and saturated incidence rate | 2019 | J. Differ. Equ. 267(3) 1859–1898 | doi:10.1016/j.jde.2019.03.005 | Crossref metadata. Incidence kI²S/(…) and multiplicity ≤ 2 as described in R1's introduction (via WebFetch summary). |
+| R2 | M. Lu, J. Huang, S. Ruan, P. Yu | Bifurcation analysis of an SIRS epidemic model with a generalized nonmonotone and saturated incidence rate | 2019 | J. Differ. Equ. 267(3) 1859–1898 | doi:10.1016/j.jde.2019.03.005 | Crossref metadata. Incidence kI²S/(…) and multiplicity ≤ 2 as described in R1 §6 (discussion; corrected by the second agent from "introduction"). |
 | R3 | P. Yu, W. Tang, Y. Zeng | A codimension-5 Hopf bifurcation yielding 5 limit cycles in a SIRS epidemic model with nonlinear incidence rate | 2026 | arXiv preprint | arXiv:2609.38874 | Downloaded PDF. Read the introduction sentence on [16] and the reference list [15], [16]. |
 
 ## 4. Methods tried in the literature, and why they stall
@@ -114,3 +114,11 @@ with b, d, k, δ, μ, α > 0 and β > −2√α. The condition on β is exactly 
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed. R1: Crossref (JDDE 33(4):1625–1661) and the Europe PMC JATS full text. R2: Crossref (JDE 267(3):1859–1898). R3: arXiv API and PDF.
+  - R1 text checked: model (1.1) with δR and β > −2√α; system (4.21); conditions (4.22); a_*; Theorems 4.4, 4.6, 4.8, 4.9 (m = −3/20, n = 3/500, surds in √574600561); "very lengthy expression about m and n"; Remark 4.10 verbatim.
+  - R3: the sentence on Lu et al. [16].
+- Correction: R1's statement on the kI²S/(…) model of R2 (multiplicity ≤ 2) is in R1's Section 6, not its introduction. This is minor; fixed in §1 and in the table.
+- Numeric claims spot-checked: −2√(3/500) ≈ −0.1549 < −3/20; the parameter count (5 scaled parameters, minus the Hopf condition, leaves 4 free); PR #75's CI state (evidence failure, route success) and the claim [3, 3] against the PR digest.
+- Remaining unverified: all of PR #75's mathematics (resultants, chart covering, float enclosures); the MDPI Mathematics 11(13) 2916 paper (not opened).

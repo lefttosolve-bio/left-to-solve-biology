@@ -52,11 +52,11 @@ There is no `target` in the problem file.
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | P. Ruet | Negative local feedbacks in Boolean networks | 2015/16 | arXiv (v3 Oct 2016) | arXiv:1512.01573 | ar5iv full text: definitions, Thm A, §3.4, Thm 1, conclusion, bibliography |
-| R2 | E. Tonello, E. Farcot, C. Chaouiya | Local negative circuits and cyclic attractors in Boolean networks with at most five components | 2019 | SIAM J. Appl. Dyn. Syst. 18(1):68–79 (per search listing) | arXiv:1803.02095, doi:10.1137/18m1173988 | arXiv html: results n ≤ 5, n = 6, appendix construction, no and-nets |
-| R3 | A. Richard, E. Tonello | Attractor separation and signed cycles in asynchronous Boolean networks | 2023 | Theor. Comput. Sci. (doi 10.1016/j.tcs.2023.113706 per listing) | arXiv:2206.11651 | search abstract: not about this question |
-| R4 | A. Richard, P. Ruet | From kernels in directed graphs to fixed points and negative cycles in Boolean networks | 2013 | Discrete Appl. Math. 161:1106–1117 | ⚠️ seen only in R1's bibliography and a search listing |
-| R5 | P. Ruet | Local cycles and dynamical properties of Boolean networks | 2016 | Math. Struct. Comput. Sci. 26(4):702–718 | ⚠️ seen only in R1's bibliography and a search listing |
+| R1 | P. Ruet | Negative local feedbacks in Boolean networks | 2015/16 (journal 2017) | arXiv (v3 Oct 2016); published in Discrete Appl. Math. 221 (2017) 1–17, doi:10.1016/j.dam.2017.01.001 (Crossref, second agent) | arXiv:1512.01573 | ar5iv full text: definitions, Thm A, §3.4, Thm 1, conclusion, bibliography |
+| R2 | E. Tonello, E. Farcot, C. Chaouiya | Local negative circuits and cyclic attractors in Boolean networks with at most five components | 2019 | SIAM J. Appl. Dyn. Syst. 18(1):68–79 (confirmed via Crossref) | arXiv:1803.02095, doi:10.1137/18m1173988 | arXiv html: results n ≤ 5, n = 6, appendix construction, no and-nets |
+| R3 | A. Richard, E. Tonello | Attractor separation and signed cycles in asynchronous Boolean networks | 2023 | Theor. Comput. Sci. 947 (2023) 113706 (confirmed via Crossref) | arXiv:2206.11651 | search abstract: not about this question |
+| R4 | A. Richard, P. Ruet | From kernels in directed graphs to fixed points and negative cycles in Boolean networks | 2013 | Discrete Appl. Math. 161(7–8):1106–1117, doi:10.1016/j.dam.2012.10.022 | metadata confirmed via Crossref; content not opened |
+| R5 | P. Ruet | Local cycles and dynamical properties of Boolean networks | 2016 (online 2014) | Math. Struct. Comput. Sci. 26(4):702–718, doi:10.1017/S096012951400036X | metadata confirmed via Crossref; content not opened |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -124,3 +124,10 @@ There is no `target` in the problem file.
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 5 of 5 confirmed (R1–R3 via arXiv API/PDF + Crossref; R4, R5 metadata via Crossref only). Corrections: R1's journal version (Discrete Appl. Math. 221, 2017) added; R2/R3 venues confirmed (R3 is TCS vol. 947); R4/R5 DOIs added.
+- Numeric/textual claims spot-checked (arXiv v3 PDF of R1): Theorem A statement ✅; base net with negative cycles C_i = (i, i+1, i+2, i), χ_1(C_i) = (i, i+2), χ_2(C_i) = (i, i+1) ✅; no-fixed-point argument via Proposition 2 ✅; Thm 1(4) cites Richard–Ruet 2013 and Thm 1(5) cites MSCS 2016 ✅. Tonello et al.: "unsatisfiability ... for n = 5" for Question 2 and further examples for n = 6 ✅.
+- PR #56 net re-checked with my own independent code: 0 fixed points, 0 local graphs with a negative cycle (out of 4096) ✅, so it is indeed a second 12-dimensional witness.
+- PR history checked against the digest (#51, #168 open with evidence failure; #161 closed placeholder) ✅; no results.json entry ✅.
+- Remaining unverified: PR #51/#168 lower bounds and their pruning lemmas; the first agent's random-search counts (§5); contents of R4/R5.

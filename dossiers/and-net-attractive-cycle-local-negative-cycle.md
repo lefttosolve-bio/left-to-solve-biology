@@ -51,10 +51,10 @@ The statement matches the source: §3.4 of [R1] says "We do not know whether and
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | P. Ruet | Negative local feedbacks in Boolean networks | 2015/16 | arXiv (v3 Oct 2016) | arXiv:1512.01573 | ar5iv: defs §2.1–2.3, Thm 1(5), Remark 1, §3.4, conclusion, bibliography |
-| R2 | E. Tonello, E. Farcot, C. Chaouiya | Local negative circuits and cyclic attractors in Boolean networks with at most five components | 2019 | SIAM J. Appl. Dyn. Syst. 18(1):68–79 (per search listing) | arXiv:1803.02095 | arXiv html: n ≤ 5 result, n ≥ 6 constructions, no and-nets |
-| R3 | P. Ruet | Local cycles and dynamical properties of Boolean networks | 2016 | Math. Struct. Comput. Sci. 26(4):702–718 | ⚠️ only via R1's bibliography and a Cambridge search listing |
-| R4 | A. Richard, P. Ruet | From kernels in directed graphs to fixed points and negative cycles in Boolean networks | 2013 | Discrete Appl. Math. 161:1106–1117 | ⚠️ only via R1's bibliography |
+| R1 | P. Ruet | Negative local feedbacks in Boolean networks | 2015/16 (journal 2017) | arXiv (v3 Oct 2016); published in Discrete Appl. Math. 221 (2017) 1–17, doi:10.1016/j.dam.2017.01.001 (Crossref, second agent) | arXiv:1512.01573 | ar5iv: defs §2.1–2.3, Thm 1(5), Remark 1, §3.4, conclusion, bibliography |
+| R2 | E. Tonello, E. Farcot, C. Chaouiya | Local negative circuits and cyclic attractors in Boolean networks with at most five components | 2019 | SIAM J. Appl. Dyn. Syst. 18(1):68–79 (confirmed via Crossref, doi:10.1137/18m1173988) | arXiv:1803.02095 | arXiv html: n ≤ 5 result, n ≥ 6 constructions, no and-nets |
+| R3 | P. Ruet | Local cycles and dynamical properties of Boolean networks | 2016 (online 2014) | Math. Struct. Comput. Sci. 26(4):702–718, doi:10.1017/S096012951400036X | metadata confirmed via Crossref; content not opened |
+| R4 | A. Richard, P. Ruet | From kernels in directed graphs to fixed points and negative cycles in Boolean networks | 2013 | Discrete Appl. Math. 161(7–8):1106–1117, doi:10.1016/j.dam.2012.10.022 | metadata confirmed via Crossref; content not opened |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -103,3 +103,10 @@ The statement matches the source: §3.4 of [R1] says "We do not know whether and
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed (R1, R2 via arXiv API + PDF; R3, R4 metadata via Crossref only). Corrections: R1 has a journal version, Discrete Appl. Math. 221 (2017) 1–17 (added); R2 venue now confirmed by Crossref; R3/R4 DOIs added.
+- Numeric/textual claims spot-checked: Ruet's §3.4 sentence "We do not know whether and-nets with an attractive cycle must have a local negative cycle" and the conclusion question (arXiv v3 PDF) ✅; Thm 1(5) (antipodal case, cites [18] = MSCS 2016) ✅; Theorem A net is "not an attractive cycle, but almost" ✅; Tonello et al.: SAT unsat for n ≤ 5, examples for n = 6, appendix construction for n = 6 ✅.
+- **PR #56 counterexample re-verified with a third, independent checker** (my own code, signed-parity reachability on (vertex, parity) pairs per local graph; rules re-typed from §2): the 24 listed states form an attractive cycle (distinct, Hamming-1 steps, f(x) = next state), 0 of 4096 local graphs contain a negative cycle, 0 fixed points; negative control (extra ¬x_0 in row x_0) gives 1024 bad states. Agrees with the first agent.
+- PR history checked against the digest (#56 open, #149 closed placeholder) and results.json (no entry) ✅.
+- Remaining unverified: contents of R3 and R4; the "1344 global negative simple cycles" figure from PR #56.

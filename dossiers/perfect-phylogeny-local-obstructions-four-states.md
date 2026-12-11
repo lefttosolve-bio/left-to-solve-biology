@@ -54,7 +54,7 @@
 | R2 | M. Habib, T.-H. To | On a conjecture of compatibility of multi-states characters | 2011 | arXiv:1105.1109 (WABI 2011) | https://arxiv.org/abs/1105.1109 | abstract: f(4) ≥ 5 |
 | R3 | B. Shutters, S. Vakati, D. Fernández-Baca | Improved lower bounds on the compatibility of multi-state characters | 2012/2013 | arXiv:1205.5779; AMB 8:11 | https://arxiv.org/abs/1205.5779 | abstract: ⌊r/2⌋⌈r/2⌉+1 construction |
 | R4 | P. Wu, Q. Peng | Five-character witnesses for four-state perfect phylogeny | 2026 | Zenodo preprint (unrefereed) | https://doi.org/10.5281/zenodo.24711093 | abstract claims (≤ 10 taxa; 11–13 taxa window) |
-| R5 | F. Lam, D. Gusfield, S. Sridhar | Generalizing the splits equivalence theorem and four gamete condition: perfect phylogeny on three-state characters | 2011 | SIAM J. Discrete Math. 25(3):1144–1175 | (cited in R1; not opened) | ⚠️ citation only |
+| R5 | F. Lam, D. Gusfield, S. Sridhar | Generalizing the splits equivalence theorem and four gamete condition: perfect phylogeny on three-state characters | 2011 | SIAM J. Discrete Math. 25(3):1144–1175 | doi:10.1137/090776305 | ⚠️ citation only; metadata confirmed via Crossref by second agent, body not read |
 
 ## 4. Methods tried in the literature, and why they stall
 
