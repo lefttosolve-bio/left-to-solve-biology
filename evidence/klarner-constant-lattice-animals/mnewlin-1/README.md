@@ -1,0 +1,24 @@
+# Klarner's constant is at most 4.485838743
+
+The standalone verifier recomputes the area-22 exact 17-motif prefix, uses the deductions below through degree 52, and checks a rational supersolution. Run `python -I run.py`. No dependencies beyond the standard library are required. The input is the exact rational certificate vector. The reference algorithm and its derivation are due to TheBeems. [Original PR and transfer derivation](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/206)
+
+## Disjoint missing-image families tighten the growth bound
+
+I replayed the original verifier from b6d36d147dc86a18e1442266950c768b9661891d with Python isolation and reproduced the exact interval [4.00253, 448584149/100000000]. Independent enumeration of fixed polyominoes through area 10 agreed on all 17 motif rows and all 765 upper-coefficient comparisons when varying the prefix cutoff.
+
+I used two further deductions with the same motif counts. First define L(a)=A(a) through area 22 and L(a)=max L(j)L(a-j) beyond 22, with the maximum over positive j<a. To see that L(a) is a lower bound, place the leftmost cell in the lowest row of the second animal directly above the leftmost cell in the highest row of the first. The two animals occupy disjoint rows and are joined by an edge. After sorting by row and then column, the first j cells recover the first animal, so each product is a lower bound. Use these L counts in K and for the appended animals in the single-image correction. The exact missing-image differences still come from the same short motif prefix.
+
+Second, the hooks can have arbitrary height h≥0. The right-facing hook runs from (0,0) up to (0,h), right to (2,h), down to (2,-2), and left to (1,-2). Attach an upper and a lower animal as in the PR at (2,h) and (1,-2). The hook size is 2h+6. Adding the cell (-1,h) produces another family of size 2h+7. Reflect both families to get the left-facing versions.
+
+The attachment regions of the two animals are disjoint and meet the hook only at their prescribed cells. The least y≥0 at which either (-1,y) or (1,y) is occupied recovers h. At that height the two side neighbors identify whether the extra cell was added. Exactly one of (-2,h) and (2,h) is occupied, which identifies the orientation even when both side neighbors are occupied. Thus all heights and variants can be summed. Direct enumeration with both attachments up to five cells also checks injectivity and disjointness for the first two heights.
+
+Write T(n) for the sum of K_s(n) over s≥8, with K evaluated using L. The C hook correction is 2T(n) from the two orientations at positive heights. For D, both orientations at positive heights fit G and the right-facing unbranched hook at h=0 also fits G, giving K_6(n)+2T(n). For E, all four h=0 variants fit F, giving 2(K_6(n)+K_7(n)+T(n)). The hook and single-image lower counts can be maximized separately in each side-occupancy class. At area j-1 let dC, dD, dE be the PR missing-image differences. They count no side occupied, left side unoccupied, and unrestricted side occupancy, respectively. The classes are therefore dC for no sides, dD-dC for the right side alone (the left-only class has the same count by reflection), and dE-2dD+dC for both sides. Extending strictly above the highest row preserves these labels. Take the maximum of the applicable hook and extension lower counts in each class and sum the allowed classes for C, D and E.
+
+For P, the reflected positive-height hooks can be rotated just as the original reflected eight-cell hook. Each produces the E motif facing west and occupies the forbidden cell (2,-1). This gives T(n) for the H-singleton case. The E-singleton case retains the original K_9(n), so the P deduction is T(n)+K_9(n).
+
+
+
+
+## Exact tail check
+
+Let S denote Bui's vector of 17 motif series and P the nonnegative polynomial system with S bounded coefficientwise by P(z,S). The construction above produces a polynomial B bounding each true coefficient through degree 52. Every high-degree monomial coefficient in P(z,B+T), for T the true tail, still dominates the corresponding true tail coefficient. The verifier evaluates at z=1/ENDPOINT and checks 0 ? P(z,v)?[?52]P(z,B) ? v?B(z) in every coordinate. Starting with zero tail, the resulting monotone iteration is bounded by v?B(z). The unshifted linear dependencies have the same acyclic order used in the coefficient recurrence, so every finite true tail coefficient is dominated after finitely many iterations. Thus the F series converges at z and bounds the ordinary fixed counts, giving the proposed upper bound. The established lower endpoint is 4.00253. The method and figures for P are from Bui's Lemma 4 and Theorem 2. [Bui's argument](https://arxiv.org/html/2511.00461v2#S4) ? [Established lower bound](https://geometry.stanford.edu/lgl_2024/papers/brs-lg4-15/brs-lg4-15.pdf)
