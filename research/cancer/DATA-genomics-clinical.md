@@ -69,9 +69,9 @@ agents only document.
   Quantification 11,505; Masked Somatic Mutation 10,640; Methylation Beta Value 12,527; Protein Expression
   Quantification 7,906; Clinical Supplement 12,708; **Slide Image 30,326** (diagnostic/tissue slides are open);
   Gene Level Copy Number 33,902. Total data volume in TB: (unverified).
-- **Version.** `Data Release 46.0 - August 10, 2026`, API tag 8.5.0. Annotation: GENCODE v36 files are the first
-  listed reference on the GDC reference-files page; that v36 is used for current harmonised data is the page's
-  implication, not stated (partly unverified).
+- **Version.** `Data Release 46.0 - August 10, 2026`, API tag 8.5.0. Annotation: GENCODE v36 (confirmed by the
+  verifier: the header of an open STAR-count file reads `# gene-model: GENCODE v36`, gene ids like
+  `ENSG00000000003.15`).
 - **Licence/terms.** NIH GDC data access policies; open tier needs no login. Exact open-data citation terms: see
   https://gdc.cancer.gov/access-data/data-access-policies (unverified content).
 - **Access method (tested 2026-12-11).**

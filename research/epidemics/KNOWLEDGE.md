@@ -117,8 +117,8 @@ cross-correlation on trending series is spurious without differencing; site meth
 - Wu SL et al., "Substantial underestimation of SARS-CoV-2 infection in the United States", Nat Commun 2020,
   https://doi.org/10.1038/s41467-020-18272-4, PMID 32908126. Infections 3–20× confirmed cases to 18 April 2020; 86% of
   the gap due to incomplete testing.
-- Msemburi W et al., "The WHO estimates of excess mortality associated with the COVID-19 pandemic", Nature 2022
-  (Crossref issue date), https://doi.org/10.1038/s41586-022-05522-2, PMID 36517599. 14.83 million excess deaths in 2020–2021,
+- Msemburi W et al., "The WHO estimates of excess mortality associated with the COVID-19 pandemic", Nature 2023
+  (online 2022-12-14; print issue 2023), https://doi.org/10.1038/s41586-022-05522-2, PMID 36517599. 14.83 million excess deaths in 2020–2021,
   2.74× the 5.42 million reported COVID-19 deaths.
 - Gostic KM et al., "Practical considerations for measuring the effective reproductive number, Rt", PLoS Comput
   Biol 2020, https://doi.org/10.1371/journal.pcbi.1008409, PMID 33301457. Naive delay handling (e.g. subtracting

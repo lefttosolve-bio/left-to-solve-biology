@@ -117,7 +117,7 @@ source with an R source collected by a *different* system.
   # primary care syndromic,Austria,2026-W49,ILIconsultationrate,0-4,4849
   ```
 - **Role:** R for anything found in US data (different health system, sentinel GP networks); D for age patterns.
-- **Older COVID open data** (`opendata.ecdc.europa.eu/covid19/...`) still served, last modified 2022-10-27 (HEAD, tested).
+- **Older COVID open data** (`opendata.ecdc.europa.eu/covid19/...`) still served; Last-Modified varies by file (2021-02-17 to 2023-12-01 on the files HEAD-checked by the verifier).
 
 ### 4. CDC FluSight forecast hub
 
@@ -236,7 +236,7 @@ source with an R source collected by a *different* system.
 
 ### 13. Project Tycho v2.0
 
-- **Content:** weekly counts of notifiable conditions; 601 records found on Zenodo with DOIs `10.25337/T7/ptycho.v2.0/...`,
+- **Content:** weekly counts of notifiable conditions; about 600 records found (601 by the first agent's query; 597 for `q=doi:10.25337*` on re-check) on Zenodo with DOIs `10.25337/T7/ptycho.v2.0/...`,
   each CC BY 4.0, e.g. "Counts of Measles reported in UNITED STATES OF AMERICA: 1888-2002"
   (https://doi.org/10.25337/T7/ptycho.v2.0/US.14189004, zip 3,664,083 bytes). www.tycho.pitt.edu did not answer today.
 - **Example (tested 2026-12-11):**
