@@ -172,3 +172,8 @@ The json has **no `target` field**, so every claim needs maintainer review.
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed. R1: Crossref (Bull. Math. Biol. 86(3), art. 24, 2024) and the Europe PMC full text (Theorem 2, Theorem 4 (connectedness, whose proof gives the path algorithm), Corollary 2 bound 2(n−2), Theorem 6 ⌈n/2⌉, Lemma 1, Lemma 6 ⌈(n−1)/2⌉, Theorems 8 and 10, and the Discussion sentence on ⌊3(n−2)/2⌋ for n ≤ 7 being open in general). R2: GitHub README (Seidel, `get_diameter`, the memory warning beyond 7 leaves; the README calls the path algorithm "proof of Theorem 1", the published numbering is Theorem 4). R3: Crossref (J. Math. Biol. 82, art. 8, 2021) and Europe PMC abstract. No corrections.
+- Numeric claims spot-checked: tree counts n!(n−1)!/2^{n−1} = 1,587,600 (n = 8), 57,153,600 (n = 9) and ≈ 2.57·10⁹ (n = 10); ball sizes and the 893 rankings (#57, #125, #131, #232) against the PR digest; the CI states (#57 and #125 evidence failure, #131 evidence success).
+- Remaining unverified: the dossier author's BFS table (n ≤ 6); all the LtS diameter claims (n ≥ 8).

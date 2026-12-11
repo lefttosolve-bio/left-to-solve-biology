@@ -39,9 +39,11 @@ Statement notes:
   - The paper explicitly says that provable exact values for general compositional frequencies "seem currently to be
     an intractable problem" [R1].
 - ✅ Clote et al. simulations [R1]:
-  - Table 2: Nussinov–Jacobson with GU, threshold 3, random RNA with miRNA-like composition, length ≈ 100. Mean ratio
-    0.3656 (Markov0) vs 0.3966 for real precursor miRNAs.
-  - They also state Conjecture 5: the uniform composition minimises the limit (not proved).
+  - Table 2: Nussinov–Jacobson with GU, threshold 3, 506 precursor miRNAs, 100 random RNAs of the same size per
+    miRNA. Mean ratio 0.3656 (Markov0) vs 0.3966 for real precursor miRNAs.
+  - They also state Conjecture 5: under conditions on the mononucleotide frequencies, the uniform composition
+    minimises the limit (not proved). Note (second agent): the paper says that for this conjecture "for simplicity,
+    we have disallowed GU wobble pairs", so it is stated for Watson–Crick pairs only, not for the AU/GC/GU model here.
 - ✅ Related but **different** constants: the expected number of base pairs over all *saturated* secondary structures
   (homopolymer model, no sequence) is 0.337361·n, and for quasi-random saturated structures 0.340633·n (Clote,
   Kranakis, Krizanc, Salvy 2009) [R2]. These are not β.
@@ -178,3 +180,8 @@ Soundness review (mine, reading the READMEs; I did not audit run.py line by line
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 2 of 2 confirmed. R1: Crossref (DAM 155(6–7):759–787, 2007) and the SFU PDF (Theorem 9, the "intractable problem" sentence, Table 2 values 0.365564 / 0.396588, Conjecture 5). R2: arXiv API (title, authors, DOI) and abstract (0.337361 n, 0.340633 n). Correction: Conjecture 5 of R1 is stated with GU pairs disallowed, under frequency conditions; §2 now says so. Table 2 setup made precise (506 miRNAs, 100 random sequences each).
+- Numeric claims spot-checked: the R1 Table 2 means; the R2 constants; the merged bounds 2167/5000, 4231/10000 and 1343/4000 against results.json (PRs #18, #64, #139, all `certified`, dated 2026-12-11); the open PR intervals #196 [327451/1000000, 531/1250], #197, #215 [1723/5000, 1466/3593 ≈ 0.40802] and #236 [139/400, 261/625] against the PR digest; the target in the problem json (still beat 0.30 / 0.49).
+- Remaining unverified: the dossier author's own Monte Carlo values and Fraction checks (not re-run); the Lueker, Kiwi–Soto and Dančík–Paterson background (not opened); the soundness of the PR automata.

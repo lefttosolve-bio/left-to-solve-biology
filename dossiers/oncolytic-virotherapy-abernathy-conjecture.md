@@ -51,7 +51,7 @@
 |---|---|---|---|---|---|---|
 | R1 | Z. Abernathy, K. Abernathy, J. Stevens | A mathematical model for tumor growth and treatment using virotherapy | 2020 | AIMS Math. 5(5):4136–4150 | https://www.aimspress.com/article/doi/10.3934/math.2020265 | full text: system (2.1), Table 2 values, Theorems 1–2, Hopf threshold 0.000819195, l₁ < 0, verbatim conjecture |
 | R2 | J. A. Arredondo, A. Rivera | Recent advances in ODEs modeling of tumor-immune responses: a focus on delay effects | 2025 | Math. Biosci. Eng. 22(12):3060–3087 | https://doi.org/10.3934/mbe.2025113 | bibliographic data; cites R1 only as a reference |
-| R3 | P. S. Kim, J. J. Crivelli, I. Choi, et al. | Quantitative impact of immunomodulation versus oncolysis … | 2015 | (ref. [17] of R1) | not opened | ⚠️ source of the parameters, citation only |
+| R3 | P. S. Kim, J. J. Crivelli, I. Choi, et al. | Quantitative impact of immunomodulation versus oncolysis with cytokine-expressing virus therapeutics | 2015 | Math. Biosci. Eng. 12(4):841–858 | https://doi.org/10.3934/mbe.2015.12.841 | metadata via Crossref (second agent); body not read; source of the parameters, citation only |
 
 ## 4. Methods tried in the literature, and why they stall
 
