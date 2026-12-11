@@ -42,7 +42,7 @@
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | B. Allen et al. (10 authors) | Transient amplifiers of selection and reducers of fixation for death-Birth updating on graphs | 2020 | PLoS Comput. Biol. 16(1) e1007529 | https://ar5iv.arxiv.org/html/1906.01036 ; doi:10.1371/journal.pcbi.1007529 | definition; dB reducers; the verbatim open-question sentence; weighted graphs allowed |
-| R2 | J. Svoboda, S. Joshi, J. Tkadlec, K. Chatterjee | Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating | 2024 | arXiv:2401.14914 (PLoS Comput. Biol. 2024 per problem file, PMC11006194, not opened) | https://arxiv.org/abs/2401.14914 | title, authors, abstract; no mention of reducers |
+| R2 | J. Svoboda, S. Joshi, J. Tkadlec, K. Chatterjee | Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating | 2024 | arXiv:2401.14914; PLoS Comput. Biol. 20(3) e1012008 (2024), doi:10.1371/journal.pcbi.1012008 (confirmed via Crossref by the second agent) | https://arxiv.org/abs/2401.14914 | title, authors, abstract; no mention of reducers |
 | R3 | F. Alcalde Cuesta et al. | Suppressors of selection | 2017 | PLoS ONE 12(7) e0180549 | https://pmc.ncbi.nlm.nih.gov/articles/PMC5503266 | Bd suppressors ℓ6–ℓ10 (suppress only for r > 1) |
 
 PMC6968840 (the PMC copy of R1) returned a CAPTCHA. I verified R1's content through ar5iv and its venue through a search listing (econpapers / PMC).
@@ -63,7 +63,7 @@ PMC6968840 (the PMC copy of R1) returned a CAPTCHA. I verified R1's content thro
   - Degree count: by Cramer's rule on the 14 transient equations, after clearing the affine total-fitness denominators, Φ_G = P/Q with deg P, deg Q ≤ 14. The candidate has numerator and denominator of degree ≤ 12. The cross-multiplied difference therefore has degree ≤ 26, so 58 agreeing points prove the identity.
   - B has positive coefficients, so the gap is > 0 for all r > 0, r ≠ 1. **The PR #17 graph is a rational-weighted Bd reducer.**
   - Floating-point spot checks of the six-vertex witnesses of PR #188 (two non-adjacent vertices joined with weight 1 to a K_4 whose internal weights are w = 2 or w = 14/27) also gave positive gaps at r ∈ {1/3, 9/10, 11/10, 3}. Those spot checks are not a certificate.
-- Enumerating connected unweighted graphs: there are 11,117 on 8 vertices, 261,080 on 9 and 11,716,571 on 10 (⚠️ unverified: these are the standard counts as I recall them, and I did not open OEIS). The problem file gives "about 1.2·10^7" for N = 10. An exhaustive N_0 = 10 certificate needs a fast canonical generator and a proved reduction. Plain Python cannot regenerate 1.2·10^7 graphs and solve 2^10-state chains for each in 10 minutes.
+- Enumerating connected unweighted graphs: there are 11,117 on 8 vertices, 261,080 on 9 and 11,716,571 on 10 (✅ confirmed against OEIS A001349 by the second agent). The problem file gives "about 1.2·10^7" for N = 10. An exhaustive N_0 = 10 certificate needs a fast canonical generator and a proved reduction. Plain Python cannot regenerate 1.2·10^7 graphs and solve 2^10-state chains for each in 10 minutes.
 - No OEIS entry is directly relevant, and I opened none.
 
 ## 6. History on Left to Solve

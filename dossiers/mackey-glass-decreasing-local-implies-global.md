@@ -41,7 +41,7 @@ One subtlety: LTT's (W1) asks for $w\in C^3(\mathbb{R})$ with $xw(x)<0$, which h
   - Theorem 1.1 is the general criterion; Corollary 2.3 is stated in §1.
   - Conjecture 2.1 is the general "local implies global" conjecture under (W1)–(W3).
   - Proposition 2.4 (Walther) shows that without a negative Schwarzian the conjecture fails: a stable periodic orbit can coexist with a locally stable equilibrium.
-- ✅ **Liz–Trofimchuk–Trofimchuk [R3]**, arXiv:math/0111318 (accepted in JMAA, 2002).
+- ✅ **Liz–Trofimchuk–Trofimchuk [R3]**, arXiv:math/0111318; J. Math. Anal. Appl. 275 (2002) 747–760.
   - For $x'=-x+\zeta f(x(t-h))$ with $Sf<0$ and $f'(0)=-1$: global attractivity if $h(\zeta-1)^{1/8}$ is below a constant.
   - So the global-stability curve is tangent to the local one at the absolute-stability corner. This is supporting evidence, but it does not touch our instance ($\zeta=10$).
 - ✅ **Wright's conjecture is proved**: van den Berg–Jaquette, arXiv:1704.00029, published as JDE 264 (2018) 7412–7462 [R4].
@@ -62,7 +62,7 @@ One subtlety: LTT's (W1) asks for $w\in C^3(\mathbb{R})$ with $xw(x)<0$, which h
 |---|---|---|---|---|---|---|
 | R1 | E. Liz, G. Röst | Dichotomy results for delay differential equations with negative Schwarzian derivative | 2010 | Nonlinear Anal. RWA 11, 1422–1430 | https://www.math.u-szeged.hu/~rost/papers/Rost2010NORWALiz.pdf ; arXiv:0807.3452 | Full text: Def. 1 (S-map), Prop. 5, Example 2, Prop. 6, Cor. 7, Conjecture 1, discussion |
 | R2 | E. Liz, V. Tkachenko, S. Trofimchuk | A global stability criterion for scalar functional differential equations | 2003 | SIAM J. Math. Anal. 35, 596–622 | https://arxiv.org/abs/math/0112047 | Full text §1–2: (1.3), (H), (W1–W3), Thm 2.1, Lemma 2.2, Cor. 2.3, Conj. 2.1, Prop. 2.4 |
-| R3 | E. Liz, E. Trofimchuk, S. Trofimchuk | Mackey–Glass type delay differential equations near the boundary of absolute stability | 2002 | J. Math. Anal. Appl. (accepted, per arXiv) | https://arxiv.org/abs/math/0111318 | Abstract page |
+| R3 | E. Liz, E. Trofimchuk, S. Trofimchuk | Mackey–Glass type delay differential equations near the boundary of absolute stability | 2002 | J. Math. Anal. Appl. 275 (2002) 747–760, doi:10.1016/S0022-247X(02)00416-X (verified via Crossref) | https://arxiv.org/abs/math/0111318 | Abstract page |
 | R4 | J. B. van den Berg, J. Jaquette | A proof of Wright's conjecture | 2018 | J. Differential Equations 264, 7412–7462 | https://arxiv.org/abs/1704.00029 | Abstract page; venue from search results and the NJIT record |
 | R5 | E. Liz | Four theorems and one conjecture on the global asymptotic stability of delay differential equations | ~2004 | lecture notes (venue unidentified) | https://www.dma.uvigo.es/~eliz/pdf/sevilla.pdf | Full text §6 (the conjecture and its history) |
 | R6 | M. Díaz, K. Hasík, J. Kopfová, S. Trofimchuk | Global stability of Wright-type equations with negative Schwarzian | 2025 | arXiv:2502.15965 | https://arxiv.org/abs/2502.15965 | Abstract plus introduction (equation form, the Bánhelyi et al. 2014 history) |
@@ -129,3 +129,9 @@ One subtlety: LTT's (W1) asks for $w\in C^3(\mathbb{R})$ with $xw(x)<0$, which h
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 6 of 6 confirmed. R1 arXiv journal ref (NARWA 11(3):1422–1430, 2010) and author PDF: Example 2 (p = 2, n = 20, K = 1, f'(K) = −10), Conjecture 1(a)/(b) verbatim, Krisztin odd-function remark with −a tanh(bx), "even the first part of the conjecture seems to be very difficult to prove (or disprove)". R2 Crossref (SIAM J. Math. Anal. 35(3):596–622, 2003). R3 arXiv + Crossref (JMAA 275:747–760, 2002 — venue added). R4 Crossref (JDE 264(12):7412–7462, 2018). R5 PDF: Conjecture 6.1 and "tried to disprove" present. R6 arXiv metadata (Feb 2025, Díaz–Hasík–Kopfová–Trofimchuk).
+- Corrections: R3 publication details filled in (previously "accepted, per arXiv").
+- Numeric claims spot-checked (mpmath): τ₀ = arccos(−1/10)/√99 = 0.167938175462350…, τ₁ = −ln(10 ln(110/101)) = 0.158294348546806…, ln(10/9) = 0.105360…, f'(1) = −10, f''(1) = +10 — all match.
+- Remaining unverified: PR #93 analytic steps and constants not re-derived by me; Győri–Trofimchuk and other ⚠️ items unchanged. §6 PR list (#93 open; #150 closed) matches the PR dump.

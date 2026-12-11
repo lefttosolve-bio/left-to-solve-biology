@@ -66,7 +66,7 @@ because each pair's crossing status depends only on the flip at its LCA in $R$. 
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | R. Anderson, S. Bai, F. Barrera-Cruz, É. Czabarka, G. Da Lozzo, N. L. F. Hobson, J. C.-H. Lin, A. Mohr, H. C. Smith, L. A. Székely, H. Whitlatch | Analogies between the crossing number and the tangle crossing number | 2017 | arXiv:1709.08119 (EJC 25(4) per [R2]'s bibliography) | https://arxiv.org/abs/1709.08119 | abstract: $n-3$ edge deletion, $\gamma(n)<\frac12\binom n2$, $O(n^4)$ algorithm |
+| R1 | R. Anderson, S. Bai, F. Barrera-Cruz, É. Czabarka, G. Da Lozzo, N. L. F. Hobson, J. C.-H. Lin, A. Mohr, H. C. Smith, L. A. Székely, H. Whitlatch | Analogies between the crossing number and the tangle crossing number | 2017/2018 | arXiv:1709.08119; Electron. J. Combin. 25(4) (2018) P4.24, doi:10.37236/7581 (Crossref, second agent) | https://arxiv.org/abs/1709.08119 | abstract: $n-3$ edge deletion, $\gamma(n)<\frac12\binom n2$, $O(n^4)$ algorithm |
 | R2 | É. Czabarka, J. Liu, L. A. Székely | The largest crossing number of tanglegrams | 2023 | arXiv:2307.04309 v1 | https://arxiv.org/abs/2307.04309 | full text (pdftotext): Thm 1, Fig. 3 caption, upper-bound proof, construction |
 | R3 | same as R2 | The Largest Crossing Number of Tanglegrams | 2024 | Electron. J. Combin. 31(1) P1.57, doi:10.37236/12194 | https://www.combinatorics.org/ojs/index.php/eljc/article/view/v31i1p57 | journal metadata and abstract |
 | R4 | OEIS | A001190 Wedderburn–Etherington numbers | – | OEIS | https://oeis.org/A001190 | only its listing in the OEIS search for "tanglegram" (page not opened); it counts rooted binary shapes, and my enumeration gives 1,1,1,2,3,6,11,23 for $n=1..8$ |
@@ -196,3 +196,9 @@ and #233 had no checks recorded when fetched.
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed. R1: arXiv API, abstract and Crossref (EJC 25(4) P4.24, 2018). R2: arXiv API and PDF (Theorem 1, the "Unfortunately … not the best possible" passage, Fig. 3 caption "found by brute force"). R3: Crossref (EJC 31(1) P1.57, 8 Mar 2024). R4: OEIS JSON (A001190 terms 1, 1, 1, 2, 3, 6, 11, 23, 46, 98, …). The terms 46 and 98 match the 46 and 98 L-shapes quoted for n = 9, 10. An OEIS search for 1,2,4,5,9,11,15,18 returns no match, which confirms the dossier.
+- Corrections: R1 journal data added.
+- Numeric claims spot-checked: the construction values ½C(n,2) − (n/4)log₂n = 8, 44, 208, 912 and 259,328 for n = 8, 16, 32, 64, 1024; the deficits D = 12, 28, 64, 1792 for the claimed 48, 220, 944, 260,096; PR count 27; the values of #129 (15,939,042 matchings, γ(16) ≤ 48), #233 (34, 63, 906), #213 (889), #211 (944), #192 (196), #184 (260,096), #135 ([93,102]) and #130 against the PR digest.
+- Remaining unverified: the dossier author's own γ(n ≤ 8) computation and crt re-checks (not re-run); all the LtS upper-bound arguments.

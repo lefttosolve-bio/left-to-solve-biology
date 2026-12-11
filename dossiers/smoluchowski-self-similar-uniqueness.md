@@ -61,8 +61,8 @@ Observations on the statement:
     file, is therefore not confirmed by me (⚠️); [R5]'s introduction says the same in other words.
 - ✅ **Cañizo & Throm**, arXiv:1910.08015 [R6]: for K = 2 + εW with W bounded and of homogeneity 0 and ε small,
   solutions converge exponentially (in self-similar variables) to a unique profile. This is the first full proof of
-  the scaling hypothesis for a non-solvable family. The problem file gives J. Differential Equations 270 (2021); the
-  journal data is not on the arXiv page (⚠️).
+  the scaling hypothesis for a non-solvable family. Published in J. Differential Equations 270 (2021) 285–342,
+  doi:10.1016/j.jde.2020.07.036 (confirmed via Crossref by the second agent).
 - ✅ **Laurençot 2018** (arXiv:1801.08308; J. Stat. Phys., doi:10.1007/s10955-018-2018-9) [R1]: uniqueness of
   mass-conserving profiles for K = 2(xx*)^{−α}, every α > 0, using the specific structure of this product kernel.
 - ✅ **Cañizo & Mischler** (Rev. Mat. Iberoam. 27 (2011); page numbers differ between citations: 803–839 in [R1]):
@@ -81,12 +81,12 @@ Observations on the statement:
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | Ph. Laurençot | Uniqueness of mass-conserving self-similar solutions to Smoluchowski's coagulation equation with inverse power law kernels | 2018 | J. Stat. Phys., doi:10.1007/s10955-018-2018-9 | https://arxiv.org/abs/1801.08308 | abstract (K = 2(xx*)^{−α}, α > 0); profile eq. (7); survey of uniqueness results; bibliography |
+| R1 | Ph. Laurençot | Uniqueness of mass-conserving self-similar solutions to Smoluchowski's coagulation equation with inverse power law kernels | 2018 | J. Stat. Phys. 171(3):484–492, doi:10.1007/s10955-018-2018-9 | https://arxiv.org/abs/1801.08308 | abstract (K = 2(xx*)^{−α}, α > 0); profile eq. (7); survey of uniqueness results; bibliography |
 | R2 | B. Niethammer, J. J. L. Velázquez | Uniqueness of self-similar solutions to Smoluchowski's coagulation equations for kernels that are close to constant | 2014 | J. Stat. Phys. 157:158–181, doi:10.1007/s10955-014-1070-3 | https://arxiv.org/abs/1309.4621 | kernel class, small ε, "first such uniqueness result" |
-| R3 | B. Niethammer, S. Throm, J. J. L. Velázquez | A revised proof of uniqueness of self-similar profiles … for kernels close to constant | 2015/2016 | J. Stat. Phys. 164:399–409 (as cited in R1) | https://arxiv.org/abs/1510.03361 | α ∈ [0, 1/2), analyticity, prescribed asymptotics at 0 |
+| R3 | B. Niethammer, S. Throm, J. J. L. Velázquez | A revised proof of uniqueness of self-similar profiles … for kernels close to constant | 2015/2016 | J. Stat. Phys. 164(2):399–409, doi:10.1007/s10955-016-1553-5 (Crossref; published title "A Uniqueness Result for Self-Similar Profiles to Smoluchowski's Coagulation Equation Revisited") | https://arxiv.org/abs/1510.03361 | α ∈ [0, 1/2), analyticity, prescribed asymptotics at 0 |
 | R4 | S. Throm | Stability and uniqueness of self-similar profiles in L¹ spaces for perturbations of the constant kernel | 2019 | arXiv | https://arxiv.org/abs/1902.10000 | abstract: weakens the assumptions of R3 |
 | R5 | S. Throm | Uniqueness of fat-tailed self-similar profiles to Smoluchowski's coagulation equation for a perturbation of the constant kernel | 2021 | Mem. AMS 271, no. 1328, doi:10.1090/memo/1328 | https://arxiv.org/abs/1704.01949 | intro §1.4: survey of existence/uniqueness; only near-constant (and diagonal) kernels |
-| R6 | J. A. Cañizo, S. Throm | The scaling hypothesis for Smoluchowski's coagulation equation with bounded perturbations of the constant kernel | 2019 (arXiv) | (JDE 270 (2021) per problem file, ⚠️) | https://arxiv.org/abs/1910.08015 | abstract |
+| R6 | J. A. Cañizo, S. Throm | The scaling hypothesis for Smoluchowski's coagulation equation with bounded perturbations of the constant kernel | 2019 (arXiv) / 2021 | J. Differ. Equ. 270 (2021) 285–342, doi:10.1016/j.jde.2020.07.036 | https://arxiv.org/abs/1910.08015 | abstract |
 | R7 | M. A. Ferreira, J. Lukkarinen, A. Nota, J. J. L. Velázquez | Asymptotic localization in multicomponent mass conserving coagulation equations | 2024 | Pure Appl. Anal. 6(3):731–764, doi:10.2140/paa.2024.6.731 | https://arxiv.org/abs/2203.08076 | abstract and the "in general there are no uniqueness results" sentence (p. 5) |
 
 ## 4. Methods tried in the literature, and why they stall
@@ -171,3 +171,13 @@ Observations on the statement:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 7 of 7 confirmed. arXiv API for all seven (titles, authors, DOIs, journal refs); Crossref for the R1, R3, R5 and R6 journal data; PDFs for R1, R3, R5 and R7.
+  - R1: profile eq. (7), the explicit profile (w²/ϱ)e^{−wx/ϱ}, and the Cañizo–Mischler citation as Rev. Mat. Iberoam. 27 (2011) 803–839. Crossref confirms 27(3) 803–839.
+  - R3: the condition α ∈ [0, 1/2) and the analytic-extension assumption.
+  - R5: "to our knowledge only coagulation kernel for which uniqueness …", and the diagonal kernel.
+  - R7: the "in general there are no uniqueness results" sentence.
+- Corrections: the R6 journal data (JDE 270 (2021) 285–342) is now confirmed, so the ⚠️ is removed. Added the R1 volume and pages, and the R3 published title and DOI.
+- Numeric claims spot-checked: the exponent restriction < 1/2 in R3 (so kernel (i), at exponent 1/2 with ε = 1, is outside it); the R7 journal ref PAA 6 (2024) 731–764.
+- Remaining unverified: the AMS landing-page wording "still essentially open"; existence results for the singular kernel (i); the reviewer remarks on PR #42 and PR #90 statements (the PR digest confirms only titles and the CI states: check success for both).
