@@ -53,7 +53,7 @@ source with an R source collected by a *different* system.
 | 10 | UKHSA data dashboard API | England respiratory, immunisation, other metrics with reporting-delay flag | e.g. flu admission-rate series: 3,237 records | OPEN | Open Government Licence v3.0 | R |
 | 11 | Our World in Data catalog | Curated country series (COVID, vaccination, excess mortality) | COVID `compact` dataset, update period 14 days | OPEN | CC BY 4.0 for OWID-produced data; sources keep theirs | D/R |
 | 12 | JHU CSSE COVID-19 | Global daily COVID cases/deaths Jan 2020–Mar 2023 | global confirmed CSV 1.8 MB | ARCH (ceased 2023-03-10) | CC BY 4.0 | R (historical) |
-| 13 | Project Tycho v2.0 | Digitised US/other weekly notifiable-disease counts since 1888 | 601 Zenodo records; US measles 1888–2002 zip 3.7 MB | OPEN (Zenodo) | CC BY 4.0 (Zenodo records) | D/R |
+| 13 | Project Tycho v2.0 | Digitised US/other weekly notifiable-disease counts since 1888 | ~600 Zenodo records; US measles 1888–2002 zip 3.7 MB | OPEN (Zenodo) | CC BY 4.0 (Zenodo records) | D/R |
 | 14 | Social contact surveys (POLYMOD, CoMix) | Contact diaries by age, setting; household size | 48 records in Zenodo community; POLYMOD 7.8 MB | OPEN | POLYMOD **CC BY-NC 4.0**; CoMix CC BY 4.0 | D/R |
 | 15 | Google COVID-19 Community Mobility Reports | Mobility by place category, Feb 2020–Oct 2022 | 1,144,240,623 bytes, last modified 2022-10-18 | ARCH | Google terms (unverified) | covariate |
 | 16 | Apple Mobility Trends | Routing-request mobility indices | Discontinued 2022-04-14 (page says so); files no longer offered | ARCH/gone | n/a | none |
@@ -289,8 +289,9 @@ source with an R source collected by a *different* system.
 ### 19. Global.health
 
 - Curated anonymised outbreak line lists; home page lists Ebola BVD DRC/Uganda 2026 and multicountry hantavirus 2026.
-  Terms of Use: content "may be used for informational, public health and non-commercial research purposes only",
-  attribution required, no commercial use.
+  Terms of Use: content "may be used for informational, public health and non-commercial research purposes only";
+  data licence grant is "for Your personal, public health and/or non-commercial research use only"; attribution
+  required, no commercial use.
 - **Platform rule:** individual-level records; agents do not download them. Use the published aggregate reports, or
   a human-approved aggregate extract.
 

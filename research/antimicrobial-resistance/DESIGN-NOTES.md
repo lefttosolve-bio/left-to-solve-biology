@@ -82,7 +82,8 @@ Area specifics:
    AMRFinderPlus catalogue calls agree with laboratory phenotype for third-generation cephalosporins in *E. coli*
    with very-major-error rate below a pre-specified threshold. Discovery: NCBI `AMR_genotypes` vs `AST_phenotypes`
    (#12). Replication: BV-BRC laboratory phenotypes (#14) after BioSample de-duplication. Output: sensitivity,
-   specificity, VME/ME rates with CIs; no analysis of discordant sequences.
+   specificity, VME/ME rates with CIs; no analysis of discordant sequences, and no per-gene, per-mutation or
+   per-variant breakdown of agreement (tool-level aggregate only).
 6. **Inpatient stewardship and US antibiotic use.** Hypothesis: SAAR-based inpatient antibiotic use declined after
    adoption of stewardship core elements. Discovery: CDC AR & Patient Safety Portal (#5; export terms to verify).
    Replication: ESAC-Net hospital sector (#4) around national programme dates.

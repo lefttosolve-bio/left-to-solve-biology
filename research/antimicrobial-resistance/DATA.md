@@ -164,7 +164,8 @@ academic/non-profit use, commercial use needs a licence. Role: **D** discovery, 
   year and country; agreement between catalogued-gene calls and AST phenotypes (sensitivity, specificity, very major
   errors) as a diagnostic-accuracy study.
 - **Not allowed:** analyses of which mutations or new variants confer resistance; SNP-tree work; anything beyond
-  the in-scope species list.
+  the in-scope species list. AMRFinderPlus output also contains catalogued point-mutation calls: these may enter a
+  concordance study only as part of the tool's aggregate call, never broken down, ranked or compared per mutation.
 - **Pitfall:** deposits are a convenience sample (outbreak investigations, resistant isolates over-sequenced);
   prevalence among *sequenced* isolates is not population prevalence. Version = PDG accession + release number.
 

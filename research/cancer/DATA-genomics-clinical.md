@@ -235,7 +235,12 @@ agents only document.
   kinase activity states.
 - **Role.** PDC project `CPTAC-TCGA` is named "CPTAC2 Retrospective" (tested) — proteomics of **TCGA tumours**, so
   not independent of TCGA. CPTAC-3 "Discovery and Confirmatory" (prospective cohorts) **is** independent of TCGA →
-  REPLICATION cohort (multi-omic, but n ≈ 100–200 per type).
+  REPLICATION cohort (multi-omic, but n ≈ 100–200 per type). *Verifier correction:* "CPTAC-2" is not all
+  retrospective — PDC project `CPTAC-2` is named "CPTAC2 Confirmatory" (e.g. PDC000120 above), and the GDC project
+  `CPTAC-2` (342 cases; breast, colon, ovary; submitter ids like `22BR005`, `17OV028`) holds these prospective
+  CPTAC-2 cases, which are **not** TCGA patients. Only "CPTAC2 Retrospective" (`CPTAC-TCGA`) is TCGA. Within
+  cBioPortal, `*_cptac_gdc` studies (2025) re-present the same patients as the older `*_cptac_2019/2020/2021`
+  studies (e.g. `luad_cptac_gdc` vs `luad_cptac_2020`) — never use both as two cohorts.
 - **Papers.**
   - Thangudu RR et al. "NCI's Proteomic Data Commons: A Cloud-Based Proteomics Repository Empowering Comprehensive
     Cancer Analysis through Cross-Referencing with Genomic and Imaging Data." Cancer Res Commun 2024.
