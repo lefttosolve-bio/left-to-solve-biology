@@ -102,3 +102,9 @@ No merged results. Open PRs (statements only):
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 confirmed. R1 arXiv:1305.7076 + Crossref (Discrete Math. 337 (2014) 142–155); PDF: Thm 3 (ρ ≥ 2/3; two extra vertices at t₁ ≤ t₂, possibly equal, not known in advance), Thm 4 (universal c < 1), Conj. 5 (verbatim), Fogarty flaw (|N⁺(A)| ≥ |A| + 2 fails for A = {v}) all present. R2 arXiv:2010.05060 + Crossref (DAM 305 (2021) 16–22); PDF: "It is not known if the hexagonal grid is 1-containable", Thm 1.2, ref. [8] Messinger = Master's thesis (Dalhousie, 2004), Appendix Algorithm 2 — confirmed. R3 arXiv:1005.1694, journal ref DAM 161 (2013) 301–306; §1.1: Wang–Moeller, "within 8 turns and 18 burnt points", Develin–Hartke 2d−2 / 2d−1 confirmed. R4 metadata confirmed.
+- Corrections: none needed (Crossref lists R2's first author as "Abdullah Dean", arXiv as "Alexander Dean"; dossier's "A. Dean" is consistent with both).
+- Numeric claims spot-checked: 2/3, 8 turns, 2d−2/2d−1, DAM volumes/pages. §6 PR list (#35, #81 open; #171 closed) matches the PR dump.
+- Remaining unverified: MacGillivray–Redlin (orientations) result only via R2's citation; brick-wall adjacency in #35 not re-checked.
