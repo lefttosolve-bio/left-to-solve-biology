@@ -71,7 +71,7 @@
   - X = {a_t = 3t, b_t = 3t+1, c_t = 3t+2 : 0 ≤ t < m}.
   - Ω_A = {a0, b0} | rest.
   - Ω_B = {a_{m−1}, c_{m−1}} | rest.
-  - β_j: blocks {x ≤ 3j−2}, {a_j, c_j}, {x ≥ 3j+4}, plus singletons.
+  - β_j: blocks {x ≤ 3j−2}, {a_j, c_j}, {x ≥ 3j+4}, plus singletons, for 0 ≤ j ≤ m−2 (so the first block is empty for j = 0).
   - α_j: blocks ({x ≤ 3j+1} ∖ {a_j}) ∪ {b_{j+1}}, {c_j, a_{j+1}}, {a_{j+2}} ∪ {x ≥ c_{j+2}}, plus singletons, for 0 ≤ j ≤ m−2.
 - Results (max states = 6 in every case):
 

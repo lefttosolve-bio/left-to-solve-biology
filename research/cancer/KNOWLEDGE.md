@@ -66,8 +66,8 @@ Public, large-cohort data plus computation have produced real, durable knowledge
 - **Clinical efficacy.** Every success story above needed mechanistic wet-lab work (isogenic lines, rescue
   experiments) and then drug chemistry and trials. Counter-examples are instructive: gene-expression-guided
   site-specific therapy for cancer of unknown primary did *not* improve 1-year survival in a randomised phase II
-  trial (Hayashi et al. 2019, section 8). Pan-cancer TMB-high failed as a universal predictor in a TCGA-based
-  re-analysis (McGrail et al. 2021, section 4).
+  trial (Hayashi et al. 2019, section 8). Pan-cancer TMB-high failed as a universal predictor in an analysis
+  combining TCGA (neoantigen–CD8 correlation) with ICB-treated cohorts (McGrail et al. 2021, section 4).
 - **Replace controlled data.** Much of the most informative material (raw reads, germline genotypes,
   longitudinal clinical data, cfDNA case–control sets, immunotherapy cohorts) is controlled-access. Agents here
   must not apply for or download it; they can use open derived tables and published summaries.
@@ -208,8 +208,8 @@ Cell-line resources and their limits:
   synthetic lethality; 370 priority targets for 27 cancer types.
 - Lee JS, Das A, Jerby-Arnon L, et al. (2018). *Harnessing synthetic lethality to predict the response to cancer
   treatment.* Nat Commun. [10.1038/s41467-018-04647-1](https://doi.org/10.1038/s41467-018-04647-1) · PMID 29959327. —
-  ISLE filters lab-screened SL pairs using TCGA co-occurrence, expression and survival patterns to find clinically
-  relevant ones and predict treatment response.
+  ISLE mines TCGA to filter lab-screened SL pairs down to likely clinically relevant ones, which predicted
+  patient treatment response (the specific TCGA features used are not stated in the abstract).
 
 **Open**
 - Most screen-derived SL pairs do not transfer across genetic backgrounds or lineages ("context dependence"); which
@@ -268,7 +268,8 @@ dependencies" are not targets; translating to tumours needs prevalence data and 
   across cancer types.* Nat Genet. [10.1038/ng.3489](https://doi.org/10.1038/ng.3489) · PMID 26780609 (a 1/f
   allele-frequency power law fit 323/904 cancers); answered by Tarabichi M, Martincorena I, Gerstung M, et al. (2018).
   *Neutral tumor evolution?* Nat Genet. [10.1038/s41588-018-0258-x](https://doi.org/10.1038/s41588-018-0258-x) · PMID
-  30374075 (argues four simplifying assumptions make the R² ≥ 0.98 test unable to infer neutrality from bulk VAFs).
+  30374075 (argues four simplifying assumptions mean the R² ≥ 0.98 test will often misclassify individual tumours as
+  neutral or non-neutral from bulk VAFs).
 
 **Open**
 - How to infer selection vs drift reliably from single bulk samples; identifiability of subclonal reconstruction
@@ -459,7 +460,8 @@ stories; failing to check prior trials.
   programmes in carcinomas.
 - Gundem G, Van Loo P, Kremeyer B, et al. (2015). *The evolutionary history of lethal metastatic prostate cancer.*
   Nature. [10.1038/nature14347](https://doi.org/10.1038/nature14347) · PMID 25830880. — WGS of multiple metastases in
-  10 patients: metastasis-to-metastasis spread common, polyclonal seeding in five; convergent AR-pathway events.
+  10 patients: metastasis-to-metastasis spread common, with transfer of multiple tumour clones between metastatic sites in five;
+  convergent AR-pathway events.
 - Priestley P, Baber J, Lolkema MP, et al. (2019). *Pan-cancer whole-genome analyses of metastatic solid tumours.*
   Nature. [10.1038/s41586-019-1689-y](https://doi.org/10.1038/s41586-019-1689-y) · PMID 31645765. — Hartwig, 2,520
   metastatic WGS: 56% WGD, 96% of drivers clonal, landscape similar to primaries; potentially actionable variants in
@@ -617,8 +619,9 @@ signatures; exposure–signature associations confounded by age, tumour type and
   Analysis in More than 113,000 Women.* N Engl J Med. [10.1056/NEJMoa1913948](https://doi.org/10.1056/NEJMoa1913948) ·
   PMID 33471991; and Hu C, Hart SN, Gnanaolivu R, et al. (2021). *A Population-Based Study of Genes Previously
   Implicated in Breast Cancer.* N Engl J Med. [10.1056/NEJMoa2005936](https://doi.org/10.1056/NEJMoa2005936) · PMID
-  33471974. — Two large case–control studies converge: truncating variants in ATM, BRCA1, BRCA2, CHEK2, PALB2 (plus
-  BARD1, RAD51C, RAD51D for ER-negative) confer risk; many panel genes do not.
+  33471974. — Two large case–control studies converge: protein-truncating (Dorling) or pathogenic (Hu) variants in ATM,
+  BRCA1, BRCA2, CHEK2, PALB2 confer risk, and BARD1, RAD51C, RAD51D mainly for ER-negative disease; many panel genes
+  do not.
 - Huang KL, Mashl RJ, Wu Y, et al. (2018). *Pathogenic Germline Variants in 10,389 Adult Cancers.* Cell.
   [10.1016/j.cell.2018.03.039](https://doi.org/10.1016/j.cell.2018.03.039) · PMID 29625052. — 8% of TCGA cases carry
   pathogenic/likely pathogenic germline variants; frequent LOH/two-hit events in tumour suppressors.

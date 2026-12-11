@@ -19,7 +19,7 @@ Global estimates rest on modelling with sparse data in many regions. Open: sensi
   https://doi.org/10.1016/S0140-6736(24)01867-1, PMID 39299261. 4.71 million associated and 1.14 million attributable
   deaths in 2021; AMR deaths fell >50% in under-5s and rose >80% in people aged 70+ since 1990; MRSA rose most.
 - Cassini A et al., "Attributable deaths and disability-adjusted life-years caused by infections with
-  antibiotic-resistant bacteria in the EU and the European Economic Area in 2015", Lancet Infect Dis 2019,
+  antibiotic-resistant bacteria in the EU and the European Economic Area in 2015: a population-level modelling analysis", Lancet Infect Dis 2019,
   https://doi.org/10.1016/S1473-3099(18)30605-4, PMID 30409683. From EARS-Net data: ~671,689 infections, 33,110
   attributable deaths and 874,541 DALYs in 2015; burden highest in infants and ≥65, and in Italy and Greece.
 
