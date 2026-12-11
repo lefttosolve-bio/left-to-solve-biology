@@ -15,8 +15,9 @@ sequence-identity, family or fold split, or a temporal cutoff.
 Key papers:
 - Livesey BJ, Marsh JA. "Updated benchmarking of variant effect predictors using deep mutational scanning."
   *Mol Syst Biol* 2023;19:e11474. doi:10.15252/msb.202211474, PMID 37310135. Takeaway: 55 predictors on DMS data
-  for 26 human proteins with "minimal data circularity"; many top performers are unsupervised (EVE, DeepSequence,
-  ESM-1v ranked first overall), and VEP–DMS agreement correlates with clinical-variant performance.
+  for 26 human proteins with "minimal data circularity"; many top performers are unsupervised (EVE, DeepSequence and
+  ESM-1v, the last ranked first overall), though the abstract also notes strong recent supervised VEPs (VARITY);
+  VEP–DMS agreement correlates with clinical-variant performance.
 - Frazer J et al. EVE. *Nature* 2021;599:91–95. doi:10.1038/s41586-021-04043-8, PMID 34707284. Takeaway: a deep
   generative model trained only on sequence variation across organisms, with no disease labels, outperforms
   label-trained methods and is on par with high-throughput experiments.
@@ -141,8 +142,8 @@ Key papers:
   PMID 33574226. Takeaway: integrating learned folding scores with Turner nearest-neighbour thermodynamic
   parameters ("thermodynamic regularization") minimises overfitting and gives the most robust predictions for
   newly discovered ncRNAs.
-- Danaee P et al. bpRNA. *NAR* 2018, doi:10.1093/nar/gky285 (Crossref title checked; the dossier catalogue records
-  the 102,318-structure composition).
+- Danaee P et al. bpRNA. *NAR* 2018;46:5381–5394, doi:10.1093/nar/gky285, PMID 29917117 (Crossref title/pages
+  checked; the dossier catalogue records the 102,318-structure composition).
 
 Datasets: bpRNA-1m (#17) discovery, ArchiveII via the Dryad CC0 copy (#18) and Rfam families (#15) for
 leave-family-out replication.
