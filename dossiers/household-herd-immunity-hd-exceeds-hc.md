@@ -55,7 +55,7 @@ The two quantities compared:
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
 | R1 | F. Ball, L. Critcher, P. Neal, D. Sirl | The impact of household structure on disease-induced herd immunity | 2023 | J. Math. Biol. 87:83 (open access) | doi:10.1007/s00285-023-02010-7 | full PDF: abstract; §3.2.2 (definition of h̃_D, κ̂); eqs. (4.4)–(4.10); Thms 4.1, 4.2, 4.7, 4.8, 4.11, Cor. 4.10, Conjecture 4.12; proof for n = 2 |
-| R2 | L. Critcher | (PhD thesis) Disease-induced herd immunity and household epidemic models | 2025 | Univ. Nottingham ePrints 81413 | https://eprints.nottingham.ac.uk/81413/ | ⚠️ title from search snippet only; page not opened |
+| R2 | L. Critcher | (PhD thesis) Disease-induced herd immunity and household epidemic models | 2025 | Univ. Nottingham ePrints 81413 | https://eprints.nottingham.ac.uk/81413/ | ⚠️ existence, title, year (2025, supervisors Ball & Neal, CC-BY) confirmed by verifier via search index; repository now redirects to repository.nottingham.ac.uk and the PDF could not be opened, so whether it advances n ≥ 4 is unchecked |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -123,3 +123,9 @@ No merged results. Open PRs (claims not independently verified):
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 1 of 2 fully confirmed, 1 partially. R1: Crossref (J. Math. Biol. 87(6):83, 2023, Ball–Critcher–Neal–Sirl) and full text via Europe PMC (PMC10632278): Thm 4.1, Thm 4.2 (max at R_0 = 2), Thm 4.7 (sizes 1 and n, h̃_D < h_C possible for n ≥ 3), Thm 4.8 expansion 2λ_L²π(0)²(1−π(0))(E[H̃−1] − var H̃) + o(λ_L²), Cor. 4.10, Thm 4.11 (n = 2, 3), "A proof for n > 3 has not been forthcoming", Conjecture 4.12 verbatim — all confirmed. R2: thesis existence/title/year confirmed by search only; PDF not reachable.
+- Corrections: none substantive (R2 status note refined).
+- Numeric claims spot-checked: theorem numbering and formulas above; the n = 2 identity and author's float check not re-run.
+- Remaining unverified: R2 content (could it already contain progress on n ≥ 4?); PR #187 Lean proof not re-run; §6 PR list (#67, #89, #187 open; #172 closed) matches the PR dump.
