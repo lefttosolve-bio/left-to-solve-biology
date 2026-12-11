@@ -29,13 +29,13 @@ Ambiguities:
 
 - ✅ **$H_K(3)\ge 6$, Lloyd–Pearson–Sáez–Szántó**, "A cubic Kolmogorov system with six limit cycles", Comput. Math. Appl., doi:10.1016/S0898-1221(02)00161-X [R3].
   - The zbMATH/MaRDI review says that in the class studied "at most six small amplitude limit cycles can bifurcate" from a first-quadrant singular point. Focal values were computed with Reduce and Maple.
-  - Note: the MaRDI record gives the publication date as 2004. The DOI's "(02)" points to a 2002 volume; I did not resolve the exact volume or pages.
-- ✅ **Another cubic example with $M_K(3)\ge 6$, plus $M_K(4)\ge 13$ and $M_K(5)\ge 22$**: Carvalho–da Cruz–Gouveia, arXiv:2304.05111 (Apr 2023, v1 only, no journal ref listed) [R1].
+  - Note: the MaRDI record gives the publication date as 2004. Crossref (checked by the second agent) resolves the DOI to Comput. Math. Appl. **44(3–4):445–455, 2002**.
+- ✅ **Another cubic example with $M_K(3)\ge 6$, plus $M_K(4)\ge 13$ and $M_K(5)\ge 22$**: Carvalho–da Cruz–Gouveia, arXiv:2304.05111 (Apr 2023, v1 only, no journal ref on arXiv) [R1]; published as Chaos Solitons Fractals 175 (2023) 113937, doi:10.1016/j.chaos.2023.113937 (Crossref; also so cited in [R2]).
 - ✅ **Gasull–Santana, "Limit cycles and invariant algebraic curves", arXiv:2510.11705v2 (22 Dec 2025)** [R2], table of $H_K(n)$:
   - $H_K(1)=H_K(2)=0$ (Bautin; Coppel).
   - $H_K(3)\ge 6$ [R3].
   - $H_K(4)\ge 13$ [R1]; their own construction also gives 13, but not nested.
-  - $H_K(5)\ge28$, $H_K(6)\ge37$, $H_K(7)\ge53$, $H_K(8)\ge74$, and $H_K(9..11)\ge 96, 120, 142$.
+  - $H_K(5)\ge28$, $H_K(6)\ge37$, $H_K(7)\ge53$, $H_K(8)\ge74$. (The $H_K$ table of [R2] stops at $n=8$; $H_K(9..11)\ge 96, 120, 142$ follow from the lemma below and the $H(n)$ table of [R2], $H(8..10)\ge96,120,142$, but are not printed in the $H_K$ table.)
   - Growth is $O(n^2\ln n)$.
   - **Key lemma (credited to Pleşa)**: $H_K(n)\ge H(n-1)$, where $H$ is the ordinary Hilbert number. Take a degree-$(n-1)$ system with its cycles in a ball. Multiply by $(1+\mu x)$ and $(1+\mu y)$ to create invariant lines far away, then translate so the lines become the axes.
   - For $n=3$ this gives only $H_K(3)\ge H(2)\ge 4$. So the cubic record 6 comes from genuinely Kolmogorov constructions, not from this lemma.
@@ -46,9 +46,9 @@ Ambiguities:
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | Y. R. Carvalho, L. P. C. da Cruz, L. F. S. Gouveia | New lower bound for the Hilbert number in low degree Kolmogorov systems | 2023 | arXiv:2304.05111 | https://arxiv.org/abs/2304.05111 | Abstract page: $M_K(3)\ge6$ (new example), $M_K(4)\ge13$, $M_K(5)\ge22$, single version, no journal ref |
-| R2 | A. Gasull, P. Santana | Limit cycles and invariant algebraic curves | 2025 | arXiv:2510.11705v2 | https://arxiv.org/html/2510.11705v2 | HTML: table of $H_K(n)$ bounds with attributions, the lemma $H_K(n)\ge H(n-1)$, the remark on nested cycles |
-| R3 | N. G. Lloyd, J. M. Pearson, E. Sáez, I. Szántó | A cubic Kolmogorov system with six limit cycles | 2002 (DOI) / 2004 (zbMATH date) | Comput. Math. Appl. | https://doi.org/10.1016/S0898-1221(02)00161-X | MaRDI record (https://portal.mardi4nfdi.de/wiki/Publication:1886481): authors, DOI, review text; the paper itself was not opened |
+| R1 | Y. R. Carvalho, L. P. C. da Cruz, L. F. S. Gouveia | New lower bound for the Hilbert number in low degree Kolmogorov systems | 2023 | arXiv:2304.05111; Chaos Solitons Fractals 175 (2023) 113937, doi:10.1016/j.chaos.2023.113937 | https://arxiv.org/abs/2304.05111 | Abstract page: $M_K(3)\ge6$ (new example), $M_K(4)\ge13$, $M_K(5)\ge22$, single version, no journal ref |
+| R2 | A. Gasull, P. Santana | Limit cycles and invariant algebraic curves | 2025 | arXiv:2510.11705v2; Commun. Pure Appl. Anal. (2026), doi:10.3934/cpaa.2026012 (per arXiv/Crossref) | https://arxiv.org/html/2510.11705v2 | HTML: table of $H_K(n)$ bounds with attributions, the lemma $H_K(n)\ge H(n-1)$, the remark on nested cycles |
+| R3 | N. G. Lloyd, J. M. Pearson, E. Sáez, I. Szántó | A cubic Kolmogorov system with six limit cycles | 2002 | Comput. Math. Appl. 44(3–4):445–455 (Crossref) | https://doi.org/10.1016/S0898-1221(02)00161-X | MaRDI record (https://portal.mardi4nfdi.de/wiki/Publication:1886481): authors, DOI, review text; the paper itself was not opened |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -119,3 +119,9 @@ Ambiguities:
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed. Corrections: R1 is published (Chaos Solitons Fractals 175, 2023, 113937); R2 has a journal DOI (CPAA, 2026); R3's volume/pages resolved (CMA 44(3–4):445–455, 2002), removing the 2002/2004 ambiguity.
+- Numeric claims spot-checked: R1 abstract M_K(3) ≥ 6 (new example), M_K(4) ≥ 13, M_K(5) ≥ 22 ✅. R2 v2 PDF: H_K table 0, 0, 6, 13, 28, 37, 53, 74 for n = 1..8, O(n² ln n) ✅; H_K(n) ≥ H(n−1) credited to Pleşa ✅; "the 13 limit cycles given in [3] are nested, the 13 given by our approach are not nested" ✅. Correction: H_K(9..11) ≥ 96, 120, 142 are implied by the lemma and the H(n) row, not printed in the H_K table (wording fixed). arXiv:2611.29524 does mention "eight small cycles in a cubic noncompetitive Kolmogorov" system ✅.
+- PR history: digest shows #193, #231 (open, no checks), #134 (route ✔ / evidence ✘), #152 placeholder ✅; no results.json entry ✅.
+- Remaining unverified: the PR constructions (#193, #231, #134); the parameter count in §4.

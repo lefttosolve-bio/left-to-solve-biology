@@ -30,7 +30,7 @@ Notes on the statement:
 
 ## 2. State of the art (verified)
 
-- ✅ Craciun–Erban [R1] (arXiv 2406.05057 v2, Apr 2025; accepted in J. Math. Biol.; PMC12098472 per search). Table 1 reads:
+- ✅ Craciun–Erban [R1] (arXiv 2406.05057 v2, Apr 2025; published J. Math. Biol. 90(6):64, 2025, doi:10.1007/s00285-025-02221-0, PMC12098472, per Europe PMC). Table 1 reads:
 
   | n | W(n) | M(n) | S(n) | H(n) |
   |---|---|---|---|---|
@@ -55,10 +55,10 @@ Notes on the statement:
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | G. Craciun, R. Erban | Planar chemical reaction systems with algebraic and non-algebraic limit cycles | 2024/25 | J. Math. Biol. (accepted; PMC12098472) | arXiv:2406.05057 | full text: Table 1, Lemmas 5, 6, 10, Discussion, refs [27–30] |
+| R1 | G. Craciun, R. Erban | Planar chemical reaction systems with algebraic and non-algebraic limit cycles | 2025 | J. Math. Biol. 90(6):64, doi:10.1007/s00285-025-02221-0 (PMC12098472) | arXiv:2406.05057 | full text: Table 1, Lemmas 5, 6, 10, Discussion, refs [27–30] |
 | R2 | B. Boros, J. Hofbauer | Limit cycles in mass-conserving deficiency-one mass-action systems | 2022 | EJQTDE 2022(42):1–18 | arXiv:2202.10406, doi:10.14232/ejqtde.2022.1.42 | abstract |
 | R3 | M. Banaji, B. Boros, J. Hofbauer | Bifurcations in planar, quadratic mass-action networks with few reactions and low molecularity | 2024 | Nonlinear Dyn. 112:21425–21448 | arXiv:2406.13451, doi:10.1007/s11071-024-10068-1 | search-result abstract and bibliographic data |
-| R4 | C. Escher | Bifurcation and coexistence of several limit cycles in models of open two-variable quadratic mass-action systems | 1981 | Chem. Phys. 63:337–348 | — | ⚠️ only as cited in R1 |
+| R4 | C. Escher | Bifurcation and coexistence of several limit cycles in models of open two-variable quadratic mass-action systems | 1981 | Chem. Phys. 63:337–348 | doi:10.1016/0301-0104(81)87009-7 | ⚠️ only as cited in R1; metadata confirmed via Crossref (second agent), body not read |
 
 ## 4. Methods tried in the literature, and why they stall
 

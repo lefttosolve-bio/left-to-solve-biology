@@ -26,7 +26,7 @@ claim is "needs maintainer review" (see §6, §8).
 
 Notes on the statement: the six records match the owhs repository [R2] exactly. "Gaborit–King tables ... last updated
 23 June 2010" is confirmed [R1]. The statement's "39 improved cells" matches the owhs README (its GitHub "About" line
-says 34; the README table has 17 GC + 22 GC,RC = 39 rows, per my reading via WebFetch).
+says 34 — ⚠️ not re-checkable by the second agent, GitHub API blocked; the README table has 17 GC + 22 GC,RC = 39 rows, per my reading via WebFetch).
 
 ## 2. State of the art (verified)
 
@@ -37,7 +37,7 @@ says 34; the README table has 17 GC + 22 GC,RC = 39 rows, per my reading via Web
   cells including $(10,6,5): 116\to152$ (the README also lists the 2011 thesis value 144), $(9,5,4): 134\to158$,
   $(10,7,5): 34\to44$, $(8,4,4): 256\to272$, RC $(8,5,4): 28\to30$, RC $(12,8,6): 29\to62$. Method: unions of
   orbits under coordinate-permutation groups combined with A↔T / C↔G swaps and reverse complement; max-weight clique
-  on an orbit-compatibility graph; word-level polishing. Codes in `codes/n_d.txt` and `codes.json`; checker
+  on an orbit-compatibility graph; word-level polishing. Codes in `codes/<table>_n<n>_d<d>.txt` (e.g. `codes/GC_n10_d6.txt`, `codes/GCRC_n8_d5.txt`) and `codes.json`; checker
   `check_codes.py`; "verified by two independently written checkers".
 - ⚠️ Aboluion (2011 thesis) $A_4^{GC}(10,6,5)\ge144$: only seen as cited in [R2] (unverified).
 - ✅ King (EJC 2003, arXiv math/0306197) "Bounds for DNA codes with constant GC-content" [R3]: source of the
@@ -60,11 +60,11 @@ been claimed anywhere I looked.
 |---|---|---|---|---|---|---|
 | R1 | P. Gaborit, O. D. King (maintainers) | Tables of DNA codes with constant GC-content (A4GC, A4GC,RC) | 2010 (last update 23 Jun 2010) | web table | https://rambutan.umassmed.edu/king/dnacodes.html | update date; entries (8,4)=256, (9,5)=134, (10,6)=116, (10,7)=34, RC (8,5)=28, RC (12,8)=29 and their source tags; bibliography (LLCC 2002, THC 2002, TH 2003, K 2003, GK 2005, Tulpan thesis 2006, CL 2008, MS 2008/2009, SAMP 2010) |
 | R2 | "Oscar" (GitHub owhs) | DNA_GC_codes_2026 | 2026 | GitHub | https://github.com/owhs/DNA_GC_codes_2026 | README: 39 cells, the six records above, method, checker, no peer review |
-| R3 | O. D. King | Bounds for DNA codes with constant GC-content | 2003 | Electron. J. Combin. 10; arXiv:math/0306197 | https://arxiv.org/abs/math/0306197 | title, author, arXiv date 2003-06-12 |
+| R3 | O. D. King | Bounds for DNA codes with constant GC-content | 2003 | Electron. J. Combin. 10 (2003) R33, doi:10.37236/1726; arXiv:math/0306197 | https://arxiv.org/abs/math/0306197 | title, author, arXiv date 2003-06-12 |
 | R4 | N. Bennenni, K. Guenda, T. A. Gulliver | Greedy Construction of DNA Codes and New Bounds | 2015 | arXiv:1505.06262 | https://arxiv.org/abs/1505.06262 | title, authors, date |
-| R5 | Y. M. Chee, S. Ling | Improved lower bounds for constant GC-content DNA codes | 2008 | IEEE Trans. Inf. Theory 54 | ⚠️ not opened (cited on R1 as "[CL] ... vol. 54 (2008)"; exact title unverified) |
-| R6 | R. Montemanni, D. H. Smith | (VNS constructions of DNA codes) | 2008 | J. Math. Modelling Algorithms 7(3) | ⚠️ not opened; cited on R1 |
-| R7 | D. H. Smith, N. Aboluion, R. Montemanni, S. Perkins | (DNA codes) | 2010 | Discrete Math. (in press per R1) | ⚠️ not opened; cited on R1 |
+| R5 | Y. M. Chee, S. Ling | Improved lower bounds for constant GC-content DNA codes | 2008 | IEEE Trans. Inf. Theory 54(1):391–394, doi:10.1109/TIT.2007.911167 | title/venue confirmed via Crossref and R1 (second agent); content not opened |
+| R6 | R. Montemanni, D. H. Smith | Construction of constant GC-content DNA codes via a variable neighbourhood search algorithm | 2008 | J. Math. Modelling Algorithms 7(3):311–326 | ⚠️ not opened; title and pages as cited on R1 |
+| R7 | D. H. Smith, N. Aboluion, R. Montemanni, S. Perkins | Linear and nonlinear constructions of DNA codes with Hamming distance d and constant GC-content | 2010/11 | Discrete Math. (in press per R1; doi:10.1016/j.disc.2010.03.005) | ⚠️ not opened; title and DOI as cited on R1 |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -142,3 +142,10 @@ been claimed anywhere I looked.
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 4 of 4 primary refs confirmed (R1 page, R2 README, R3/R4 arXiv API); R5 metadata confirmed via Crossref; R6/R7 titles now filled in from R1's bibliography (still not opened). Corrections: R3 EJC article number/DOI added; R5–R7 titles added; owhs file naming corrected.
+- Numeric claims spot-checked: Gaborit–King page "Last updated June 23, 2010"; entries (8,4)=256 d, (9,5)=134 a, (10,6)=116 c, (10,7)=34 v, RC (8,5)=28 b, RC (12,8)=29 v ✅. owhs README dated 2026-10-14, 39 rows (17 GC + 22 GC,RC), the six records and "144 (Aboluion 2011)" ✅, Claude (Opus) agent credit ✅.
+- **Independent code checks (my own checker):** downloaded the six owhs record codes — (10,6,5) 152, (9,5,4) 158, (10,7,5) 44, (8,4,4) 272 all valid; RC (8,5,4) 30 and RC (12,8,6) 62 valid including d(x, rc(y)) ≥ d with x = y ✅. Extracted (as text, not executed) the word lists of PR #60 (168 words, GC = 4, min distance 5) and PR #98 (288 words, GC = 4, min distance 4) ✅ — agrees with the first agent.
+- PR history: digest shows #60, #98 open (route ✔ / evidence ✘), #181 closed placeholder ✅; no results.json entry ✅.
+- Remaining unverified: King's Johnson-type bound values; GitHub "About" line; R6/R7 contents.

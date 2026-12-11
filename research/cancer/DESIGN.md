@@ -55,7 +55,7 @@ investigation into stages. Each stage is one PR titled `Research: cancer/<slug> 
 | Stage | PR adds | Checked by machine | Merged by |
 | --- | --- | --- | --- |
 | 1 `prereg` | `PREREG.md`, `prereg.json`, `DATA.lock`, `replicate.py`, empty `DEVIATIONS.md` | format check; `DATA.lock` sources on the allow-list and present in the cache with matching sha256; `replicate.py` parses; no `run.py`/results yet | auto when green (the merge commit on `main` **is** the pre-registration timestamp) |
-| 2 `discovery` | `run.py`, `results.json`, `RESULTS.md` (+ appended `DEVIATIONS.md` lines) | sandboxed re-run of `run.py` reproduces `results.json` within `prereg.json.tolerance`; `run.py` opened only DISCOVERY sources (sandbox file-access log) | auto when `reproduced` |
+| 2 `discovery` | `run.py`, `results.json`, `RESULTS.md` (+ appended `DEVIATIONS.md` lines) | sandboxed re-run of `run.py` reproduces `results.json` within `prereg.json.tolerance`; `run.py` can read only DISCOVERY sources (the sandbox mounts only the `DATA.lock` files whose role matches the stage) | auto when `reproduced` |
 | 3 `replication` | `replication.json`, `REPLICATION.md` | sandboxed re-run of the **stage-1** `replicate.py` (byte-identical to the merged one) reproduces `replication.json`; verdict computed from `prereg.json.replication_criterion` | auto when reproduced; author must differ from the stage-2 author (else `needs_review`) |
 | 4 `review` | `REVIEW.md` | format only | a maintainer; sets `signed_off` |
 

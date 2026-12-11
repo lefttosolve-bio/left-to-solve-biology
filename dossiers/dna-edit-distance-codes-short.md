@@ -52,7 +52,7 @@ lower bounds 114 and 356 to Ashlock, Houghten, Brown & Orth, *BioSystems* 110 (2
 | R2 | A. Yeung | Coding Agents for Coding Theory | 2026 | arXiv:2609.39081 (MATH-AI @ NeurIPS 2026) | https://arxiv.org/abs/2609.39081 | abstract: E4(6,3) ≥ 120, twelve further bounds, failure modes of the agent |
 | R3 | S. Houghten | Quaternary edit-metric code bounds | 2023 (updated 13 Nov 2023) | web | https://cosc.brocku.ca/~shoughten/quaternaryedit.html | the four cells and their sources |
 | R4 | F. Weindel, R. Heckel | LLM-Guided Search for Deletion-Correcting Codes | 2025/2026 | arXiv:2504.00613 | https://arxiv.org/abs/2504.00613 | metadata; Table 3 values for n = 6, 7 |
-| R5 | D. Ashlock, S. Houghten, J. A. Brown, J. Orth | (edit-metric codes via evolutionary search) | 2012 | BioSystems 110 | ⚠️ not opened; cited on R3 for 114 and 356 |
+| R5 | D. Ashlock, S. K. Houghten, J. A. Brown, J. Orth | On the synthesis of DNA error correcting codes | 2012 | BioSystems 110 (2012) 1–8 | ⚠️ not opened; title/pages as cited on R3, which attributes E4(6,3) ≥ 114 and E4(7,3) ≥ 356 to it |
 | R6 | A. Yeung | coding-agents-coding-theory (code repository) | 2026 | GitHub `Abraham-y/coding-agents-coding-theory` | ⚠️ not opened (PR #61 says it holds `best/edit4_n7_C3xC2_size364.txt`) |
 
 ## 4. Methods tried in the literature, and why they stall
@@ -129,3 +129,10 @@ lower bounds 114 and 356 to Ashlock, Houghten, Brown & Orth, *BioSystems* 110 (2
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 5 of 6 confirmed (R1 page, R2 arXiv PDF, R3 page, R4 arXiv PDF; R5 title/pages from R3's text); R6 (GitHub) not reachable from this session. Correction: R5's title filled in.
+- Numeric claims spot-checked: Houghten table "last modified 13th November, 2023", cells 114–176, 28–32, 356–614, 18–24 ✅; E4(6,4) ≤ 32 (Ashlock & Houghten, July 2005), E4(5,3) = 44 ⇒ E4(6,3) ≤ 176 (Houghten, Aug 2005), E4(7,5) ≤ 24 (Houghten, Aug 2006) ✅. Yeung table "Last updated 2026-12-05", cells 120–176 (Klein four-group), 30–32, 364–614 (C3 × C2), 20–24 ✅; Yeung abstract E4(6,3) ≥ 120 and twelve further bounds; NeurIPS 2026 MATH-AI workshop ✅. Weindel–Heckel Table 3: LP 215/744, ILP 212/853, ReduMIS 113/352 for n = 6/7 ✅.
+- **Independent code checks:** downloaded Yeung's 30-word (6,4) code: 435 pairs, Levenshtein distances 4 ×312, 5 ×78, 6 ×45 ✅ (same as first agent). Extracted (as text, not executed) PR #58 and PR #61 word lists: 365 words each, min Levenshtein distance 3, 362 words in common ✅.
+- PR history: digest shows #58, #61, #237 open ✅; no results.json entry ✅. The counts in PR #237 ("3,545,414,528 compatible joins", 317.7 s) match its PR body ✅; 58,427 / 138,913 / 67,826 are not in the PR body digest and were not re-checked.
+- Remaining unverified: PR #237's upper-bound proof.

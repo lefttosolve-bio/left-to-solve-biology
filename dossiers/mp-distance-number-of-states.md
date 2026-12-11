@@ -51,27 +51,25 @@ The json has **no `target` field**, so any certified claim gets "needs review" (
 - ✅ Empirics (Section 6 / Table 1 of [R5]): 644 real tree pairs with 18–223 taxa and $d_{MP}$ from 4 to 35.
   Sampled state counts were 2–17 (mean ratio to $d_{MP}$ 0.44). **No pair needed $d_{MP}+1$ states.** These
   values are upper bounds from sampling.
-- ⚠️ The TCS 2026 journal version of [R5] (vol. 1080) is reported by a web-search summary and by the problem file.
-  I could not open the publisher page (403), so this is unverified.
+- ✅ The journal version of [R5] is Theor. Comput. Sci. 1080 (2026) 116057, doi:10.1016/j.tcs.2026.116057 (Crossref; verified by the second agent).
 - ⚠️ **Claimed resolution, not peer-reviewed.** Zixuan He (University of Glasgow), "The sharp state bound for
   maximum-parsimony distance", Zenodo preprint v1.0, 5 Dec 2026, DOI 10.5281/zenodo.24871189 [R7]. It states
   "The upper bound is k+1 for every such pair of trees". It uses a token certificate and an "expensive pair"
   forest-rank inequality $t-c(H)\le \ell_T(\chi)-(t-1)$. I saw only the landing page, not the PDF.
 - ⚠️ **Claimed resolution on LtS: PR #112** (t-choudhury), a short proof via a "merger savings" inequality. See §4 and §6.
 - ⚠️ Moulton & Wu, "A parsimony-based metric for phylogenetic trees", Adv. Appl. Math. 66 (2015) 22–45, defined the
-  same metric independently and computed its diameter. I confirmed the bibliographic data only through search
-  snippets of the UEA repository; the page itself was blocked [R6].
+  same metric independently and computed its diameter. Bibliographic data confirmed via Crossref (doi:10.1016/j.aam.2015.02.002); content not opened [R6].
 
 ## 3. Key references
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | M. Fischer, S. Kelk | On the Maximum Parsimony distance between phylogenetic trees | 2014 (arXiv) | arXiv:1402.1553 (later Ann. Comb.; not checked) | https://arxiv.org/abs/1402.1553 | abstract: metric, SPR lower bound, convex characters suffice, NP-hard |
-| R2 | S. Kelk, M. Fischer | On the complexity of computing MP distance between binary phylogenetic trees | 2014/2017 | arXiv:1412.4076; Ann. Comb. 21(4) 573–604, doi:10.1007/s00026-017-0361-1 (journal data from search snippet) | https://arxiv.org/abs/1412.4076 | abstract: NP-hard on binary trees, hard with 2 states, ILP |
-| R3 | S. Kelk, M. Fischer, V. Moulton, T. Wu | Reduction rules for the maximum parsimony distance on phylogenetic trees | 2015/16 | arXiv:1512.07459 | https://arxiv.org/abs/1512.07459 | abstract: FPT in TBR distance, chain reduction to 4 |
-| R4 | O. Boes, M. Fischer, S. Kelk | A linear bound on the number of states in optimal convex characters for maximum parsimony distance | 2015 | arXiv:1506.06404 (journal version: PubMed 27008672 exists, page blocked, venue unverified) | https://arxiv.org/abs/1506.06404 | abstract: $7d_{MP}-5$ states |
-| R5 | M. Fischer, S. Kelk, S. Vazquez Alferez | A strengthened bound on the number of states required to characterize maximum parsimony distance | 2025 (v1 11 Jun, v3 18 Nov) | arXiv:2506.09888; TCS 1080 (2026) ⚠️ | https://arxiv.org/abs/2506.09888 | Thm 3 ($2k$), Prop. 1 ($k+1$ lower), Section 7 conjecture and $k=2$ sketch, Section 6 empirics |
-| R6 | V. Moulton, T. Wu | A parsimony-based metric for phylogenetic trees | 2015 | Adv. Appl. Math. 66, 22–45 | https://ueaeprints.uea.ac.uk/id/eprint/53492/ | ⚠️ search snippet only |
+| R1 | M. Fischer, S. Kelk | On the Maximum Parsimony distance between phylogenetic trees | 2014 (arXiv) | arXiv:1402.1553; Ann. Comb. 20 (2016) 87–113, doi:10.1007/s00026-015-0298-1 (Crossref, verifier) | https://arxiv.org/abs/1402.1553 | abstract: metric, SPR lower bound, convex characters suffice, NP-hard |
+| R2 | S. Kelk, M. Fischer | On the complexity of computing MP distance between binary phylogenetic trees | 2014/2017 | arXiv:1412.4076; Ann. Comb. 21(4) 573–604, doi:10.1007/s00026-017-0361-1 (confirmed via Crossref by verifier) | https://arxiv.org/abs/1412.4076 | abstract: NP-hard on binary trees, hard with 2 states, ILP |
+| R3 | S. Kelk, M. Fischer, V. Moulton, T. Wu | Reduction rules for the maximum parsimony distance on phylogenetic trees | 2015/16 | arXiv:1512.07459; Theor. Comput. Sci. 646 (2016) 1–15, doi:10.1016/j.tcs.2016.07.010 | https://arxiv.org/abs/1512.07459 | abstract: FPT in TBR distance, chain reduction to 4 |
+| R4 | O. Boes, M. Fischer, S. Kelk | A linear bound on the number of states in optimal convex characters for maximum parsimony distance | 2015 | arXiv:1506.06404; IEEE/ACM Trans. Comput. Biol. Bioinform. 14(2) (2017) 472–477, doi:10.1109/TCBB.2016.2543727 (Crossref, verifier) | https://arxiv.org/abs/1506.06404 | abstract: $7d_{MP}-5$ states |
+| R5 | M. Fischer, S. Kelk, S. Vazquez Alferez | A strengthened bound on the number of states required to characterize maximum parsimony distance | 2025 (v1 11 Jun, v3 18 Nov) | arXiv:2506.09888; Theor. Comput. Sci. 1080 (2026) 116057, doi:10.1016/j.tcs.2026.116057 (Crossref, verifier) | https://arxiv.org/abs/2506.09888 | Thm 3 ($2k$), Prop. 1 ($k+1$ lower), Section 7 conjecture and $k=2$ sketch, Section 6 empirics |
+| R6 | V. Moulton, T. Wu | A parsimony-based metric for phylogenetic trees | 2015 | Adv. Appl. Math. 66, 22–45 | https://ueaeprints.uea.ac.uk/id/eprint/53492/ ; doi:10.1016/j.aam.2015.02.002 | metadata confirmed via Crossref (verifier); paper not opened |
 | R7 | Zixuan He | The sharp state bound for maximum-parsimony distance | 2026 | Zenodo preprint, doi:10.5281/zenodo.24871189 | https://zenodo.org/records/24871189 | landing page: claim and proof outline |
 
 ## 4. Methods tried in the literature, and why they stall
@@ -161,3 +159,9 @@ The json has **no `target` field**, so any certified claim gets "needs review" (
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 7 of 7 confirmed (R6 metadata only). R1–R5 arXiv metadata match; journal versions found via Crossref and added (R1 Ann. Comb. 20:87–113; R3 TCS 646:1–15; R4 IEEE/ACM TCBB 14:472–477 (2017); R5 TCS 1080:116057 (2026)); R2's Ann. Comb. 21(4):573–604 confirmed. R5 PDF: Theorem 3 (2 d_MP), Proposition 1 (n = 4r leaves), §7 "We conjecture that our bound can be further strengthened to dMP(T1,T2)+1 states", the d_MP = 2 sketch "not yet generalisable", 560k kernel remark, Table 1 (644 pairs, taxa 18–223, d_MP 4–35, ŝ 2–17, mean ratio 0.44). R7 Zenodo API: v1.0, 2026-12-05, Zixuan He (University of Glasgow), "The upper bound is k+1 for every such pair of trees", inequality t − c(H) ≤ ℓ_T(χ) − (t − 1).
+- Corrections: journal venues of R1, R3, R4 added; R5's TCS version and R6's metadata upgraded from ⚠️ to confirmed.
+- Numeric claims spot-checked: 644 / 18–223 / 4–35 / 2–17 / 0.44 / 560k / 7d_MP − 5 all match the sources.
+- Remaining unverified: PR #112's proof (not refereed by me; the dossier author's random tests not re-run); R7 PDF content beyond the abstract. §6 PR list (#112 open; #158 closed) matches the PR dump.

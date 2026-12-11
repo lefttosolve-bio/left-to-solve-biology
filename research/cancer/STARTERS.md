@@ -34,7 +34,7 @@ TRACERx per-patient data, EGA/dbGaP anything (controlled).
 `ScreenGeneEffect.csv` include Sanger Project Score screens (KY library; the 24Q4 README lists batch
 `Project-Score-KY`), and Chronos is run jointly. A Broad→Sanger replication must therefore compute discovery from
 **Avana-library data only** (`AvanaLogfoldChange.csv` + `AvanaGuideMap.csv` + `CRISPRScreenMap.csv`/`ScreenSequenceMap.csv`)
-and replication from **Sanger's own raw counts** (`Project_score_raw_counts.zip`, 2.85 GB, 1,124 zip entries, the
+and replication from **Sanger's own raw counts** (`Project_score_raw_counts.zip`, 2.85 GB, 1,125 zip entries incl. folders, listed by range request, the
 CMP page says "Raw count data for the Sanger generated dataset"), with a gene-level pipeline fixed in stage 1. The
 Sanger file `Project_Score2_fitness_scores_Sanger_v2_Broad_21Q2_20250624.zip` is a *combined* Sanger+Broad dataset
 (file names `Project_score_combined_Sanger_v2_Broad_21Q2_...`) and must not be used as an independent replication of
