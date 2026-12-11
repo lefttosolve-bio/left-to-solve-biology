@@ -36,7 +36,7 @@ fetches into a scratch directory. Results are hypotheses about biology, never me
 | 14 | CZ CELLxGENE Discover / Census | Curated, harmonised scRNA-seq | 414 collections; Census stable build 2025-11-08 | OPEN (S3, API) | Census CC BY 4.0 (AWS registry); per-dataset (unverified) | Cell-type-specific expression |
 | 15 | Tabula Sapiens | Multi-organ human single-cell atlas | CELLxGENE collection: 35 datasets; "All Cells" 1,136,218 cells, H5AD 45 GB | OPEN | as #14 | Discovery or held-out tissues |
 | 16 | Replogle 2022 Perturb-seq | CRISPRi Perturb-seq: K562 genome-wide, K562 essential, RPE1 essential | figshare+ v1, 12 h5ad files; GWPS bulk 375 MB, single-cell 65.8 GB | OPEN | CC BY 4.0 | Discovery for perturbation prediction; RPE1 as cross-cell-line replication |
-| 17 | Other Perturb-seq (Norman 2019, Adamson 2016, Gasperini 2019) | Combinatorial CRISPRa; UPR CRISPRi; enhancer CRISPRi screen | GEO GSE133344 (16 samples), GSE90546 (17), GSE120861 (53) | OPEN | GEO terms | Replication sets (different labs) |
+| 17 | Other Perturb-seq (Norman 2019, Adamson 2016, Gasperini 2019) | Combinatorial CRISPRa; UPR CRISPRi; enhancer CRISPRi screen | GEO GSE133344 (16 samples), GSE90546 (17), GSE120861 (53) | OPEN | GEO terms | Replication sets — but all K562; only Gasperini is a different lab from Replogle (see #17) |
 | 18 | STRING | Protein association networks | v12.5 | OPEN, REST | CC BY 4.0 | Prior networks (beware: built partly from expression/literature) |
 | 19 | Reactome | Curated pathways | database version 98 | OPEN, REST | Data CC0; illustrations CC BY 4.0 | Gene sets, priors |
 | 20 | BioGRID | Curated physical/genetic interactions | release 5.0.264 (latest in archive) | OPEN download; REST needs access key | MIT licence (stated on download site) | Priors; independent of STRING only partly (STRING imports curated DBs) |
@@ -52,7 +52,8 @@ fetches into a scratch directory. Results are hypotheses about biology, never me
 - **Size/version:** 27,043 released experiments; 5,002 released TF ChIP-seq (3,502 human). Portal-wide, no single
   release number: pin experiment/file accessions (ENCSR/ENCFF) and file `md5sum` fields.
 - **Access/licence:** "External data users may freely download, analyze and publish results based on any ENCODE
-  data without restriction" (encodeproject.org/help/citing-encode/, read today). Note: another catalogue today saw an AWS
+  data without restrictions" (encodeproject.org/help/citing-encode/; re-read 2026-12-12 — the page says
+  "restrictions", plural, corrected here). Note: another catalogue today saw an AWS
   WAF challenge from the portal; this session's JSON calls succeeded.
 - **Tested:**
   ```bash
@@ -67,7 +68,10 @@ fetches into a scratch directory. Results are hypotheses about biology, never me
 
 - **Content:** 127 consolidated reference epigenomes (E001–E129, with gaps), peaks and signal tracks.
 - **Size/version:** directory `byFileType/peaks/consolidated/narrowPeak/` lists 127 distinct epigenome ids; files
-  dated 2013-10 (frozen resource). Paper: Roadmap Epigenomics Consortium, *Nature* 2015, doi:10.1038/nature14248.
+  dated 2013-10 (frozen resource). Paper: Roadmap Epigenomics Consortium, *Nature* 2015;518:317–330,
+  doi:10.1038/nature14248 — titled "Integrative analysis of **111** reference human epigenomes"; the 127
+  consolidated epigenomes in this directory are the 111 Roadmap plus ENCODE epigenomes, so the paper's count and
+  the file count legitimately differ.
 - **Access:** OPEN plain HTTP directory. Licence (unverified).
 - **Tested:** `curl https://egg2.wustl.edu/roadmap/data/byFileType/peaks/consolidated/narrowPeak/ | head` (tested 2026-12-11; lists `E001-H3K4me1.narrowPeak.gz` 4.5M, ...).
 - **Role:** replication of chromatin-state claims in primary tissues; hg19 coordinates (lift over and record the chain file).
@@ -173,7 +177,9 @@ fetches into a scratch directory. Results are hypotheses about biology, never me
 - **Tested:** `curl -r 0-800 'https://chip-atlas.dbcls.jp/data/metadata/experimentList.tab'` (tested 2026-12-11; tab-separated
   SRX/DRX ids, genome, antigen class, antigen, cell type). File 390,414,722 bytes, last modified 2026-12-05 — pin by
   date + checksum, it changes.
-- **Papers:** Zou et al., *NAR* 2024, doi:10.1093/nar/gkae358; 2025 update *NAR* doi:10.1093/nar/gkag378 (titles checked via Crossref).
+- **Papers:** Zou et al., "ChIP-Atlas 3.0", *NAR* 2024;52:W45–W53, doi:10.1093/nar/gkae358; "ChIP-Atlas 2025
+  update", *NAR* 2026;54:W77–W84, doi:10.1093/nar/gkag378 (titles/volumes/pages checked via Crossref 2026-12-12 —
+  note the "2025 update" paper carries a 2026 issue date).
 - **Role:** discovery at scale; QC heterogeneous (submitter antibodies, depth). Overlaps ReMap/ENCODE in sources.
 
 ### 13. Human Cell Atlas Data Portal
@@ -223,6 +229,12 @@ fetches into a scratch directory. Results are hypotheses about biology, never me
 - Gasperini et al., *Cell* 2019 (doi:10.1016/j.cell.2018.11.029), GEO **GSE120861**, 53 samples, enhancer CRISPRi screen.
 - All three are the standard benchmark sets in the perturbation-prediction papers in KNOWLEDGE.md; any new
   method must report on more than one and on a lab other than its training data.
+- **Independence caveat (checked 2026-12-12):** all three series are **K562** (`cell line: K562` in every GEO
+  series record). Norman 2019 and Adamson 2016 are both Weissman-lab papers, as is Replogle 2022 (#16) — Crossref
+  author lists: Norman…Weissman, Gilbert; Adamson…Weissman, Regev; Replogle…Weissman, Norman. So Norman/Adamson are
+  **not** lab-independent replications of Replogle. Gasperini 2019 (Shendure lab) is the only genuinely
+  different-lab set here, and it is still K562 and tests enhancers rather than coding-gene knockdowns. For a true
+  cell-line change use Replogle RPE1 (#16); for a different lab *and* technology, go to GEO (#3) / ArrayExpress (#4).
 
 ### 18. STRING
 
@@ -263,3 +275,51 @@ fetches into a scratch directory. Results are hypotheses about biology, never me
 
 GTEx genotypes, UK Biobank, dbGaP single-cell studies (controlled); KEGG and PhosphoSitePlus (licence-restricted, see
 the dossier catalogue). PDBbind-style licence questions do not arise here.
+
+## Verification (second agent, 2026-12-12)
+
+Every "tested" command above was re-run (metadata queries only, output piped to `head`) and every count, version,
+size and licence re-read from the stated URL or API. Unless listed under "Changes made", **each reproduced exactly
+as written.**
+
+Re-run and reproduced: ENCODE `type=Experiment&status=released` → `"total": 27043`; ENCODE TF ChIP-seq facet →
+**5,002** released, **3,502** *Homo sapiens*; ENCSR000AKS → "H3K4me1 ChIP-seq on human K562"; Roadmap narrowPeak
+directory listing; GEO `gse[ETYP]` → count **303038**; GEO esummary 200133344 → GSE133344 (Norman, 16 samples);
+ArrayExpress search → `totalHits` **81197**, newest hit **E-MTAB-17264** (release_date 2026-12-11); GTEx
+`metadata/dataset` → v8 = GENCODE v26 / 948 subjects / 838 eQTL subjects / 54 tissues, v10 = v39 and v11 = v47,
+both 946 / 943 / 54; GTEx `singleTissueEqtl` for ENSG00000065613.13 in Whole_Blood → rs67764572 p = 1.757e-5
+(matches the "1.76e-5" in the text); eQTL Catalogue FTP → `r8/` dated **2026-01-28**; JASPAR MA0139.2 CTCF PFM and
+`releases/` → year 2026, release **11**, and the CORE/vertebrates/latest matrix query → `count` **1019**; RegulonDB
+GraphQL → regulonDBVersion **14.5.1**, EcoCyc **29.5**, genome **NC_000913.3**; ReMap CTCF → `count_datasets`
+**628**, with `GSE78113.CTCF.…` style dataset names as described; ChIP-Atlas `experimentList.tab` HEAD →
+Content-Length **390,414,722**, Last-Modified **Sat, 05 Dec 2026**; HCA Azul `/index/projects` → catalog `dcp60`,
+total **532**; Census `release.json` → `"stable": "2025-11-08"` (flagged `lts: true`), `"latest": "2025-11-17"`;
+CELLxGENE curation collections → **414**; Tabula Sapiens collection e5f58829… → **35** datasets, "All Cells"
+**1,136,218** cells / H5AD **45,013,733,785 B**, revised **2026-06-11**; figshare+ 20029387 → CC BY 4.0, published
+2022-06-09, 12 files, `K562_gwps_normalized_bulk_01.h5ad` 374,587,922 B md5 a3dfaa94ea8724217f5ecb1e14a5f0c8,
+`rpe1_normalized_bulk_01.h5ad` 95,350,546 B, `K562_gwps_raw_singlecell_01.h5ad` 65,830,941,948 B (and
+`K562_essential_normalized_bulk_01.h5ad` 79,766,954 B, the file DESIGN-NOTES #1 uses, exists); STRING TP53–MDM2
+score **0.999** and `/api/json/version` → **12.5**; Reactome database version → **98** and the P04637 pathway
+mapping; BioGRID Release-Archive → newest **BIOGRID-5.0.264**; BioModels MAPK search → **102** matches, consistent
+with the stated 44 curated + 58 non-curated; Cell Collective SBML export for model 2176 → still **404**.
+
+Licence pages re-read and confirmed verbatim: NCBI ("NCBI itself places no restrictions on the use or distribution
+of the data contained therein"), EMBL-EBI terms ("EMBL-EBI imposes no additional restriction on the use of the
+contributed data"), eQTL Catalogue ("all its data is distributed under Creative Commons Attribution 4.0
+International License"), JASPAR (CC BY 4.0), ChIP-Atlas (CC-BY, and the "546,000 ChIP-seq, ATAC-seq and
+Bisulfite-seq experiments" figure), HCA data-use agreement (CC BY 4.0 per dataset), CELLxGENE Census AWS registry
+("New releases are published weekly. Long-term supported (LTS) releases are published every 6 months", CC-BY),
+STRING (CC BY 4.0), BioModels terms (CC0), CIS-BP stats page (Build 3.10; 169,272 TFs with a motif, 4,989 direct,
+392,337 total, 321 families, 741 species). eQTLGen: the phase1 page's "37 datasets, with a total of 31,684
+individuals" re-read, **and the cohorts page lists "The Genotype-Tissue Expression Consortium (GTEx)" among the
+contributing cohorts** — the file's non-independence warning for GTEx vs eQTLGen is correct and now
+directly sourced. GTEx is likewise present among the eQTL Catalogue studies. Licences still **(unverified)** as
+marked: Roadmap, eQTLGen, CIS-BP, ReMap, Cell Collective, per-dataset CELLxGENE.
+
+Changes made (four, all metadata-level; no count or size was wrong):
+- #1: ENCODE licence quote corrected to "without restrictions" (the page's wording).
+- #2: added the Roadmap paper's volume/pages and noted that its title says **111** reference epigenomes while the
+  directory holds 127 consolidated ones, so the two numbers do not conflict.
+- #12: ChIP-Atlas papers given full volumes/pages, with the note that the "2025 update" has a 2026 issue date.
+- #17 and its summary-table row: corrected "Replication sets (different labs)" — all three are K562 and two of the
+  three share the Weissman lab with Replogle 2022. This was the one substantive error found in this file.

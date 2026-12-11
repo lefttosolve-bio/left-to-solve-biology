@@ -142,7 +142,7 @@ Key papers:
   PMID 33574226. Takeaway: integrating learned folding scores with Turner nearest-neighbour thermodynamic
   parameters ("thermodynamic regularization") minimises overfitting and gives the most robust predictions for
   newly discovered ncRNAs.
-- Danaee P et al. bpRNA. *NAR* 2018;46:5381–5394, doi:10.1093/nar/gky285, PMID 29917117 (Crossref title/pages
+- Danaee P et al. bpRNA. *NAR* 2018;46:5381–5394, doi:10.1093/nar/gky285, PMID 29746666 (Crossref title/pages
   checked; the dossier catalogue records the 102,318-structure composition).
 
 Datasets: bpRNA-1m (#17) discovery, ArchiveII via the Dryad CC0 copy (#18) and Rfam families (#15) for
@@ -184,3 +184,31 @@ rates; no agent-run investigation can make a wet-lab claim.
 4. **Metrics**: report sign/direction agreement and physical validity (PoseBusters-style), not only correlation
    or RMSD; report per-target distributions, not just means.
 5. **Licences**: ChEMBL is CC BY-SA 3.0 (share-alike); AlphaFold Kinome is non-commercial; PDBbind is unverified.
+
+## Verification (second agent, 2026-12-12)
+
+Independent re-check of every citation in this file: all 30 DOIs resolved through the Crossref API, and every PMID
+given was fetched through PubMed esummary/efetch. **Author, year, venue, volume and pages matched in every case**,
+and each numeric takeaway above was compared against the abstract text. Corrections made:
+
+- Kretsch CASP16 now cited from the peer-reviewed version (*Proteins* 2026;94:192–217, doi:10.1002/prot.70072,
+  PMID 41165252), found via PubMed; the preprint-only "details unverified" note is gone. Preprint v2 (2025-10-16)
+  abstract supports the template-dependence and "no notable increase" claims verbatim.
+- ProteinMPNN pages filled in (*Science* 2022;378:49–56) and bpRNA pages/PMID added (NAR 2018;46:5381–5394,
+  PMID 29746666).
+- Livesey Q1 takeaway reworded: the abstract attributes "ranked first overall" to ESM-1v specifically and also
+  highlights supervised VARITY; the previous phrasing read as if all three unsupervised methods tied first.
+- **Leakage found and fixed (Q2):** ProteinGym stability-type assays were listed as a *replication* set for a
+  Tsuboyama discovery set. 64 of the 66 `coarse_selection_type == Stability` assays in ProteinGym v1.3's
+  `DMS_substitutions.csv` are Tsuboyama 2023 assays (first_author field: Tsuboyama, Seuma, Nutschel only). Using
+  them to replicate a Tsuboyama-trained model is near-total train/test identity, not replication.
+
+Abstracts confirmed verbatim for the strong/numeric claims, including: CASP15 (42 groups, 12 targets, AIchemy_RNA2 /
+Chen / RNAPolis-GeneSilico ranking, "deep learning approaches were significantly worse"); Chakravarty (98 proteins,
+94%, 74%); Pancotti (669 variants, 0.21–0.5 direct, 0–0.45 reverse, 0.51–0.62 antisymmetric, ΔΔG compression);
+Tsuboyama (900,000/week, ~776,000, 331 natural + 148 designed, 40–72 aa); Livesey (55 VEPs, 26 proteins);
+AlphaMissense (89%); Bennett ("nearly 10-fold"); PoseBusters, Volkov ("memorization largely dominates"), PLINDER
+(449,383), AlphaFold 3, Lane, AF-Cluster (KaiB, NMR, three designed mutations), Szikszai, MXfold2, Schneider.
+
+Items left unverified, as marked in the text: SKEMPI 2.0 abstract (Crossref metadata only); the Gschwind-style
+journal-abstract reads are not applicable here.

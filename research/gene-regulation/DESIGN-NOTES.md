@@ -33,12 +33,19 @@ Written 2026-12-11. Data in [DATA.md](DATA.md), literature and open questions in
 
 1. **Do simple baselines still win on genome-wide Perturb-seq when generalising across cell lines?**
    Discovery: Replogle 2022 K562 essential bulk (figshare+ 20029387, `K562_essential_normalized_bulk_01.h5ad`).
-   Replication: Replogle RPE1 essential bulk (same record) and Norman 2019 GSE133344 / Adamson 2016 GSE90546.
+   Replication: Replogle RPE1 essential bulk (same record) — the cross-cell-line test, same technology, same lab.
+   Norman 2019 GSE133344 / Adamson 2016 GSE90546 are **not** lab-independent: both are Weissman-lab K562
+   Perturb-seq, as is Replogle (checked 2026-12-12). Use them as additional K562 benchmarks, and declare in the
+   prereg that no lab-independent replication exists inside this set.
    Baselines: training mean; linear model on gene embeddings (as in Ahlmann-Eltze 2025). Metric fixed in advance,
    plus the Systema-style perturbation-specific metric.
 2. **Is ABC-style activity×contact better than distance on CRISPRi enhancer–gene pairs outside K562?**
    Discovery: ENCODE CRISPRi benchmark pairs and K562 DNase/H3K27ac (ENCODE accessions to be pinned).
-   Replication: Gasperini 2019 (GSE120861) pairs, or a non-K562 ENCODE CRISPRi screen; held-out genes.
+   Replication: a **non-K562** ENCODE CRISPRi screen (the benchmark's `CellType` column carries GM12878, HCT116,
+   Jurkat, WTC11 besides K562); held-out genes. **Not Gasperini 2019 as replication:** the ENCODE/Engreitz
+   `CRISPR_comparison` benchmark already contains Gasperini2019 as one of its `Dataset` values (checked
+   2026-12-12), so it is inside the discovery set, not outside it. If Gasperini is wanted as the replication, the
+   discovery set must be filtered to exclude those rows and the filter pinned in the prereg.
 3. **Do cell-type-specific eQTLs replicate across independent cohorts?**
    Discovery: eQTL Catalogue release 8, one purified-cell study. Replication: a different study of the same cell
    type in the catalogue (exclude GTEx when the discovery includes GTEx). Statistic: π1 / sign concordance.
@@ -62,3 +69,32 @@ Written 2026-12-11. Data in [DATA.md](DATA.md), literature and open questions in
 
 No dbGaP/EGA/UK Biobank data; no claims about patients; no training on the replication set; no "validation" with
 a dataset that shares samples with discovery without saying so.
+
+## Verification (second agent, 2026-12-12)
+
+The seven starter investigations were audited for whether the named replication set is genuinely independent of
+discovery (shared cohort, shared cell line, shared lab, shared assay, or containment).
+
+Two changed — both were containment or shared-origin problems, not wording:
+- **#1**: Norman 2019 and Adamson 2016 were offered as replications for a Replogle discovery set. All three are
+  K562 and all three are Weissman-lab Perturb-seq (Crossref author lists; `cell line: K562` in each GEO series).
+  RPE1 remains a valid cross-cell-line replication and is now labelled as same-lab/same-technology.
+- **#2**: Gasperini 2019 was offered as the replication for an "ENCODE CRISPRi benchmark" discovery set, but the
+  ENCODE/Engreitz `CRISPR_comparison` benchmark table includes `Gasperini2019` as a `Dataset` value (its
+  `resources/crispr_data/README.md` documents `Dataset [str: … Nasser2021, Gasperini2019, …]` and
+  `CellType [str: K562, GM12878, HCT116, Jurkat, WTC11]`). Replication now points at a non-K562 cell type, with
+  the exclusion filter stated as the alternative.
+
+Judged sound as written: **#3** (different study of the same cell type in eQTL Catalogue r8, with GTEx excluded when
+discovery includes it — correct, and GTEx's presence among the catalogue's studies was confirmed today). **#4**
+(explicitly a methods investigation *about* the GTEx⊂eQTLGen dependence, with the overlap pre-declared; the eQTLGen
+cohorts page does list GTEx, so the premise is sound). **#5** (fine-mapped eQTLs from studies not used in model
+training; the AlphaGenome licence check before running is the right gate and its terms are still unverified).
+**#6** (RegulonDB ground truth vs expression compendia, replication on a disjoint set of series from other labs —
+the one investigation here with genuine lab independence; note RegulonDB's incompleteness means absent edges are
+often untested rather than negative, as DATA.md #10 says). **#7** (JASPAR discovery vs CIS-BP direct-evidence +
+ReMap non-ENCODE replication — acceptable, with the caveat DATA.md #9 already records that CIS-BP and JASPAR draw
+partly on the same underlying PBM/ChIP experiments, so treat this as partial rather than full independence).
+
+The "Area-specific pitfalls" list is accurate as written; its GTEx ⊂ eQTLGen / eQTL Catalogue and
+ENCODE ⊂ ReMap / ChIP-Atlas claims were both confirmed against the sources today.

@@ -49,7 +49,8 @@ Key papers:
   signals to 2,249 genes; >20-fold IBD variant enrichment in specific cell types' enhancers.
 - Gschwind AR et al. "An encyclopedia of enhancer-gene regulatory interactions in the human genome." bioRxiv 2023,
   doi:10.1101/2023.11.09.563812 (PMID 38014075); updated in *Nature* 2026 as "An encyclopedia of human
-  enhancer–gene regulatory interactions", doi:10.1038/s41586-026-10781-4 (Crossref; journal abstract not read).
+  enhancer–gene regulatory interactions", *Nature* 2026;657:179–190, doi:10.1038/s41586-026-10781-4 (Crossref
+  metadata re-checked 2026-12-12; journal abstract still not read, no PMID found).
   Takeaway (preprint abstract): benchmark of 10,411 CRISPR-tested element–gene pairs, >30,000 fine-mapped eQTLs and
   569 fine-mapped GWAS variants; ENCODE-rE2G model; >13 million predicted interactions across 352 cell types.
 - Karollus A et al. (Q5) show sequence models largely miss distal enhancer effects.
@@ -103,6 +104,9 @@ Key papers (the honest-benchmark literature, verified):
   Geneformer "could be outperformed by simpler methods".
 
 Datasets: Replogle 2022 (#16), Norman 2019 / Adamson 2016 (#17); CELLxGENE (#14) for pretraining-leakage audits.
+Note on independence: Replogle, Norman and Adamson are all K562 CRISPRi/CRISPRa Perturb-seq from the Weissman lab
+(checked 2026-12-12), so they are *not* lab-independent replications of one another; Gasperini 2019 (Shendure lab)
+is a different lab but still K562. RPE1 (#16) is the only cell-line change available inside this set.
 
 Pitfalls: metric choice decides the winner (MSE on all genes rewards predicting the mean); split by perturbation
 target *and* by gene family/pathway, not by cells; cross-cell-line generalisation (K562 → RPE1) is the real test;
@@ -154,3 +158,39 @@ knockdown ≠ eQTL-sized effect.
    reused by every paper; report results on a set not used during development.
 3. **Coordinate builds**: eQTLGen and Roadmap are hg19; ENCODE/GTEx v8+ hg38. Record liftover chains.
 4. **Moving targets**: ChIP-Atlas, Census "latest", ENCODE portal change weekly; pin builds, accessions, md5.
+
+## Verification (second agent, 2026-12-12)
+
+Independent re-check of all 28 citations: every DOI resolved through the Crossref API and every PMID fetched
+through PubMed esummary/efetch. **Author, year, venue, volume and pages matched the file in every case**; each
+numeric takeaway was read back against the abstract.
+
+Numeric claims confirmed verbatim from abstracts: Connally (220 gene–trait pairs; colocalisation 8%, TWAS 2%,
+annotations+distance 4%); Mostafavi (eQTLs cluster near TSS, GWAS hits do not; relaxed constraint; selection
+hinders discovery); Mountjoy (445 gold-standard loci, outperformed a naive distance-based model, drug-target
+OR 8.1); Võsa (cis-eQTL for 88% of genes, 31,684 individuals, trans for 37% of 10,317 trait variants, lower
+replication partly from low power and cell-type-composition confounding, trans effects primarily via TFs); Fulco
+(>3,500 pairs, 30 genes, "substantially outperformed"); Nasser (131 cell types/tissues, 5,036 signals, 2,249 genes,
+>20-fold IBD enrichment); Gschwind preprint (10,411 CRISPR-tested pairs, >30,000 fine-mapped eQTLs, 569 fine-mapped
+GWAS variants, ENCODE-rE2G, >13 million interactions, 352 cell types); Pratapa ("moderate" AUPRC/early precision,
+better on synthetic than Boolean); Kamimoto (noto validated, plus lhx1a); Kerimov (reproducible for matching cell
+types, more cell-type-specific QTLs from purified cells); Ahlmann-Eltze (five foundation models + two other deep
+models, "None outperformed the baselines"); Csendes (mean of training examples beat scGPT and scFoundation, low
+perturbation-specific variance); Kernfeld (11 datasets, "uncommon ... to outperform simple baselines"); Systema
+("substantially harder than standard metrics suggest"); GEARS (40% higher precision on four genetic-interaction
+subtypes); Kedzierska ("could be outperformed by simpler methods"); Enformer (up to 100 kb); Karollus ("models fail
+to capture the causal effects of enhancers", medium-to-long distances); Sasse (839 ROSMAP individuals, wrong
+direction of variant effects); Huang (four models, limited performance, direction errors); Borzoi (RNA-seq
+coverage, competitive with or better on QTL scoring); **AlphaGenome (1 Mb input, multimodal, "matches or exceeds
+the strongest available external models in 25 of 26 evaluations of variant effect prediction")**; Replogle
+(>2.5 million cells, CRISPRi of all expressed genes).
+
+Changes made:
+- Q2: Gschwind journal version now carries its volume and pages (*Nature* 2026;657:179–190); the journal abstract
+  is still unread, so the takeaway continues to quote the preprint, which is the honest attribution.
+- Q4: added the shared-lab/shared-cell-line caveat for Replogle/Norman/Adamson (all Weissman lab, all K562,
+  confirmed from the Crossref author lists and the GEO series records). This matters because the file's own advice
+  is to "report on ... a lab other than its training data", and that set cannot supply one.
+
+No claim in this file was found to overstate its source. The AlphaGenome access terms remain **(unverified)** as
+marked — the abstract says nothing about licensing.

@@ -44,7 +44,9 @@ Written 2026-12-11. Data in [DATA.md](DATA.md), literature and open questions in
 
 1. **How much of ΔΔG-predictor accuracy survives a fold-level split?**
    Discovery: Tsuboyama mega-scale ΔG tables (Zenodo 7992926, v2_230420). Replication: domains in CATH topologies
-   absent from the discovery split (CATH v4.4.0 labels), plus the stability-type assays in ProteinGym v1.3.
+   absent from the discovery split (CATH v4.4.0 labels). **Not** the ProteinGym v1.3 stability assays: 64 of its 66
+   are Tsuboyama assays (checked 2026-12-12), so they are the same data; `A4_HUMAN_Seuma_2022` and
+   `ESTA_BACSU_Nutschel_2020` are the only independent ones, and two assays are too few for a replication claim.
    Baselines: hydrophobicity/relative-solvent-accessibility linear model; substitution-matrix score. Also report the
    forward/reverse antisymmetry error.
 2. **Do zero-shot variant-effect predictors hold up on assays published after ProteinGym v1.3?**
@@ -58,7 +60,9 @@ Written 2026-12-11. Data in [DATA.md](DATA.md), literature and open questions in
    not significant (as Kretsch 2025 suggests).
 4. **Secondary-structure models vs the thermodynamic baseline, leave-family-out.**
    Discovery: bpRNA-1m (deduplicated by family). Replication: ArchiveII from the Dryad CC0 copy
-   (doi:10.5061/dryad.79cnp5j95), families disjoint from the discovery set. Baseline: Turner-parameter folding
+   (doi:10.5061/dryad.79cnp5j95), families disjoint from the discovery set. The family-disjoint split is what makes
+   this a replication at all: ArchiveII and bpRNA-1m draw on the same upstream sources (CRW rRNA, tRNA, SRP,
+   RNase P, tmRNA), so individual sequences recur between them — dedupe by sequence as well as by family. Baseline: Turner-parameter folding
    (RNAfold/ViennaRNA, pinned version). Metric: F1 of base pairs, per family then averaged.
 5. **How much of interface ΔΔG prediction is complex memorisation?**
    Discovery: SKEMPI 2.0 rows for complexes in one half of a protein-similarity clustering. Replication: the other
@@ -72,7 +76,9 @@ Written 2026-12-11. Data in [DATA.md](DATA.md), literature and open questions in
 7. **Affinity prediction without PDBbind: a leakage-controlled baseline on open data.**
    Discovery: ChEMBL 37 activities for a target family (CC BY-SA; record that derived tables inherit it) or
    BindingDB staff-curated (CC BY 4.0) records. Replication: held-out targets below a stated sequence-identity
-   threshold, plus BindingDB records added after a date. Baselines: ligand-only model and nearest-ligand look-up.
+   threshold, plus BindingDB records added after a date. BindingDB *imports* ChEMBL, so a ChEMBL discovery set and a
+   BindingDB replication set overlap unless the replication is filtered to BindingDB staff-curated rows (the
+   licence column does this for you); state the filter in the prereg. Baselines: ligand-only model and nearest-ligand look-up.
 8. **Does a model's apparent gain vanish under a PDB release-date cutoff?** (methods investigation)
    Take any published structure- or affinity-prediction comparison that used a random split, re-split by
    `rcsb_accession_info.initial_release_date`, and report the change. Discovery and replication are the two sides
@@ -82,3 +88,33 @@ Written 2026-12-11. Data in [DATA.md](DATA.md), literature and open questions in
 
 No controlled-access data (none is needed here); no PDBbind until its licence is verified; no wet-lab or clinical
 claims; no training on the replication split; no reporting a random-split number as a generalisation result.
+
+## Verification (second agent, 2026-12-12)
+
+The eight starter investigations were audited specifically for whether the named replication set is genuinely
+independent of the discovery set (homology, shared assay, shared lab, shared upstream database).
+
+Three changed:
+- **#1 (ΔΔG fold split)** had a real train/test identity problem: ProteinGym v1.3's stability assays are 64/66
+  Tsuboyama 2023 assays, so they cannot replicate a Tsuboyama discovery set. Replaced with the CATH-topology split
+  alone; see DATA.md #8/#10.
+- **#4 (secondary structure)**: ArchiveII and bpRNA-1m share upstream source databases, so sequence-level dedupe is
+  now required alongside the family-disjoint split.
+- **#7 (affinity)**: BindingDB imports ChEMBL, so the staff-curated filter is now stated as load-bearing, not
+  optional.
+
+Judged sound as written: **#2** (MaveDB sets published after the 2025-04-13 ProteinGym v1.3 file date, for proteins
+absent from ProteinGym — a clean temporal + disjoint-protein split; the v1.3 file date was re-confirmed from the
+zip's Last-Modified header today). **#3** (CASP16 discovery, RNA-Puzzles puzzles *not in CASP* as replication — the
+exclusion is necessary and is stated, since the RNA-Puzzles organisers co-assess the CASP RNA category and targets
+are shared between the two; keep the exclusion list explicit in the prereg). **#5** (SKEMPI split by
+protein-similarity clustering with no shared partner above the stated identity — the right unit, given that one
+complex contributes many of the 7,085 rows). **#6** (fold-switching: PDB-derived definition with the Chakravarty
+2022 list as cross-check, not as training — correctly avoids label circularity). **#8** (methods investigation on
+a PDB release-date re-split; discovery/replication are the two sides of the cutoff, which is legitimate because the
+claim is about evaluation rather than biology).
+
+One residual caveat that no split can remove, and which the "Pretraining contamination" bullet already states: ESM
+and AlphaFold saw UniProt and pre-2021 PDB, so for #1, #2, #5 and #6 the honest framing is "held out from
+fine-tuning", not "unseen". Every investigation should report the maximum similarity between each test item and the
+pretraining corpus, as the Critic step (a) requires.

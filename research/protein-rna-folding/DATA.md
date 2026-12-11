@@ -119,7 +119,9 @@ hypotheses, not clinical or drug-design advice.
 - **Paper:** Notin P et al., bioRxiv 2023, doi:10.1101/2023.12.07.570727 ("over 250 standardized deep mutational
   scanning assays", >70 models; NeurIPS 2023 Datasets & Benchmarks per the project — venue unverified).
 - **Role:** discovery benchmark for variant-effect prediction. Because it is public and heavily used, treat it as
-  "seen" by every recent model; replicate on MaveDB sets deposited after ProteinGym v1.3 or on Tsuboyama domains.
+  "seen" by every recent model; replicate on MaveDB sets deposited after ProteinGym v1.3. **Not independent of
+  Tsuboyama (#10):** 64 of its 66 stability assays are Tsuboyama 2023 assays (first_author field in
+  `DMS_substitutions.csv`, checked 2026-12-12), so the two cannot replicate each other for stability tasks.
 
 ### 9. MaveDB
 
@@ -143,8 +145,10 @@ hypotheses, not clinical or drug-design advice.
   1,013,678,473 B (md5 f7e8c553efee734cf161ee6f2b0a09cf); `K50_dG_tables.zip` 449,818,840 B; `Data_tables_for_figs.zip`
   24,125,970 B (md5 c4b6a64345e30e1b9e2e40a266d14a68).
 - **Tested:** `curl https://zenodo.org/api/records/7992926 | head -c 400` (tested 2026-12-11).
-- **Role:** discovery for stability (ΔG, ΔΔG). Small domains only; replicate on larger proteins (e.g. ProteinGym
-  stability-type assays, or literature ΔΔG sets) and on domains in other CATH topologies.
+- **Role:** discovery for stability (ΔG, ΔΔG). Small domains only; replicate on larger proteins (literature ΔΔG
+  sets, MaveDB) and on domains in other CATH topologies. **Do not replicate on ProteinGym "stability" assays:**
+  64 of ProteinGym v1.3's 66 stability assays *are* Tsuboyama 2023 assays (checked 2026-12-12), so they are the
+  same data, not an independent set.
 
 ### 11. SKEMPI 2.0
 
@@ -248,3 +252,45 @@ hypotheses, not clinical or drug-design advice.
 - **Content:** Durairaj J et al., bioRxiv 2024, doi:10.1101/2024.07.17.603955 (v3 abstract read): 449,383
   protein–ligand systems with >500 annotations each, splits minimising task-specific leakage. Site
   https://www.plinder.sh/ (read). Licence and download size (unverified).
+
+## Verification (second agent, 2026-12-12)
+
+Every API example above was re-run (small metadata queries only) and every count, version, size, md5 and licence
+re-read from the stated URL. Unless listed below, **each one reproduced exactly as written.**
+
+Re-run and reproduced: RCSB entry 4HHB; RCSB search `polymer_entity_count_RNA > 0` → `total_count` **10673**;
+RCSB `structure_determination_methodology = experimental` → **264050**; PDBe summary 1cbs; AlphaFold DB P69905
+(pLDDT 98.06, model created 2025-08-01); ESM Atlas MGYP000911143359 ("ESMFOLD V0 PREDICTION"); UniProt P69905 TSV
+plus response headers `x-uniprot-release: 2026_04`, `x-total-results: 576073` for `reviewed:true`; CATH
+`domain_summary/1cukA01` (superfamily 2.40.50.140); SCOP2 header "SCOP release 2022-06-29 ... PDB release
+2022-06-17"; InterPro API root → interpro **111.0** (2026-11-05), pfam **39.0** (2026-10-01), PF00042 = Globin;
+ProteinGym zip HEAD 200 / **43,021,128 B** / Last-Modified 2025-04-13, and `DMS_substitutions.csv` re-parsed →
+**217 assays, 2,465,767 mutants** (sum of `DMS_total_number_mutants`); MaveDB published score-set count
+**{"count":3076}** and `urn:mavedb:00000001-a-1` = UBE2I, 3,180 variants, licence **CC0**; Zenodo 7992926 →
+version **v2_230420**, `cc-by-4.0`, `Processed_K50_dG_datasets.zip` 1,013,678,473 B md5
+f7e8c553efee734cf161ee6f2b0a09cf, `Data_tables_for_figs.zip` 24,125,970 B md5 c4b6a64345e30e1b9e2e40a266d14a68,
+`K50_dG_tables.zip` 449,818,840 B; `skempi_v2.csv` **1,602,208 B, 7,086 lines**; BMRB entry 15000 (villin
+headpiece); predictioncenter CASP16 directory (`targets/ predictions/ results/ sequences/ extra_experiments/`);
+CAMEO 301 → cameo3d.org, cutoffs re-read as 2026-01-01 **733**, 2025-06-30 **1,204**, 2021-09-30 **5,062**, ligand
+"Runs N' Poses" **705**; Rfam RF00005 and FTP CURRENT README "Release 15.1"; RNAcentral URS000075A546 and release
+notes "Release 28, 07/10/2026 ... 61,026,481 unique RNA sequences ... 59 Expert Databases"; bpRNA `dbnFiles.zip`
+HEAD 200 / **45,237,373 B** (Last-Modified 2018-03-21); Dryad doi:10.5061/dryad.79cnp5j95 → version **7**,
+2026-01-29, **368,200,325 B**, CC0-1.0; RNA-Puzzles README raw fetch, and `LICENSE` still **404** (unverified, as
+stated); BindingDB `getLigandsByUniprots` for P00533 (EGFR Ki records); ChEMBL `status.json` → **ChEMBL_37**,
+2026-05-01, 24,527,044 activities, 2,921,148 distinct compounds, 18,552 targets; ChEMBL CHEMBL203 IC50 activity.
+
+Licence pages re-read and confirmed verbatim: wwPDB usage policies (CC0 1.0), AlphaFold DB download page (CC BY 4.0
+with Kinome CC BY-NC), ESM Atlas AWS registry (CC BY 4.0, third-party subsets CC BY-SA 4.0), CATH home page
+(CC BY 4.0), InterPro docs (CC0 1.0), SKEMPI terms (Creative Commons Attribution), RNAcentral help (CC0).
+PDBbind old site still **403**, `pdbbind-plus.org.cn` returns 200 but renders only via JavaScript — the
+"unverified, treat as restricted" status stands. LP-PDBBind arXiv:2308.09639 title confirmed through the arXiv API
+("Leak Proof PDBBind: A Reorganized Dataset of Protein-Ligand Complexes ...").
+
+Changes made:
+- #8 / #10: the ProteinGym↔Tsuboyama stability overlap documented above (the one substantive error found).
+- #8 licence strengthened: `LICENSE` in OATML-Markslab/ProteinGym read today, **MIT**, confirmed by the GitHub API;
+  the "NeurIPS 2023 Datasets & Benchmarks" venue remains **(unverified)** as marked.
+- #13: the download area lists **CASP1–CASP17** (re-listed today), so that claim stands; CASP16's May–Aug 2024 dates
+  were confirmed on the casp16 index page ("May 1, 2024 – Release of the first CASP16 modeling targets",
+  "August 31, 2024 – End of the modeling season").
+- #23 PLINDER site reachable (200); its licence and download size remain **(unverified)**.
