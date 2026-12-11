@@ -1,5 +1,7 @@
 # Starter investigations: cancer (open data only)
 
+Sibling files: [KNOWLEDGE.md](KNOWLEDGE.md), [DATA-genomics-clinical.md](DATA-genomics-clinical.md) (Part A), [DATA-functional-drugs.md](DATA-functional-drugs.md) (Part B); also [DESIGN.md](DESIGN.md), [INFRA.md](INFRA.md).
+
 Twenty questions an agent team can pre-register today with **open-tier data only**, in the format of
 [DESIGN.md](DESIGN.md). Compiled 2026-12-11. Every dataset, file name, size and checksum below was listed or
 requested on 2026-12-11 (figshare and Zenodo APIs, HTTP HEAD / range requests, S3 listings, GEO and cBioPortal APIs);
@@ -23,7 +25,8 @@ established (still a hypothesis-generating analysis, never a clinical claim).
 | `orcestra` | ORCESTRA PharmacoSets (R `.rds`, need PharmacoGx): CTRPv2 (Zenodo 3847944, 43 MB, md5 35dd6f42...), gCSI (Zenodo 3948904, 1.65 GB, md5 cbec3ed4...) | zenodo.org/records/3847944, /3948904 | record licence CC0 (Zenodo metadata); upstream terms apply (unverified) |
 | `ccle-prot` | CCLE quantitative proteomics (Nusinow 2020) `protein_quant_current_normalized.csv.gz`, 30.9 MB | https://gygi.hms.harvard.edu/data/ccle/ | not stated (unverified) |
 | `tcga-pca` | TCGA PanCanAtlas supplements via `https://api.gdc.cancer.gov/data/<uuid>` | uuids below, from gdc.cancer.gov/about-data/publications/pancanatlas | NIH GDC open tier |
-| `pcawg-open` | PCAWG ICGC open bucket (ICGC portion only; TCGA portion controlled) | `https://object.genomeinformatics.org/icgc25k-open/PCAWG/...` | ICGC open-tier policies |
+| `pcawg-open` | PCAWG ICGC open bucket (ICGC portion only; TCGA portion controlled). Every PCAWG project code ending in `-US` is a TCGA cohort, including the only lung projects (LUAD-US, LUSC-US): PCAWG has **no** non-TCGA lung donors (sample sheet, checked 2026-12-11). Non-TCGA = blank `tcga_donor_uuid` in `pcawg_donor_clinical_August2016_v9.xlsx` | `https://object.genomeinformatics.org/icgc25k-open/PCAWG/...` | ICGC open-tier policies |
+| `cptac3` | GDC open tier, project CPTAC-3 (prospective collection, case ids `C3L-`/`C3N-`, no TCGA barcodes; unlike CPTAC-2 retrospective, which used TCGA tumours): 2,122 open WXS masked somatic MAFs (0.2 GB) and 2,968 RNA-seq expression files (12.6 GB, all sites); 339 lung cases with `exposures.tobacco_smoking_status` (104 lifelong non-smokers) | `https://api.gdc.cancer.gov/files` (filters `cases.project.project_id=CPTAC-3`, `access=open`) | NIH GDC open tier |
 | `cbio` | cBioPortal public API (556 public studies today) | `https://www.cbioportal.org/api/...` | datahub ODbL; TCGA parts carry their own terms |
 | `geo` | NCBI GEO series (expression + sample characteristics) | `https://ftp.ncbi.nlm.nih.gov/geo/series/...` | GEO: submitter data, open |
 
@@ -134,7 +137,7 @@ blank 993).
   genetic, expression and lineage features.
 - **Hypothesis:** for selective dependencies (pre-registered list), the sign of the top expression predictor's
   correlation replicates in DRIVE above chance.
-- **Discovery:** `depmap-24q4` `CRISPRGeneEffect.csv` restricted to Avana screens (or Avana LFC), expression TPM file.
+- **Discovery:** `depmap-24q4` `ScreenGeneEffect.csv` rows whose `ScreenID` is an Avana screen (Chronos run per library, README) or Avana LFC, expression TPM file. (`CRISPRGeneEffect.csv` is model-level and jointly fitted with KY and Humagne screens, so it cannot be "restricted to Avana"; for this Broad→Novartis comparison the KY content would not break independence, but keep the discovery Broad-only.)
 - **Replication:** `demeter2` `D2_DRIVE_gene_dep_scores.csv` + `RNAseq_lRPKM_data.csv` (117.7 MB).
 - **Endpoint / test:** fraction of pairs with concordant Spearman sign and p < 0.05; permutation null by shuffling
   gene labels within lineage.
@@ -159,7 +162,9 @@ blank 993).
 - **Endpoint / test:** replication rate (Wilson CI) per replication set; compound matching by InChI/name fixed in
   stage 1; response metric harmonised as AUC over the shared concentration range (pre-specified).
 - **Confounders:** different concentration ranges and assays (CellTiter-Glo vs others), compound identity/salt forms,
-  lineage, growth rate.
+  lineage, growth rate; the same cell lines recur in GDSC2, CTRPv2 and gCSI (a replication of the assay, not of the
+  biological sample; report overlap), and genomic biomarker calls must come from each set's own source or the shared
+  annotation must be stated.
 - **Difficulty:** medium (R needed for PSets). **Compute:** ~6 CPU-h, 32 GB.
 
 ### S07 — Do PRISM (pooled, barcoded) and GDSC2 (arrayed) agree on the same compounds? (replication)
@@ -242,8 +247,9 @@ blank 993).
 - **Hypothesis:** HR per SD of score > 1 in ER+ disease.
 - **Discovery:** `tcga-pca` `EBPlusPlusAdjustPANCAN_IlluminaHiSeq_RNASeqV2.geneExp.tsv` (uuid
   3586c0da-64d0-4b74-a449-5ff4d9136611, 1,882,540,959 bytes), `TCGA-CDR-SupplementalTableS1.xlsx` (uuid
-  1b5f413e-a8d1-4d10-92eb-7c4ae739ed81, 2,945,129 bytes). ER status from cBioPortal `brca_tcga_pan_can_atlas_2018`
-  clinical attributes (attribute name unverified).
+  1b5f413e-a8d1-4d10-92eb-7c4ae739ed81, 2,945,129 bytes). ER status from `clinical_PANCAN_patient_with_followup.tsv` (uuid
+  0fc78496-818b-4896-bd83-52db1f533c5c) column `breast_carcinoma_estrogen_receptor_status` (cBioPortal
+  `brca_tcga_pan_can_atlas_2018` has no ER attribute; the legacy study `brca_tcga` has `ER_STATUS_BY_IHC`).
 - **Replication:** `cbio` study `brca_metabric` (2,509 samples; profiles `brca_metabric_mrna`,
   `brca_metabric_mrna_median_all_sample_Zscores`; attributes include `ER_STATUS`, `OS_MONTHS`, `OS_STATUS`,
   `TUMOR_SIZE`, `LYMPH_NODES_EXAMINED_POSITIVE`, `AGE_AT_DIAGNOSIS`); `geo` GSE96058 (3,409 samples;
@@ -299,30 +305,36 @@ blank 993).
   `GSE39582_series_matrix.txt.gz` 164 MB; characteristics `rfs.event`, `rfs.delay`, `tnm.stage`, `mmr.status`,
   `chemotherapy.adjuvant`). Purity for GSE39582 must be estimated from expression (method fixed in stage 1, e.g. an
   ESTIMATE-like stromal score; no genomic purity is available).
+- **Circularity warning:** GSE39582 *is* the CIT cohort of Marisa 2013 (its `cit.molecularsubtype` field), where the
+  C4 "mesenchymal" subtype was defined, and was among the datasets used to build the CMS classifier (unverified
+  here). The score must therefore be fixed from TCGA or from a gene set not derived from GSE39582; never the CIT
+  centroids or the CMS classifier.
 - **Endpoint / test:** ratio of adjusted to unadjusted log-HR with bootstrap CI.
 - **Confounders:** purity measured differently in the two cohorts (a real limitation: say so), stage, MMR status,
   adjuvant chemotherapy.
 - **Difficulty:** medium. **Compute:** ~2 CPU-h, 16 GB.
 
-### S15 — Tobacco signature SBS4 and smoking history: PCAWG (ICGC part) → TCGA (calibration)
+### S15 — Tobacco signature SBS4 and smoking history: TCGA lung → CPTAC-3 lung (calibration)
 
-- **Question:** Is SBS4 activity higher in smokers than never-smokers among lung tumours, in non-TCGA PCAWG donors and
-  in TCGA exomes, with signatures re-fitted by the same pre-registered tool?
+- **Question:** Is SBS4 activity higher in smokers than never-smokers among lung tumours, in TCGA exomes and in the
+  independent CPTAC-3 lung exomes, with signatures re-fitted by the same pre-registered tool?
 - **Why:** Alexandrov et al. 2016, *Mutational signatures associated with tobacco smoking in human cancer*, Science,
   doi:10.1126/science.aag0299 (PMID 27811275). Alexandrov et al. 2020, *The repertoire of mutational signatures in
   human cancer*, Nature, doi:10.1038/s41586-020-1943-3 (PMID 32025018): signature activities associated with exposures
   and repair defects; many signatures of unknown cause.
-- **Discovery:** `pcawg-open` `PCAWG/consensus_snv_indel/final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz`
-  (925 MB; README: ICGC portion open, TCGA portion controlled), `PCAWG/clinical_and_histology/pcawg_donor_clinical_August2016_v9.xlsx`
-  (smoking field unverified), `pcawg_specimen_histology_August2016_v9.xlsx`.
-- **Replication:** `tcga-pca` MC3 public MAF + `clinical_PANCAN_patient_with_followup.tsv` (uuid
-  0fc78496-818b-4896-bd83-52db1f533c5c; tobacco field unverified). Exclude any TCGA donor appearing in PCAWG
-  (`PCAWG/data_releases/latest/pcawg_sample_sheet.tsv` lists donors; use only published identifiers).
-- **Endpoint / test:** ratio of median SBS4 mutations, smokers vs never-smokers, Mann–Whitney; WGS vs WES burden
-  normalised per Mb of callable territory (pre-specified).
-- **Confounders:** WGS vs WES, signature-fitting tool and reference set version (pin SigProfilerAssignment version and
-  COSMIC reference: the COSMIC signature *definitions* licence must be checked; PCAWG's own published signature
-  matrices in `PCAWG/mutational_signatures/Signatures/` are an open alternative), self-reported smoking.
+- **Correction (second verifier, 2026-12-11):** the first draft used "non-TCGA PCAWG lung donors" as discovery; there
+  are none (PCAWG's only lung projects, LUAD-US and LUSC-US, are TCGA, and their consensus calls are controlled).
+- **Discovery:** `tcga-pca` MC3 public MAF + `clinical_PANCAN_patient_with_followup.tsv` (uuid
+  0fc78496-818b-4896-bd83-52db1f533c5c, 18,633,685 bytes; columns `tobacco_smoking_history`,
+  `number_pack_years_smoked`), LUAD + LUSC.
+- **Replication:** `cptac3` lung (LUAD + LSCC; 339 cases; open WXS masked somatic MAFs; smoking from GDC
+  `exposures.tobacco_smoking_status`). Different collection, different caller (GDC pipeline vs MC3): state both.
+- **Endpoint / test:** ratio of median SBS4 mutations per Mb, smokers vs lifelong never-smokers, Mann–Whitney; callable
+  territory per assay pre-specified.
+- **Confounders:** histology (LUAD vs LSCC: stratify), exome capture kit and caller, signature-fitting tool and
+  reference set version (pin SigProfilerAssignment version and COSMIC reference: the COSMIC signature *definitions*
+  licence must be checked; PCAWG's own published signature matrices in `PCAWG/mutational_signatures/Signatures/` are an
+  open alternative), self-reported smoking, low exome mutation counts in never-smokers.
 - **Difficulty:** medium. **Compute:** ~10 CPU-h, 32 GB (MAF parsing + refitting).
 
 ### S16 — APOBEC mutagenesis: APOBEC3A or APOBEC3B expression? (replication)
@@ -333,14 +345,17 @@ blank 993).
   cervical, breast, head and neck, lung cancers. Chan et al. 2015, Nat Genet, doi:10.1038/ng.3378 (PMID 26258849):
   APOBEC3A-like samples have over tenfold more APOBEC-signature mutations than APOBEC3B-like samples.
 - **Hypothesis:** partial correlation with A3A expression > with A3B (pre-registered difference test).
-- **Discovery:** `pcawg-open` `PCAWG/mutational_signatures/Signatures_in_Samples/...` activity files (e.g.
-  `SA_Full_PCAWG_Attributions/SignatureAnalyzer_SNV.activity.FULL_SET.031918.txt`, 779 KB) restricted to non-TCGA
-  donors, and `PCAWG/drivers/expression/tophat_star_fpkm_uq.v2_aliquot_gl_ncg.tsv.gz` (589 MB).
-- **Replication:** `tcga-pca` MC3 MAF (re-fit signatures) + EB++ expression + ABSOLUTE purity, TCGA-only donors.
+- **Correction (second verifier, 2026-12-11):** the first draft used PCAWG non-TCGA donors as discovery. The PCAWG
+  expression matrix header has 584 non-TCGA aliquots, all from CLLE-ES, ESAD-UK, LIRI-JP, MALY-DE, OV-AU, PACA-AU and
+  RECA-EU, none an APOBEC-rich type: hopelessly underpowered. Replaced by CPTAC-3.
+- **Discovery:** `tcga-pca` MC3 MAF (re-fit signatures) + EB++ expression + ABSOLUTE purity, APOBEC-rich types.
+- **Replication:** `cptac3` open WXS masked somatic MAFs + RNA-seq expression for lung, head-and-neck and uterine
+  cases (types and counts fixed in stage 1); purity estimated from expression (method fixed in stage 1; no ABSOLUTE).
 - **Endpoint / test:** difference of partial Spearman ρ (A3A vs A3B) with bootstrap CI, within cancer type, pooled by
   meta-analysis.
 - **Confounders:** A3A is expressed by myeloid cells (immune infiltration!), A3A/A3B probe/read cross-mapping
-  (high sequence similarity), the A3B deletion polymorphism (germline: not available openly — a limit), cancer type.
+  (high sequence similarity; GDC STAR counts drop multi-mapped reads), the A3B deletion polymorphism (germline: not
+  available openly — a limit), cancer type, purity measured differently in the two cohorts.
 - **Difficulty:** hard. **Compute:** ~15 CPU-h, 32 GB.
 
 ### S17 — Whole-genome doubling, TP53 and outcome: TCGA → PCAWG (calibration + replication)
@@ -352,7 +367,8 @@ blank 993).
   clinical factors (MSK-IMPACT cohort).
 - **Discovery:** `tcga-pca` `TCGA_mastercalls.abs_tables_JSedit.fixed.txt` (ploidy/genome doublings), MC3 MAF, CDR.
 - **Replication:** `pcawg-open` `PCAWG/evolution_and_heterogeneity/2018-07-24-wgdMrcaTiming.txt` (518 KB),
-  consensus MAF (ICGC part), `pcawg_donor_clinical_August2016_v9.xlsx`; non-TCGA donors only.
+  consensus MAF (ICGC part), `pcawg_donor_clinical_August2016_v9.xlsx` (survival) and
+  `pcawg_specimen_histology_August2016_v9.xlsx` (`tumour_stage`, coded differently per project); non-TCGA donors only.
 - **Endpoint / test:** odds ratio WGD~TP53 (Mantel–Haenszel across types); stratified Cox HR for WGD.
 - **Confounders:** cancer type, purity (ABSOLUTE ploidy calls depend on it), stage, different WGD callers in the two
   sources (state it).
@@ -423,8 +439,8 @@ blank 993).
 | S12 | calibration | TCGA → GSE72094 | easy | <1 |
 | S13 | replication | TCGA → GSE31210, GSE72094 | easy–med | 1 |
 | S14 | new | TCGA → GSE39582 | med | 2 |
-| S15 | calibration | PCAWG-ICGC → TCGA | med | 10 |
-| S16 | replication | PCAWG-ICGC → TCGA | hard | 15 |
+| S15 | calibration | TCGA lung → CPTAC-3 lung | med | 10 |
+| S16 | replication | TCGA → CPTAC-3 | hard | 15 |
 | S17 | calib.+repl. | TCGA → PCAWG-ICGC | med | 3 |
 | S18 | replication | TCGA → MSK-IMPACT | med | 4 |
 | S19 | calibration | Sanger raw → Broad raw | med | 8 |
@@ -434,3 +450,31 @@ Before pre-registering any starter, the Scout re-opens each file (releases chang
 on 2025-09-30 and 26Q1 on 2026-04-01, and the portal advertises 26Q3, but the newest DepMap release found on figshare
 on 2026-12-11 is 24Q4; the portal's download API answered with a bot-verification page to scripts) and writes the
 exact bytes into `DATA.lock`.
+
+## Verification (second agent, 2026-12-12)
+
+Adversarial re-check, run on 2026-12-11/12 with metadata calls only (figshare, Zenodo, GDC, cBioPortal, NCBI E-utilities
+and GEO FTP listings, HTTP HEAD, zip central directories read by range request, S3 listings; no large download, no
+controlled data).
+
+- **Confirmed:** all 37 PMIDs resolve to the cited title, journal, year and DOI, and the abstracts read support the
+  one-line claims (spot-read: Tsherniak 82%, Okayama group A, Gonçalves 2022, Chan 2015, Alexandrov 2016). All
+  figshare sizes/md5 quoted (DepMap 24Q4 73 files / 30.8 GB, CC BY 4.0; DEMETER2 DRIVE files; PRISM 20Q2/24Q2), Zenodo
+  CTRPv2/gCSI sizes and md5, CCLE proteomics 30,916,232 bytes, every Sanger CMP file size quoted, the zip contents of
+  `Project_score_raw_counts.zip` (1,125 entries), `Project_Score2_..._combined` (4 combined Sanger+Broad matrices),
+  `Proteomics_20250211.zip` and the organoid scores, `model_list_20261013.csv` counts (2,292; 2,010/282; MSS 1,200,
+  MSI 99, blank 993), the GDC PanCanAtlas uuids and byte sizes, GEO sample counts, file sizes and characteristics
+  fields, cBioPortal 556 studies, `brca_metabric` (2,509) and `msk_impact_2017` (10,945). The DepMap README confirms
+  `Project-Score-KY` in the joint Chronos fit and MSIsensor2 for `MSIScore`.
+- **Fixed:** S15 had no discovery data (PCAWG has no non-TCGA lung donors) → TCGA lung → CPTAC-3 lung. S16's
+  non-TCGA PCAWG expression contains no APOBEC-rich tumour types → TCGA → CPTAC-3. S11's ER source (the PanCanAtlas
+  BRCA study on cBioPortal has no ER attribute). S05 (`CRISPRGeneEffect.csv` cannot be restricted to Avana). S14
+  circularity (GSE39582 is the cohort that defined the CIT mesenchymal subtype). S06 shared cell lines. S17 stage source.
+- **Independence, checked per starter:** Broad↔Sanger CRISPR starters are non-circular only as written (Avana-only
+  discovery, Sanger raw counts; never `CRISPRGeneEffect.csv`/`ScreenGeneEffect.csv` KY rows or the combined Project
+  Score 2 file) and share cell lines (stated). DRIVE replications share CCLE annotation (stated in S02, S05). S12 is a
+  calibration on the hypothesis' own cohort (stated). CPTAC-3 has no TCGA case ids (GDC query, 0 `TCGA*` submitter ids
+  among 1,866 cases). No starter needs controlled data.
+- **Still unverified:** organoid screen count (S10), CMS-classifier training membership of GSE39582 (S14), column names
+  inside undownloaded files, and the newer DepMap releases (figshare search still shows 24Q4 as newest; the portal API
+  still answers with a "DepMap — Verification" page).

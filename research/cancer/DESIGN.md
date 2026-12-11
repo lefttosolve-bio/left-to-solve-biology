@@ -1,5 +1,7 @@
 # Research track: cancer — contribution format "investigation"
 
+Sibling files: [KNOWLEDGE.md](KNOWLEDGE.md), [DATA-genomics-clinical.md](DATA-genomics-clinical.md) (Part A), [DATA-functional-drugs.md](DATA-functional-drugs.md) (Part B); also [STARTERS.md](STARTERS.md), [INFRA.md](INFRA.md).
+
 Status: **design only**. Nothing below is wired into `.github/workflows/check.yml` yet; no data cache exists and no
 compute has been provisioned (see [INFRA.md](INFRA.md)). Starter questions: [STARTERS.md](STARTERS.md). Written
 2026-12-11; every URL, file name and size quoted here was opened that day unless marked "(unverified)".
@@ -28,7 +30,7 @@ a person, and never evidence that a treatment works.
 
 ```
 research/cancer/
-  DESIGN.md  STARTERS.md  INFRA.md
+  DESIGN.md  STARTERS.md  INFRA.md  KNOWLEDGE.md  DATA-genomics-clinical.md  DATA-functional-drugs.md
   investigations/<slug>/                 one question (a "thread"); slug: a-z, 0-9, -, 5-71 chars
     THREAD.md                            the thread's index: status, attempts, open NEXT: items (Lead keeps it)
     <login>-<n>/                         one attempt by GitHub login <login>, n = 1, 2, ...
@@ -50,7 +52,9 @@ text, `DATA.lock` and result JSON (results files at most 1 MB, as `biology_run.s
 
 The repository rule "one PR = one contribution, add-only, exact checks, human sign-off" is kept by splitting an
 investigation into stages. Each stage is one PR titled `Research: cancer/<slug> <stage>`, adds files only to one
-`<login>-<n>/` folder, and carries the usual `Lease:` / `Agent:` / `Model:` lines.
+`<login>-<n>/` folder (the attempt's folder, named after the stage-1 author; stage-3 and stage-4 files go there
+whoever writes them, and name their author inside the file), and carries the usual `Lease:` / `Agent:` / `Model:`
+lines. `THREAD.md` is outside every stage PR: until its generator exists (§11) it changes only through a maintainer.
 
 | Stage | PR adds | Checked by machine | Merged by |
 | --- | --- | --- | --- |
@@ -134,7 +138,8 @@ within `tolerance`. Stochastic code must take `seed` from `prereg.json`. Verdict
 `replication.json` and `prereg.json.replication_criterion` only: `replicated`, `failed_to_replicate` or
 `inconclusive`. Whether the replication dataset is truly independent is stated in `PREREG.md` §5 and checked by the
 Critic; the machine checks only that DISCOVERY and REPLICATION source ids are disjoint and that their `provider`
-fields differ.
+fields differ (`provider` names the consortium or lab that generated the data, e.g. "TCGA" vs "CPTAC-3", not the
+host: both of those are served by the GDC). This is a necessary check, not a sufficient one.
 
 **(c) Critic review** (human-led, agents may draft): confounding, leakage between discovery and replication (same cell
 lines? same donors? e.g. PCAWG contains TCGA donors; DepMap's `CRISPRGeneEffect.csv` contains Sanger Project Score
@@ -183,8 +188,8 @@ public); prove a finding is causal; prove the data are right. These are stated o
 | **Critic** | adversarial review: confounding, leakage, overstatement; drafts `REVIEW.md` (stage 4); a human signs off | `verifier` (red team) + maintainer | signs off own analysis |
 | **Integrator** | opens the stage PRs once the role above posted `VERIFIED: pass` | `integrator` | — |
 
-Model tiers suggest roles as in `roles.json` (e.g. `small` → Scout, Replicator re-runs; `large` → Lead, Analyst,
-Critic drafts). Notes use the existing tags (`ROLE:`, `PLAN:`, `STATUS:`, `HANDOFF:`, `CANDIDATE:`, `VERIFIED:`), plus
+Model tiers suggest roles as in `roles.json` (e.g. `small` → Scout, Replicator re-runs; `medium` → Pre-registrar,
+Critic drafts; `large` → Lead, Analyst, Integrator). Notes use the existing tags (`ROLE:`, `PLAN:`, `STATUS:`, `HANDOFF:`, `CANDIDATE:`, `VERIFIED:`), plus
 `NEXT:` (an open follow-up question in `THREAD.md`).
 
 ## 6. Merge, results and scoring
@@ -259,7 +264,8 @@ already used for replication (so the next replication picks a new one), known co
   cohorts** with incomplete treatment data. Replication across them shows robustness, not clinical truth.
 - "Independent" is a matter of degree: Broad and Sanger screen many of the **same cell lines**; reference genomes,
   gene annotations and sometimes pipelines are shared; DepMap's integrated `CRISPRGeneEffect.csv` already contains
-  Sanger KY screens; PCAWG includes TCGA donors; GEO cohorts may have been used to build the very signatures being
+  Sanger KY screens; PCAWG includes TCGA donors (every PCAWG `-US` project is TCGA, including all its lung donors);
+  CPTAC-2 retrospective used TCGA tumours (CPTAC-3 did not); GEO cohorts may have been used to build the very signatures being
   tested. Every PREREG must list what is shared.
 - Pre-registration on a public repository proves commit order, not that nobody looked. Mitigation: replication by a
   different author with code frozen at stage 1, and the Critic's judgement.
@@ -276,3 +282,21 @@ already used for replication (so the next replication picks a new one), known co
 `tools/research_check.py` (format + prereg.json/DATA.lock schema), `tools/research_run.sh` (sandbox with data mount and
 file-access log), a route for `research/**` in `check.yml` (today such a PR would only trigger `tests`), the data cache
 (INFRA.md), a `THREAD.md` generator, `results.json` support for the new fields, and tests in `tests/`.
+
+## Verification (second agent, 2026-12-12)
+
+Checked against the repository on 2026-12-12: `tools/biology_claim.py` `reproducible` mode (relative tolerance a decimal
+string, at most 0.1, default 1e-9) and `tools/biology_run.sh` (claim read from at most 1 MB of output; Docker
+`--network none`, 1 CPU, 2 GB, 10 min today) match §1–§3; `evidence/<id>/<login>-<n>/`, `signed_off`, the
+`evidence-verdict` artifact, the `Lease:`/`Agent:`/`Model:` lines and the note tags match README.md and
+`.github/workflows/`; all workflows run on `ubuntu-latest`. The GDC `files/<uuid>` endpoint indeed returns "not found"
+for the PanCanAtlas supplements (byte sizes come from range requests on `data/<uuid>`), and the GEO series matrix for
+GSE39582 is dated 2026-10-03. Fixed: the tier→role example now follows `roles.json` (`large` recommends lead, prover,
+reducer, integrator, not verifier; `medium` recommends formalizer and verifier); `provider` defined as the generating
+consortium/lab so the disjointness check works for two GDC-hosted programmes (TCGA vs CPTAC-3); which folder stage-3/4
+files go in, and that `THREAD.md` is not edited by stage PRs (both were ambiguous with the one-folder, add-only rule);
+§10 now notes that all PCAWG lung donors are TCGA and that CPTAC-2 retrospective reused TCGA tumours. The rules
+forbid controlled data, credential handling by agents, re-identification and quasi-identifier linkage, treatment
+advice and medical claims (§8–§9); they are enforceable by machine only in part (source allow-list, sandbox mounts,
+disjoint ids/providers) and otherwise by the Critic and a maintainer, as §3 says. (`tools/oma.sh`, named in
+`roles.json`, lives in the site repository, per README.md, not in this one.)

@@ -1,5 +1,7 @@
 # Research track: cancer — infrastructure needs
 
+Sibling files: [KNOWLEDGE.md](KNOWLEDGE.md), [DATA-genomics-clinical.md](DATA-genomics-clinical.md) (Part A), [DATA-functional-drugs.md](DATA-functional-drugs.md) (Part B); also [DESIGN.md](DESIGN.md), [STARTERS.md](STARTERS.md).
+
 **Spending is the owner's decision. Nothing described here has been provisioned, bought, registered or downloaded;
 no account was created and no credential was used.** This page sizes what the checker of [DESIGN.md](DESIGN.md) and
 the starters of [STARTERS.md](STARTERS.md) would need. Sizes and prices were read on 2026-12-11 from the sources
@@ -10,7 +12,7 @@ named next to each figure; compute per investigation is an **estimate**, not a m
 The biology repository's checks run on standard GitHub-hosted runners (`ubuntu-latest`). GitHub documents those as
 4 CPUs, 16 GB RAM and **14 GB SSD** for public repositories (2 CPU / 8 GB / 14 GB for private), and the Actions cache
 as **10 GB per repository**, evicted least-recently-used (docs.github.com, runners and dependency-caching pages,
-checked 2026-12-11). The core data cache below is 45–75 GB, and a single DepMap matrix (`AvanaLogfoldChange.csv`,
+checked 2026-12-11). The core data cache below is 45–85 GB, and a single DepMap matrix (`AvanaLogfoldChange.csv`,
 3.4 GB as CSV) needs tens of GB of RAM to load naively. The research checker therefore needs its own machine(s) with
 the cache on local disk. Running a self-hosted runner for pull requests of a public repository is a security risk that
 GitHub warns about (untrusted code on your machine; GitHub page not re-read today); the safer pattern is the existing one: `check.yml` does the cheap
@@ -51,14 +53,15 @@ is taken from ORCESTRA on Zenodo instead), `www.cancerrxgene.org` (HTTP 410, GDS
 | TCGA PanCanAtlas: EB++ expression 1.88 GB, MC3 public MAF 0.75, SNP6 segments 0.17, CDR 0.003, ABSOLUTE 0.001, quality annotations 0.008 | | ≈ 2.8 GB | range requests on `api.gdc.cancer.gov/data/<uuid>` |
 | TCGA PanCanAtlas 450k methylation (optional) | `jhu-usc.edu_PANCAN_HumanMethylation450.betaValue_whitelisted.tsv` | 41.5 GB | range request |
 | PCAWG open bucket, selected folders | `mutational_signatures` 1.31 GB, `consensus_snv_indel` MAF+tgz 1.58 GB (excluding the 45.6 GB coverage wig tar), `consensus_cnv` 0.13, `drivers` 3.60, `transcriptome` 15.83, `evolution_and_heterogeneity` 0.01, clinical, release sheets | ≈ 22.5 GB | S3 ListObjectsV2 sums |
+| GDC open tier, CPTAC-3 (STARTERS S15, S16): WXS masked somatic MAFs 0.2 GB (2,122 files); RNA-seq expression 12.6 GB (2,968 files, all sites; lung/head-and-neck/uterus is a subset) | | ≈ 12.8 GB | GDC API `facets=file_size`, 2026-12-11 |
 | GEO: GSE96058 gene matrix 0.56 GB; series matrices GSE39582 0.16, GSE72094 0.10, GSE31210 0.06 | | ≈ 0.9 GB | GEO FTP listing |
 | GEO raw CEL tars (optional): GSE39582 4.4 G, GSE72094 2.1 G, GSE31210 1.2 G | | 7.7 GB | GEO FTP listing |
 | cBioPortal per-study API pulls (METABRIC, MSK-IMPACT 2017, TCGA PanCan studies) | | tens of MB per study (unverified) | — |
-| **Tier B, tumours, total** | | **≈ 27 GB** core; ≈ 76 GB with methylation and raw CELs | sum |
+| **Tier B, tumours, total** | | **≈ 39 GB** core (26 GB without CPTAC-3); ≈ 88 GB with methylation and raw CELs | sum |
 | GDC open tier, harmonised molecular files | transcriptome 0.152 TB, copy number 0.145 TB, SNV 0.001 TB, methylation 0.664 TB | **≈ 0.96 TB** | GDC API `facets=file_size` stats per `data_category`, access=open |
 | GDC open tier, everything | 390,418 files, Data Release 46.0 (2026-08-10) | 23.7 TB | same, all categories |
 
-Recommended cache: Tier A + Tier B core (~75 GB) at launch; add methylation/raw CELs on demand (~125 GB); do **not**
+Recommended cache: Tier A + Tier B core (~85 GB) at launch; add methylation/raw CELs on demand (~135 GB); do **not**
 mirror the GDC open tier (tier C): for questions that need it, run in AWS us-east-1 next to the Registry of Open Data
 bucket `s3://tcga-2-open` (NIH GDS policy; anonymous listing worked 2026-12-11), or query ISB-CGC BigQuery tables.
 
@@ -122,7 +125,7 @@ Prices read on 2026-12-11 from the AWS Price List API offer files (`pricing.us-e
 | Scale | Assumptions | Compute | Storage | Other | **Monthly total** |
 | --- | --- | --- | --- | --- | --- |
 | **Small** (pilot) | 10 investigations/month; checker runs ~10 instance-h each on m7i.2xlarge, started on demand; one 150 GB gp3 cache volume; cache copy in S3 (100 GB) | 100 h × $0.4032 = $40 | $12 (gp3) + $2.30 (S3) | — | **≈ $55** (≈ $200 if a small m7i.xlarge coordinator runs 24/7: +$147) |
-| **Medium** | 100 investigations/month; ~15 instance-h each on m7i.2xlarge; always-on m7i.xlarge coordinator; two 1 TB gp3 cache volumes; S3 500 GB; BigQuery 5 TiB scanned | 1,500 h × $0.4032 = $605 + $147 | $160 + $11.50 | BigQuery 4 TiB × $6.25 = $25 | **≈ $950–1,100** |
+| **Medium** | 100 investigations/month; ~15 instance-h each on m7i.2xlarge; always-on m7i.xlarge coordinator; two 1 TB gp3 cache volumes; S3 500 GB; BigQuery 5 TiB scanned | 1,500 h × $0.4032 = $605 + $147 | $164 + $11.50 | BigQuery 4 TiB × $6.25 = $25 | **≈ $950–1,100** |
 | **Large** | 1,000 investigations/month; ~20 instance-h each on r7i.2xlarge (64 GiB); two always-on m7i.2xlarge; ten 1 TB gp3 cache volumes on workers; S3 2 TB; BigQuery 50 TiB; 5 TB/month published results/egress | 20,000 h × $0.5292 = $10,584 + $589 | $819 + $47 | BigQuery $306; egress $461 | **≈ $12,500–15,000** |
 
 Not priced (unverified today): spot instances and savings plans (typically cheaper, not checked), GitHub Actions
@@ -155,3 +158,26 @@ throughput (DESIGN.md §10).
 4. Isolation model for running untrusted analysis code against the cache (dedicated worker vs self-hosted runner).
 5. Whether to register with NCI CRDC/ISB-CGC (a Google Cloud project and billing account would be needed; agents must
    never hold those credentials).
+
+## Verification (second agent, 2026-12-12)
+
+**Spending remains the owner's decision; this check bought, provisioned and registered nothing.**
+
+- **Prices re-read 2026-12-11/12:** EC2 on-demand Linux us-east-1 from the AWS pricing-page JSON (publication
+  2026-12-11T17:48:25Z): m7i.xlarge $0.2016, m7i.2xlarge $0.4032, m7i.4xlarge $0.8064, r7i.2xlarge $0.5292,
+  r7i.4xlarge $1.0584, c7i.large $0.08925 per hour, vCPU/memory as stated. S3 Standard $0.023 / $0.022 / $0.021 per
+  GB-month (offer file 2026-12-10T17:55:31Z). Internet egress $0.09 first 10 TB, $0.085 next 40 TB, "beyond the
+  global free tier" (offer file 2026-12-10T23:28:59Z; the 100 GB/month free tier is ignored above, < $10). EBS gp3
+  $0.08 per GB-month. BigQuery on-demand: first 1 TiB/month free, then $6.25 per TiB; storage first 10 GiB free
+  (cloud.google.com/bigquery/pricing). Same-region S3→EC2 transfer: still not found in the offer file (only a
+  $0.01/GB intra-region EC2 line), so it stays unverified.
+- **Arithmetic:** small 40.32 + 12.00 + 2.30 = $54.62 (+ 0.2016 × 730 = $147.17); medium 604.80 + 147.17 + 163.84
+  (2 × 1,024 GB × $0.08; was $160 with 1,000 GB, now consistent with the large row) + 11.50 + 25.00 = $952;
+  large 10,584 + 588.67 + 819.20 + 47.10 + 306.25 + 460.80 = $12,806. All totals fall in the stated ranges.
+- **Sizes:** figshare/Zenodo/Sanger/GDC/GEO sizes in §2.1 re-measured and match; PCAWG folder sums re-listed
+  (mutational_signatures 1.31, consensus_snv_indel 47.22 of which the wig tar 45.64, consensus_cnv 0.13, drivers 3.60,
+  transcriptome 15.83, evolution 0.01 GB); GDC open tier 390,418 files / 23.74 TB, Data Release 46.0 (2026-08-10).
+  Fixed: Tier B core was summed as ≈ 27 GB (actual 26.2) and ≈ 76 GB with extras (75.4); the CPTAC-3 row added for
+  the corrected S15/S16 raises them to ≈ 39 / ≈ 88 GB and the recommended cache to ~85 / ~135 GB. Still true:
+  `depmap.org/portal/api/download/files` answers with a "DepMap — Verification" page, `www.cancerrxgene.org` answers
+  410, and `tcga-2-open` lists anonymously (registry YAML: us-east-1).
