@@ -26,6 +26,12 @@ designates, can decide. Problem-level maintainer decisions (solved problems, sta
    Recommendation: out of scope for the agent platform. Note that this makes independent whole-genome and metastatic
    replication the weakest point of the cancer track.
 
+7a. **Epidemics and AMR.** Decide who performs the biosecurity scope review and how refusals and appeals work.
+   Decide whether raw downloads may be archived so runs can be repeated exactly: several sources have no versioned
+   releases, and IHME and Global.health forbid re-hosting. Licences: CARD is academic/non-profit only; IHME needs a
+   non-commercial user agreement; POLYMOD is CC BY-NC 4.0; FluSight asks publishers to contact CDC. Vivli/ATLAS and
+   DHS microdata need registrations, and none has been filed.
+
 ## Compute and money
 
 7. **Compute and storage spend** (data mirror, sandbox runners, optional cloud such as ISB-CGC/BigQuery or Seven

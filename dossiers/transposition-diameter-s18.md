@@ -59,14 +59,14 @@ is $TD(18)=10$; $TD(18)=11$ would be the first $n\ge13$ exceeding the lower-boun
 
 | tag | authors | title | year | venue | link | what I checked |
 |---|---|---|---|---|---|---|
-| R1 | L. A. G. Silva, L. A. B. Kowada, N. R. Rocco, M. E. M. T. Walter | Twisted Bracelets for Sorting by Transpositions: the Transposition Diameter of S_16 | 2026 (v3 3 Oct) | arXiv:2609.17493 | https://arxiv.org/abs/2609.17493 | abstract; intro history; Thm 41, Cor. 42–43; conclusion sentence on TD(18); bibliography entries; hardware/timings |
+| R1 | L. A. G. Silva, L. A. B. Kowada, N. R. Rocco, M. E. M. T. Walter | Twisted Bracelets for Sorting by Transpositions: the Transposition Diameter of S_16 | 2026 (v3 3 Oct) | arXiv:2609.17493 | https://arxiv.org/abs/2609.17493 | abstract; intro history; Thm 7.5, Cor. 7.6–7.7 (PDF v3 numbering); conclusion sentence on TD(18); bibliography entries; hardware/timings (paper: certificate ≈ 92 GB) |
 | R2 | same | td16: GPU-assisted proof of the transposition diameter of S16 | 2026 | GitHub | https://github.com/luizaugustogarcia/td16 | README: Java 21 + Maven, CUDA JNI emitter, CPU checker, RocksDB certificate (~90 GB), Apache-2.0, no mention of n=18 |
 | R3 | A. Korchmaros | Combinatorial properties of block transpositions on symmetric groups | 2015 | PhD thesis; arXiv:1504.02157 | https://arxiv.org/abs/1504.02157 | title/author/date only; TD(17)=10 via R1 |
-| R4 | H. Eriksson, K. Eriksson, J. Karlander, L. Svensson, J. Wästlund | Sorting a bridge hand | 2001 | Discrete Math. 241(1–3), 289–300 | ⚠️ not opened; content via R1 |
-| R5 | I. Elias, T. Hartman | A 1.375-approximation algorithm for sorting by transpositions | 2006 | IEEE/ACM TCBB 3(4), 369–379 | ⚠️ not opened; lower bound via R1 |
-| R6 | L. F. I. Cunha, L. A. B. Kowada, R. A. Hausen, C. M. H. de Figueiredo | Advancing the transposition distance and diameter through lonely permutations | 2013 | SIAM J. Discrete Math. 27(4), 1682–1709 | ⚠️ not opened; via R1 |
-| R7 | L. Lu, Y. Yang | A lower bound on the transposition diameter | 2010 | SIAM J. Discrete Math. 24(4), 1242–1249; doi:10.1137/080741860 | ⚠️ not opened; refuted claim, via R1 |
-| R8 | J. Meidanis, M. E. M. T. Walter, Z. Dias | Transposition distance between a permutation and its reverse | 1997 | Proc. 4th South American Workshop on String Processing, 70–79 | ⚠️ not opened; via R1 |
+| R4 | H. Eriksson, K. Eriksson, J. Karlander, L. Svensson, J. Wästlund | Sorting a bridge hand | 2001 | Discrete Math. 241(1–3), 289–300 | doi:10.1016/S0012-365X(01)00150-9 | bibliographic data confirmed via Crossref (second agent); ⚠️ content via R1 |
+| R5 | I. Elias, T. Hartman | A 1.375-approximation algorithm for sorting by transpositions | 2006 | IEEE/ACM TCBB 3(4), 369–379 | doi:10.1109/TCBB.2006.44 | bibliographic data confirmed via Crossref (second agent); ⚠️ lower bound via R1 |
+| R6 | L. F. I. Cunha, L. A. B. Kowada, R. A. Hausen, C. M. H. de Figueiredo | Advancing the transposition distance and diameter through lonely permutations | 2013 | SIAM J. Discrete Math. 27(4), 1682–1709 | doi:10.1137/120899753 | bibliographic data confirmed via Crossref (second agent); ⚠️ content via R1 |
+| R7 | L. Lu, Y. Yang | A lower bound on the transposition diameter | 2010 | SIAM J. Discrete Math. 24(4), 1242–1249 | doi:10.1137/080741860 | bibliographic data confirmed via Crossref (second agent); ⚠️ refuted claim, via R1 |
+| R8 | J. Meidanis, M. E. M. T. Walter, Z. Dias | Transposition distance between a permutation and its reverse | 1997 | Proc. 4th South American Workshop on String Processing, 70–79 | — | bibliographic data confirmed via Crossref (second agent); ⚠️ content via R1 |
 
 ## 4. Methods tried in the literature, and why they stall
 
@@ -135,3 +135,12 @@ is $TD(18)=10$; $TD(18)=11$ would be the first $n\ge13$ exceeding the lower-boun
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 8 of 8 confirmed. R1, R3: arXiv API. R1: PDF v3. R2: GitHub README. R4–R8: Crossref.
+  - R1 PDF: Eriksson et al. history (TD(11) = 6, TD(12) = 7, five torically inequivalent 13-permutations); the Meidanis–Walter–Dias and Elias–Hartman lower bounds; Korchmaros's TD(17) = 10; the Lu–Yang refutation by Cunha et al.; Theorem 7.5 TD(16) = 9; Corollary 7.6 TD(19) = 11; Corollary 7.7; the sentence "only TD(18) remains undetermined"; the hardware and timings (≈ 92 GB in the paper, ≈ 90 GB in the README).
+- Corrections:
+  - The theorem numbers in the R3 table row (formerly "Thm 41, Cor. 42–43") changed to the PDF v3 numbering 7.5 / 7.6–7.7.
+  - The R4–R8 rows had five cells instead of seven; they are now completed with DOIs and the Crossref confirmation.
+- Numeric claims spot-checked: ⌊(2·18−2)/3⌋ = 11; ⌊19/2⌋+1 = 10; 18!/16! = 306; Bafna–Pevzner bound (19−1)/2 = 9 for c_odd = 1; TD(19) ≤ TD(16)+2 = 11.
+- Remaining unverified: the content of R4–R8, which is taken only via R1.

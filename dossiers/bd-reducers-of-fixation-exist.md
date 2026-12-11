@@ -110,3 +110,10 @@ PMC6968840 (the PMC copy of R1) returned a CAPTCHA. I verified R1's content thro
 ## 9. Data
 
 Not applicable: this is a question about an idealised model; no dataset bears on it.
+
+## Verification (second agent, 2026-12-12)
+- References re-opened: 3 of 3 confirmed. R1: arXiv PDF + Crossref (PLoS Comput. Biol. 16(1) e1007529, 10 authors as listed) ✅, the sentence "Another open question is whether reducers of fixation exist for Bd updating" found verbatim ✅. R2: arXiv + Crossref; published in PLoS Comput. Biol. 20(3) e1012008 (added). R3: Crossref (PLoS ONE 12(7) e0180549) ✅.
+- **PR #17 witness re-verified with independent code** (my own full 2^4-state Bd chain in `fractions`, parent-degree normalisation w_ij/Σ_k w_ik): at r = k/7 for k ∈ {1,2,3,5,6,8,10,13,20,35,59}, Φ_0 − Φ_G equals the closed form 6r³(r−1)²(1+7r²)/[(1+r²)B(r)] exactly, with positive gaps. Agrees with the first agent (whose 58-point degree argument completes the proof).
+- OEIS A001349 counts (11,117 / 261,080 / 11,716,571) confirmed; 994 = 2+6+21+112+853 ✅.
+- PR history checked against the digest: #17, #164, #188 (route ✔ / evidence ✘), #224, #225 (no checks) ✅; no results.json entry ✅.
+- Remaining unverified: PR #164's 3-vertex obstruction and classification; #188/#224/#225 witnesses (only float spot checks by the first agent).
