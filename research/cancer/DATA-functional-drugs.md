@@ -71,8 +71,8 @@ cell lines**; otherwise the "replication" re-measures the same artefacts. Three 
   `CRISPRGeneEffect.csv`); 96 TKOv3/Brunello-only genes removed; new molecular subtype annotations. Earlier:
   26Q1 (2026-04-01), 25Q3 (2025-09-30), 25Q2 (2025-06-05), 24Q4 (2024-09-10 announcement). **Consequence:** results
   must state the release; gene-effect values for the same gene change between releases.
-- **Size:** portal says "over 2000 cancer models" (checked). 24Q4 `Model.csv` (figshare) has 2,105 rows, 1,217 with
-  a `SangerModelID` (counted 2026-12-11). 24Q4 `CRISPRGeneEffect.csv` is 428,678,699 bytes (figshare metadata).
+- **Size:** portal says "over 2000 cancer models" (checked). 24Q4 `Model.csv` (figshare) has 2,105 rows, 1,218 with
+  a `SangerModelID` (1,217 distinct — SIDM00117 appears twice; recounted 2026-12-11). 24Q4 `CRISPRGeneEffect.csv` is 428,678,699 bytes (figshare metadata).
 - **Access:** the portal and its download API (`/portal/api/download/files`) return a Cloudflare Turnstile
   "DepMap — Verification" page to scripts (HTTP 200 with HTML, tested 2026-12-11), and the portal asks users not to
   scrape. **Since 25Q2 releases are no longer put on figshare**; staff reply 2025-08-18: "the plan moving forward
@@ -136,7 +136,7 @@ cell lines**; otherwise the "replication" re-measures the same artefacts. Three 
   ```bash
   curl -sg 'https://api.cellmodelpassports.sanger.ac.uk/models?page[size]=1' | head -c 400   # tested 2026-12-11
   curl -s  'https://api.cellmodelpassports.sanger.ac.uk/models/SIDM00003' | jq '.data.attributes.names'  # M14; tested
-  curl -s https://cog.sanger.ac.uk/cmp/download/model_list_latest.csv.gz | gunzip | head -2   # file listed on downloads page
+  curl -s https://cog.sanger.ac.uk/cmp/download/model_list_20261013.csv | head -2   # tested; NB: "model_list_latest.csv.gz" is STALE (last-modified 2021-04-27, 1,984 models) — do not use
   ```
 - **Role:** model identity and cross-mapping (SIDM ↔ ACH ↔ COSMIC ID ↔ RRID). Always map cell lines through
   RRID/CMP IDs, not names (name collisions are a known source of false "replication").
@@ -245,7 +245,8 @@ cell lines**; otherwise the "replication" re-measures the same artefacts. Three 
 - **Contains:** GI50, TGI, LC50, IC50, one-concentration prescreen, full concentration/response; now reported per
   experiment (`EXPID`), 60 current + 11 past lines, plus others "assayed at least once using the same protocols"
   (wiki page, checked). **"October 2026 Release"**: DOSERESP.zip 333 MB (2.37 GB unzipped), GI50.zip 37 MB, etc.
-  Page also lists NCI-ALMANAC (drug combinations), HTS384 NCI60. CellMiner at https://discover.nci.nih.gov/cellminer/
+  NCI-ALMANAC (drug combinations) and HTS384 NCI60 are not on this page's HTML (perhaps the wiki-space
+  sidebar; **unverified**); NCI-ALMANAC is available as an ORCESTRA PSet (B9). CellMiner at https://discover.nci.nih.gov/cellminer/
   answered 200.
 - **URL:** https://wiki.nci.nih.gov/spaces/NCIDTPdata/pages/147193864/NCI-60+Growth+Inhibition+Data (checked;
   note the older `display/...` link redirects here; page 155845004 is the *molecular target* data despite its title).
@@ -324,7 +325,8 @@ cell lines**; otherwise the "replication" re-measures the same artefacts. Three 
 - **Version:** 5.1.22, 2026-06-27 (releases page via fetch, checked). Full dataset under "Creative Common's
   Attribution-NonCommercial 4.0 International License"; "All Academic DrugBank dataset downloads are temporarily
   paused while we update how we distribute DrugBank data" (same page, checked). "DrugBank Open Data" vocabulary
-  and structures files are CC0. Direct curl hits a Cloudflare bot check.
+  and structures files are CC0. Direct curl hits a Cloudflare bot check. (Second verifier could not re-open the releases page — 403 to
+  curl and WebFetch — so version, licence and "paused" notice are **unverified** by the second check.)
 - **Role:** annotation only; prefer ChEMBL + openFDA + Open Targets for anything redistributed.
 
 ### B16. DGIdb
@@ -441,8 +443,8 @@ cell lines**; otherwise the "replication" re-measures the same artefacts. Three 
 ### B27. SynLethDB 2.0
 
 - **Content:** "Over 16 000 new SLs and 26 types of other relationships ... among 14 100 genes, 53 cancers, 1898
-  drugs" (Wang et al. 2022 abstract). Site https://synlethdb.sist.shanghaitech.edu.cn/ answers 200 but is a
-  JavaScript app; `/api/` returned 404 (tested). Download files and licence **(unverified)**.
+  drugs" (Wang et al. 2022 abstract). Site https://synlethdb.sist.shanghaitech.edu.cn/ now 301-redirects to
+  https://www.synlethdb.com/ (200, a JavaScript app); `/api/` returns 404 on both hosts (tested). Download files and licence **(unverified)**.
 - **Role:** prior list of SL pairs to test in DepMap (discovery) and Project Score (replication); many entries come
   from single screens or text mining — expect low replication.
 
