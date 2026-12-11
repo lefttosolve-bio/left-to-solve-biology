@@ -151,3 +151,14 @@ Role: **D** discovery; **R** independent replication (different people, country,
 | CGM phenotypes | CGMacros | BIG IDEAs; ShanghaiT2DM | devices (Libre vs Dexcom), populations |
 | Population glucose/insulin patterns | NHANES 2021–23 | NHANES 2017–March 2020 pre-pandemic `P_GLU`, `P_INS`, `P_GHB`, `P_DEMO` (HTTP 200 on 2026-12-11; different people) | assay changes between cycles |
 | Tissue specificity of loci | GTEx v8 | GTEx is single-source; use a CELLxGENE islet/adipose collection (unverified) | post-mortem tissue |
+
+## Verification (second agent, 2026-12-12)
+
+Re-ran (metadata only): PhysioNet project list (784; 405/274/81/24) and the CGM projects' versions, licences and
+sizes (match), MIMIC-IV 3.1 (Credentialed, 10,656,227,926 B); figshare 21600933 (md5 and size match, licence empty);
+NHANES `_L` HEAD sizes (match) and the 2017–2020 `P_` files (exist); GWAS Catalog MAGIC (24 studies; the four EUR
+accessions and Ns match), GCST006900, GCST90018926, GCST006867, GCST90479885 (multi-ancestry MVP, 154,194 EUR cases),
+GCST90132183 and GCST90492734 (sumstats false, confirmed); FinnGen R12 `T2D` (820,722,373 B); BiGG v1.6.0 and
+Recon3D counts; bigg.bio 4,881 models; BioModels 42 (19 curated); MetaboLights 3,805; Metabolomics Workbench ST000001
+licence and 41 "diabetes" studies; ClinicalTrials.gov 12,154 and API 2.0.5; GTEx datasets. Corrections: Xue 2018
+cohorts confirmed from full text (DIAGRAM + GERA + UK Biobank); NHANES replication file names filled in.

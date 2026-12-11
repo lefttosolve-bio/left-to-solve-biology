@@ -121,3 +121,12 @@ fasting status and medication (metformin) confound; per-study licences (often NC
 
 **Datasets:** #17 GTEx, #7 sumstats. **Pitfalls:** bulk pancreas is dominated by exocrine tissue, so islet signals are
 diluted (general knowledge, not checked against GTEx documentation today); colocalisation needs matching builds (MAGIC files are GRCh37, Bellenguez-style files GRCh38) and LD.
+
+## Verification (second agent, 2026-12-12)
+
+All 19 papers (incl. Ahlqvist and Dennis, whose DOIs contain parentheses) resolved in Europe PMC with matching DOI,
+first author, journal and year; takeaways re-read against abstracts, including Dennis 2019 ("simple clinical
+features outperformed clusters to select therapy"), Suzuki 2024 (2,535,601; 428,452 cases; 1,289 signals, 611 loci),
+Chen 2021 (281,416; 242 loci), Mahajan 2022 (180,834/1,159,055; 237 loci), Yengo 2018 (941 BMI SNPs), Recon3D
+(13,543 reactions), Minikel 2024 (2.6×), Wang 2011 (2,422; 12 years). No errors found. Verma 2024 (DATA.md #7) also
+confirmed (PMID 39024449).

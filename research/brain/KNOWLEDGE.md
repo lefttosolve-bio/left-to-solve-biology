@@ -143,3 +143,12 @@ flexibility (pre-register the pipeline, not just the hypothesis); never attempt 
 **Datasets:** #5 (2-photon vs Neuropixels as cross-modality replication), #9 DANDI, #6 MICrONS (function + wiring).
 **Pitfalls:** calcium indicators and spike sorting differ in which cells they see; anaesthesia/behavioural state;
 stimulus sets shared by design, so "replication" across modalities is not independent of stimulus choice.
+
+## Verification (second agent, 2026-12-12)
+
+All 24 DOI/PMID pairs resolved in Europe PMC with matching DOI, first author, journal and year; every takeaway was
+re-read against its abstract. Fixed: Gandal 2018 covers five disorders (alcoholism was omitted). Added: Li 2018 uses
+BrainSpan donors (independence caveat for Q6). Numbers checked against abstracts include Yao (5,322 clusters),
+Siletti (461/3,313), Trubetskoy (76,755/243,649; 287 loci), Singh (ORs 3–50), Bellenguez (111,326/677,663; 75 loci),
+Jansen (71,880; r_g 0.81), Mathys (80,660 nuclei, 48 people), Wang (1,866), Botvinik-Nezer (70 teams), de Vries
+(~60,000 neurons, 243 mice).

@@ -51,8 +51,10 @@ Key papers:
   Takeaway: transfer learning from ProteinMPNN plus the mega-scale dataset gives state-of-the-art ΔΔG prediction
   with a lightweight model.
 
-Datasets: Tsuboyama Zenodo (#10) discovery; ProteinGym stability-type assays and MaveDB (#8, #9) replication;
-CATH/SCOP (#5, #6) for fold-level splits.
+Datasets: Tsuboyama Zenodo (#10) discovery; MaveDB (#9) replication; CATH/SCOP (#5, #6) for fold-level splits.
+**Not a replication for Tsuboyama:** 64 of the 66 `Stability` assays in ProteinGym v1.3 are Tsuboyama 2023 assays
+(checked in `DMS_substitutions.csv`, 2026-12-12); only `A4_HUMAN_Seuma_2022` and `ESTA_BACSU_Nutschel_2020` are
+independent of it.
 
 Pitfalls: forward/reverse asymmetry (a valid free prereg check: ΔΔG(A→B) = −ΔΔG(B→A)); S669/Ssym-style sets overlap
 older training data; Tsuboyama domains are tiny and partly de novo designed — generalisation to large multi-domain
@@ -111,9 +113,9 @@ Key papers:
   independent assessments ranked the same non-deep-learning groups first (AIchemy_RNA2, Chen, then RNAPolis/
   GeneSilico), and "predictions from deep learning approaches were significantly worse than these top ranked
   groups"; global folds were mostly right except for two RNA–protein complexes.
-- Kretsch RC et al. "Assessment of nucleic acid structure prediction in CASP16." bioRxiv 2025,
-  doi:10.1101/2025.05.06.652459 (preprint read on PMC; a peer-reviewed *Proteins* version exists — details
-  unverified). Takeaway: 3D accuracy appeared to depend on the availability of closely related 3D structures;
+- Kretsch RC et al. "Assessment of Nucleic Acid Structure Prediction in CASP16." *Proteins* 2026;94:192–217.
+  doi:10.1002/prot.70072, PMID 41165252 (journal version located 2026-12-12; preprint doi:10.1101/2025.05.06.652459,
+  v2 2025-10-16, abstract read). 42 targets, 65 groups from 46 labs. Takeaway: 3D accuracy appeared to depend on the availability of closely related 3D structures;
   accounting for template availability, "there has not been a notable increase in nucleic acid modeling accuracy"
   since earlier blind challenges, and all top groups were human experts, not servers.
 - Schneider B et al. "When will RNA get its AlphaFold moment?" *NAR* 2023;51:9522–9532. doi:10.1093/nar/gkad726,
@@ -155,7 +157,7 @@ Key papers:
   Takeaway: fine-tuning RoseTTAFold on structure-denoising gives a generative backbone model usable for monomer,
   binder, symmetric-oligomer and active-site-scaffolding design, with hundreds of experimental characterisations.
 - Dauparas J et al. "Robust deep learning-based protein sequence design using ProteinMPNN." *Science* 2022.
-  doi:10.1126/science.add2187 (Crossref title/venue/year checked; abstract not read today, pages unverified).
+  *Science* 2022;378:49–56. doi:10.1126/science.add2187 (Crossref title/venue/year/pages checked; abstract not read).
 - Bennett NR et al. "Improving de novo protein binder design with deep learning." *Nat Commun* 2023;14:2625.
   doi:10.1038/s41467-023-38328-5, PMID 37149653. Takeaway: using AlphaFold2/RoseTTAFold to filter designs raised
   binder design success rates nearly 10-fold — i.e. the *unfiltered* success rate is low.

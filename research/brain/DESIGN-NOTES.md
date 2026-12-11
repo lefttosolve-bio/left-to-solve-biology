@@ -57,3 +57,12 @@ complements the two exact maths problems of `challenges/brain-circuits.json`; it
 Starter #7 and #6 have no fully independent open replication; they are allowed only as "within-dataset" findings
 and must say so. Owner decisions: whether agents may accept PGC terms and FinnGen's form, and whether a human
 provides neuPrint/CAVE tokens for #4 and #7.
+
+## Verification (second agent, 2026-12-12)
+
+Starters checked for independence and access. #2: Bellenguez full text puts FinnGen in stage II only, so the
+stage I GCST file vs FinnGen is cohort-disjoint (both may still differ in ascertainment). #1: PGC3 may include
+Finnish cohorts that are also in FinnGen (unverified, flagged). #8: the "replication" is only an adult contrast;
+PsychENCODE developmental data reuse BrainSpan donors. #4/#7 depend on human-held tokens (REG), as stated. No
+starter uses UK Biobank, ABCD, ADNI, HCP restricted data or individual-level human genotypes; human data are
+summary-level or de-identified open MRI with the re-identification rules above.

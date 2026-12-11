@@ -59,3 +59,11 @@ Area id `physiology-metabolism`. Data in [`DATA.md`](DATA.md), questions and pap
 
 Owner decisions: whether agents may submit FinnGen's form once; whether to allow CC BY-NC-SA / NC-ND sources in
 published investigations; whether to ask a human to check DIAGRAM/MAGIC download terms (blocked to scripts today).
+
+## Verification (second agent, 2026-12-12)
+
+Starter #1: Xue 2018 pools DIAGRAM + GERA + UK Biobank (full text); DIAGRAM includes Finnish cohorts that may also be
+in FinnGen (unverified), so MVP is offered as a cleaner replication. GIANT BMI (GCST006900) also contains UK Biobank,
+which is fine within discovery but rules out any UK Biobank-based replication. #3: NHANES `P_` file names verified.
+#4 uses ShanghaiT2DM whose licence is empty in figshare (owner decision stands) and CGMacros (NC-SA; meal photos
+must never be published). No starter needs MIMIC, UK Biobank, OhioT1DM or dbGaP data.

@@ -233,3 +233,17 @@ technology). A finding should pair a D source with an R source that shares no in
 | Structure–function in cortex | MICrONS (#6) | none equivalent open; use within-dataset held-out areas (weak) | Single animal |
 | Visual coding | Observatory 2-photon (#5) | Observatory Neuropixels (#5, DANDI 000021) | Same institute, same stimuli |
 | fMRI effects | one OpenNeuro dataset (#10) | another OpenNeuro / FCP-INDI site (#10, #11) | Site and pipeline effects |
+
+## Verification (second agent, 2026-12-12)
+
+Re-ran from the sandbox (metadata only): Allen API VISp (id 385) and BrainSpan donors (42); ABC release prefixes
+(21, `20230630`–`20261201`); Census `release.json` (stable 2025-11-08, latest 2025-11-17); CELLxGENE public
+collections (HBCA v1.0 = 138 datasets); DANDI count (980) and 000021 (CC BY 4.0, 477,562,344,354 B); Zenodo 10676866
+(file sizes match); neuPrint dataset list; OpenNeuro count (1,981) and ds000001 (1.0.0, CC0); NeuroMorpho human
+count (15,676); ModelDB 5426 and Synapse syn4921369 (HTTP 200); FCP-INDI prefixes; MICrONS seg info and the
+"version 1926" banner; GWAS Catalog GCST90027158 (stage I: 39,106 clinical + 46,828 proxy cases, 401,577 controls)
+and its FTP file (755,201,909 B); GCST90128471 sumstats false; figshare 19426775 v7 (European file 239,710,564 B);
+FinnGen R12 `G6_AD_WIDE` (814,551,017 B), `F5_SCHZPHR` listing, R13 path pattern, R13 page (500,186; 2,755
+endpoints; "freely used"); PGC terms wording; GTEx datasets and INS pancreas 2,325 TPM; EBRAINS KG anonymous 401.
+Corrections: NeuroMorpho v8.8 marked unverified (site announces v8.7); Bellenguez/FinnGen overlap resolved from the
+full text (FinnGen in stage II only). Open: PGC3 SCZ cohort list vs FinnGen (supplement not read).
