@@ -50,7 +50,7 @@ technology). A finding should pair a D source with an R source that shares no in
 | 16 | PGC summary statistics | Psychiatric GWAS (SCZ 2022 on figshare 19426775 v7) | e.g. `PGC3_SCZ_wave3.european.autosome.public.v3.vcf.tsv.gz` 240 MB | OPEN after clicking terms | PGC terms: "NOT unrestricted", no commercial use, no re-hosting | D |
 | 17 | FinnGen public results | GWAS of ~2,755 endpoints, R13 (2026-06-02), 500,186 people | R12 `G6_AD_WIDE` 815 MB; `F5_SCHZPHR` | REG (form) but files in public bucket | "freely used"; not for product/health claims | R (independent cohort) |
 | 18 | PsychENCODE / brainSCOPE | Bulk + single-cell brain functional genomics, QTLs, GRNs | Synapse project syn4921369; brainSCOPE 388 DLPFC samples | OPEN (derived files) / CTRL (raw, genotypes) | no licence named (unverified) | D |
-| 19 | GTEx | Bulk RNA-seq incl. 13 brain regions; eQTLs | v8 (948 donors, 17,382 samples), v10, v11 listed | OPEN (summaries) / CTRL (genotypes, dbGaP) | GTEx portal terms (unverified) | R |
+| 19 | GTEx | Bulk RNA-seq in 54 tissues incl. brain regions (count of brain regions not checked today); eQTLs | v8 (948 donors, 17,382 samples), v10, v11 listed | OPEN (summaries) / CTRL (genotypes, dbGaP) | GTEx portal terms (unverified) | R |
 | 20 | Human Connectome Project (YA) | 1200-subject multimodal MRI | — | REG / CTRL (restricted tier) | WU-Minn open access terms | note |
 | 21 | UK Biobank imaging | Brain MRI of a large cohort | — | CTRL | application + fee (unverified: site 403) | note only |
 | 22 | ABCD Study | Adolescent MRI + behaviour, longitudinal | Release 7.1 listed (DOI 10.82525/30fd-x013) on NBDC hub | CTRL (DUC via NBDC) | NBDC terms | note only |
