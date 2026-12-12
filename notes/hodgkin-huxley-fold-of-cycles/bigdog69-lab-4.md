@@ -11,7 +11,20 @@ For a fixed current let $F$ be the first upward return to $u=4.5$ and let $T$ be
 * `HHTiles.data_ok` is unconditional. It checks the 795-leaf tree of recorded bounds, including exact dyadic coverage of both three-dimensional cubes and all four exit faces. The two subdivided coordinates $(\xi,s)$ use grid units of 1/8192. The remaining coordinate ranges over its whole interval. The recorded outputs are rounded outward to multiples of $10^{-12}$. Every box passes the stable-coordinate and time tests. The face tests use opposite orientations on the two sources. The proof uses kernel reduction through `decide +kernel` and depends on no axioms.
 * `HHResult.from_trace` assumes (i) `Enclosed data F T`, meaning that the true map and time obey the individual recorded bounds everywhere on each leaf, and (ii) continuity of $F$ on each source. It proves compactness and invariance, existence of a complete trajectory for every bi-infinite binary word with the correct short or long flight times, and the entropy inequality in Mathlib's `Dynamics.coverEntropy`. It needs neither injectivity nor periodic realizations.
 * `HHResult.factor_from_trace` additionally assumes injectivity on the compact invariant core. It proves the existence of a continuous surjective coding into the two-sided binary shift that intertwines the maps. This remains a factor statement. Different points can have the same itinerary.
+* `HHFlow.from_flights` derives both continuity and injectivity under more concrete flight hypotheses. It assumes the same enclosures and jointly continuous observations of voltage relative to the section, voltage velocity and projected gate coordinates. At the recorded return the voltage hits the section with positive velocity and the projected coordinates match $F$. Every earlier positive-time hit has negative velocity. A negative voltage relative to the section cannot be followed by a positive one before the return, and a strict negative-to-positive pair is visible before any later trial endpoint up to 19 ms. The final premise `Backward` specifies what uniqueness implies when two flights have the same arrival. These hypotheses concern the flow. They are not additional tests performed on the table.
 * The analytic obligation for the [quartic checker in the original note](https://github.com/bigdog69-lab/left-to-solve-biology/blob/ed4814affa785254615f1f2ae5dba8b8bd795feb/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-3.md) is to supply these enclosures at each fixed $|J-7.8575827403|\le10^{-8}$ µA/cm², as well as transverse first returns. Its signed-step series argument, rounding model and the link from executable outputs to exact trajectories are still human proof obligations. The kernel does not ingest the ODE, the C++ program or CSV parser. The input conversion and coordinate conventions should be audited against those sources. The smaller hyperbolic set, the flow entropy and periodic-orbit parts of #275 retain their separate mathematical arguments.
+
+### Checking the first-return argument
+
+One potential problem is a jump to a later crossing as the initial point varies. Here is the closed graph argument checked in `Verified.lean`. Consider candidate times in $[15,19]$ ms with zero relative voltage and nonnegative velocity. For every fixed pair $0<p<q$, require at least one of
+
+$$
+t\le q,\qquad V(x,p)\ge 0,\qquad V(x,q)\le 0.
+$$
+
+This is a closed condition and an arbitrary intersection remains closed. The return satisfies it. An earlier candidate is impossible by the velocity sign at earlier hits. Any later one is ruled out by a strict sign change across the real return. This identifies a compact graph on the union of the two sources. Projecting its closed subsets proves continuity of the time, hence of the returned coordinates. The global continuous functions in the formal interface can be taken as continuous extensions of observations on the relevant compact domain, since only values through 19 ms on these sources are needed.
+
+If two flights end at the same state, following them backward for the shorter duration identifies an upward crossing on the longer flight. Unequal durations would give an earlier upward crossing. Equal durations give equal initial states by uniqueness. The formal theorem uses exactly that overlap implication. It does not prove an ODE uniqueness theorem. The first-return continuity result needs no backward uniqueness.
 
 ### A different proof of the main implication
 
@@ -28,6 +41,7 @@ Disjoint compact regions yield a uniform metric separation. Choosing one orbit f
 | Cubic rate and error tests | Independent integer interval arithmetic enclosed all 57,054 setup entries inside their respective original intervals. Also passed 11,108 arithmetic cases and 6,336 time coefficient comparisons. | Only the finite table test is exhaustive. |
 | Quartic stress replay | Raising selected arithmetic error allowances by a factor of 32 and widening the outward padding yielded 954 accepted boxes in 135,897 steps, up from 795 and 112,687. No final failures. The same Lean tree checks passed on the second table. | A stress test does not justify the original rounding rule. |
 | Independent numerical shooting | All 3,943 distinct corner and center probes for the original partition and 4,854 for the stress partition fell within their respective enclosures. | A point sample cannot verify a continuum of states. |
+| Transfer of the data | The separate comparison in `bridge.py` matched the original chart generator to all 12 affine and 28 polynomial coefficients in Lean. Both tables matched every cell, side, face and outward-rounded bound. | This check uses an external parser. |
 | Negative controls | Lean proved the Boolean checker returns false after introducing a one-grid-unit gap, an incorrect exit bound, an excessive third coordinate or a time exactly at 17 ms, in four separate trials. | Tests rejection of these defects only. |
 
 ### Could the hypotheses be inconsistent?
@@ -87,6 +101,7 @@ done
 python3 -I formal/emit.py extra/quartic/baseline.csv | cmp - formal/Trace.lean
 python3 -I formal/emit.py extra/quartic/leaves.csv > formal/Stress.lean
 python3 -I extra/quartic/overlap.py formal/Trace.lean formal/Stress.lean
+python3 -I extra/bridge.py
 ```
 
 Run the Lean build again after regenerating the two tables to check the alternate partition as well. The independent direct matrix calculation is exact integer arithmetic on derivatives obtained from the original checker. The point probes use long-double midpoint extrapolation and a separate rate implementation. The rate-table oracle uses 768 fractional bits and 224th-order exponential sums. All data and test code here are for review of the claims in #275.
@@ -3693,6 +3708,183 @@ end HHResult
 #print axioms HHTiles.data_ok
 #print axioms HHResult.from_trace
 #print axioms HHResult.factor_from_trace
+
+/-!
+# Continuity of the first upward return
+
+V is the voltage relative to the section, W its time derivative, and G the
+other three coordinates of the evolving point in the return chart. We assume
+jointly continuous observations. Values outside the relevant time strip may
+be supplied by any continuous extensions. No continuity of T or F is assumed.
+-/
+noncomputable section
+open Set HHSection HHTiles
+namespace HHFlow
+
+variable {F : Y → Y} {T : Y → ℝ} {V W : Y × ℝ → ℝ} {G : Y × ℝ → Y}
+
+/-- The earlier slabs never go from strictly below to strictly above.
+The return is transverse. Nonpositive speeds at a possible limit hit are
+handled by excluding all earlier tangencies separately. -/
+structure Flight (F : Y → Y) (T : Y → ℝ) (V W : Y × ℝ → ℝ) (G : Y × ℝ → Y) : Prop where
+  cv : Continuous V
+  cw : Continuous W
+  cg : Continuous G
+  hit : ∀ x ∈ HH.unionBox D, V (x,T x) = 0 ∧ 0 < W (x,T x) ∧ G (x,T x) = F x
+  down : ∀ x ∈ HH.unionBox D, ∀ t, 0 < t → t < T x → V (x,t) = 0 → W (x,t) < 0
+  order : ∀ x ∈ HH.unionBox D, ∀ p q, 0 < p → p < q → q < T x →
+    V (x,p) < 0 → V (x,q) ≤ 0
+  rising : ∀ x ∈ HH.unionBox D, ∀ t, T x < t → t ≤ 19 →
+    ∃ p q, 0 < p ∧ p < q ∧ q < t ∧ V (x,p) < 0 ∧ 0 < V (x,q)
+
+/-- Each fixed pair of sampling times gives a closed constraint.
+A strict sign change before a trial endpoint rules that endpoint out. -/
+def candidates (V W : Y × ℝ → ℝ) : Set (Y × ℝ) :=
+  ({z | V z = 0} ∩ {z | 0 ≤ W z}) ∩
+  ⋂ p : Ioi (0:ℝ), ⋂ q : Ioi p.val,
+    ({z : Y × ℝ | z.2 ≤ q.val} ∪ {z | 0 ≤ V (z.1,p.val)} ∪ {z | V (z.1,q.val) ≤ 0})
+
+theorem candidates_closed (cv : Continuous V) (cw : Continuous W) :
+    IsClosed (candidates V W) := by
+  refine ((isClosed_eq cv continuous_const).inter (isClosed_le continuous_const cw)).inter
+    (isClosed_iInter fun p => isClosed_iInter fun q => ?_)
+  exact ((isClosed_le continuous_snd continuous_const).union
+    (isClosed_le continuous_const (cv.comp (continuous_fst.prodMk continuous_const)))).union
+    (isClosed_le (cv.comp (continuous_fst.prodMk continuous_const)) continuous_const)
+
+theorem time_window (enc : Enclosed data F T) :
+    ∀ x ∈ HH.unionBox D, T x ∈ Icc (15:ℝ) 19 := by
+  have one (j : Bool) : ∀ x ∈ D j, T x ∈ Icc (15:ℝ) 19 := by
+    rintro _ ⟨p,hp,rfl⟩
+    have h : (root j .body).has p := by
+      norm_num [Rect.has,root]
+      exact ⟨by linarith [hp.1.1], by linarith [hp.1.2],
+        by linarith [hp.2.1.1], by linarith [hp.2.1.2]⟩
+    obtain ⟨_,he,hy⟩ := Tree.extract (data_ok j .body) (enc j .body) hp h
+    have w := (Bounds.interpret he hy).2.1
+    cases j <;> simp only [timing, Bool.false_eq_true, if_false, if_true] at w <;>
+      constructor <;> linarith [w.1,w.2]
+  intro x hx
+  exact Or.elim hx (one false x) (one true x)
+
+theorem characterized (a : Flight F T V W G) {x : Y} (hx : x ∈ HH.unionBox D)
+    {t : ℝ} (ht : t ∈ Icc (15:ℝ) 19) : (x,t) ∈ candidates V W ↔ t = T x := by
+  constructor
+  · rintro ⟨⟨hv,hw⟩,prior⟩
+    rcases lt_trichotomy t (T x) with early | eq | late
+    · exact False.elim ((a.down x hx t (by linarith [ht.1]) early hv).not_ge hw)
+    · exact eq
+    · obtain ⟨p,q,hp,hq,hqt,lo,hi⟩ := a.rising x hx t late ht.2
+      have h := mem_iInter.mp (mem_iInter.mp prior ⟨p,hp⟩) ⟨q,hq⟩
+      exact False.elim (hi.not_ge ((h.resolve_left (fun h' =>
+        Or.elim h' hqt.not_ge lo.not_ge))))
+  · rintro rfl
+    obtain ⟨hv,hw,_⟩ := a.hit x hx
+    refine ⟨⟨hv,hw.le⟩, mem_iInter.mpr fun p => mem_iInter.mpr fun q => ?_⟩
+    rcases le_or_gt (T x) q.val with le | gt
+    · exact Or.inl (Or.inl le)
+    rcases le_or_gt 0 (V (x,p.val)) with vp | vp
+    · exact Or.inl (Or.inr vp)
+    exact Or.inr (a.order x hx _ _ p.property q.property gt vp)
+
+theorem continuous_time (enc : Enclosed data F T) (a : Flight F T V W G) :
+    ContinuousOn T (HH.unionBox D) := by
+  let C := (HH.unionBox D ×ˢ Icc (15:ℝ) 19) ∩ candidates V W
+  have compactC : IsCompact C :=
+    (((region_compact false).union (region_compact true)).prod isCompact_Icc).inter_right
+      (candidates_closed a.cv a.cw)
+  apply continuousOn_iff_isClosed.mpr
+  intro B hB
+  refine ⟨Prod.fst '' (C ∩ Prod.snd ⁻¹' B),
+    ((compactC.inter_right (hB.preimage continuous_snd)).image continuous_fst).isClosed, ?_⟩
+  ext x
+  constructor
+  · rintro ⟨hb,hx⟩
+    have ht := time_window enc x hx
+    exact ⟨⟨(x,T x), ⟨⟨⟨hx,ht⟩,(characterized a hx ht).mpr rfl⟩,hb⟩,rfl⟩,hx⟩
+  · rintro ⟨⟨⟨x,t⟩,⟨⟨⟨hx,ht⟩,h⟩,hb⟩,rfl⟩,_⟩
+    have e : t = T x := (characterized a hx ht).mp h
+    exact ⟨show T x ∈ B from e ▸ (show t ∈ B from hb), hx⟩
+
+theorem continuous_return (enc : Enclosed data F T) (a : Flight F T V W G) :
+    ∀ i, ContinuousOn F (D i) := by
+  have h : ContinuousOn F (HH.unionBox D) :=
+    (a.cg.comp_continuousOn (continuousOn_id.prodMk (continuous_time enc a))).congr
+      (fun x hx => (a.hit x hx).2.2.symm)
+  intro i
+  exact h.mono (HH.boxSub i)
+
+end HHFlow
+#print axioms HHFlow.continuous_return
+end
+
+/-!
+# Injectivity from the first return and backward uniqueness
+
+V is voltage minus section voltage and W is voltage velocity. If two
+arrivals coincide, solving backward along the common portion identifies
+the start of the shorter flight on the longer one. That start is an upward
+crossing. If the durations agree, the two initial states coincide.
+The overlap property is a hypothesis about the flow, not a numerical test.
+-/
+namespace HHFlow
+open HHSection Set
+
+def Backward (F : Y → Y) (T : Y → ℝ) (V W : Y × ℝ → ℝ) : Prop :=
+  ∀ x ∈ HH.unionBox D, ∀ y ∈ HH.unionBox D, F x = F y → T y ≤ T x →
+    V (x,T x - T y) = 0 ∧ 0 < W (x,T x - T y) ∧ (T x = T y → x = y)
+
+variable {F : Y → Y} {T : Y → ℝ} {V W : Y × ℝ → ℝ}
+
+theorem return_injective
+    (pos : ∀ x ∈ HH.unionBox D, 0 < T x)
+    (noEarlier : ∀ x ∈ HH.unionBox D, ∀ t, 0 < t → t < T x → V (x,t) = 0 → W (x,t) < 0)
+    (past : Backward F T V W) : InjOn F (Λ F) := by
+  have ordered : ∀ x ∈ HH.unionBox D, ∀ y ∈ HH.unionBox D,
+      F x = F y → T y ≤ T x → x = y := by
+    intro x hx y hy he ht
+    obtain ⟨hv,hw,eq⟩ := past x hx y hy he ht
+    rcases ht.eq_or_lt with h | h
+    · exact eq h.symm
+    · exact (not_lt_of_ge hw.le
+        (noEarlier x hx _ (sub_pos.mpr h) (sub_lt_self _ (pos y hy)) hv)).elim
+  have sub : Λ F ⊆ HH.unionBox D := HH.coreSub _
+  intro x hx y hy he
+  rcases le_total (T y) (T x) with h | h
+  · exact ordered x (sub hx) y (sub hy) he h
+  · exact (ordered y (sub hy) x (sub hx) he.symm h).symm
+
+end HHFlow
+#print axioms HHFlow.return_injective
+
+/-! A version for a continuous flight with the specified crossing order
+and backward uniqueness. Neither continuity nor injectivity of the return
+map is assumed. The trajectory data and enclosure premise are external. -/
+namespace HHFlow
+open HHSection HHTiles Set
+variable {F : Y → Y} {T : Y → ℝ} {V W : Y × ℝ → ℝ} {G : Y × ℝ → Y}
+
+theorem from_flights (enc : Enclosed data F T) (a : Flight F T V W G)
+    (past : Backward F T V W) :
+    ContinuousOn T (HH.unionBox D) ∧ (∀ i, ContinuousOn F (D i)) ∧
+    InjOn F (Λ F) ∧ IsCompact (Λ F) ∧ F '' Λ F = Λ F ∧
+    (Real.log 2 : EReal) ≤ Dynamics.coverEntropy F (Λ F) ∧
+    (∀ w : ℤ → Bool, ∃ x : ℤ → Y, ∀ k : ℤ, x k ∈ Λ F ∧ F (x k) = x (k+1) ∧
+      x k ∈ D (w k) ∧ timing (w k) (T (x k))) ∧
+    (∃ c : Λ F → ℤ → Bool, Continuous c ∧ Function.Surjective c ∧
+      ∀ x : Λ F, ∀ hx : F x.val ∈ Λ F, ∀ i, c ⟨F x.val,hx⟩ i = c x (i+1)) := by
+  have cont := continuous_return enc a
+  have pos : ∀ x ∈ HH.unionBox D, 0 < T x := by
+    intro x hx
+    linarith [(time_window enc x hx).1]
+  have inj := return_injective pos a.down past
+  obtain ⟨compact,inv,entropy,words⟩ := HHResult.from_trace enc cont
+  exact ⟨continuous_time enc a,cont,inj,compact,inv,entropy,words,
+    HHResult.factor_from_trace enc cont inj⟩
+
+end HHFlow
+#print axioms HHFlow.continuous_time
+#print axioms HHFlow.from_flights
 ```
 
 ### File `formal/controls.py`
@@ -3844,6 +4036,85 @@ if test -f ../extra/quartic/leaves.csv; then
   lean -s65536 -DwarningAsError=true Stress.lean
   echo "PASS stress partition"
 fi
+```
+
+### File `extra/bridge.py`
+
+```python
+"""Read the actual source literals and compare the two sides of the data transfer.
+Independent of emit.py. Run after check-lean.sh to include Stress.lean as well.
+No compiler or ODE semantics are checked here.
+"""
+from collections import Counter
+import csv
+from fractions import Fraction as Q
+import json
+import math
+from pathlib import Path
+import re
+
+root = Path(__file__).resolve().parent.parent
+genpath = root/'original/tm_gen.py'
+if not genpath.exists():
+    genpath = root/'extra/quartic/tm_gen.py'
+gen = genpath.read_text()
+geo = (root/'formal/Geometry.lean').read_text()
+data = json.loads(gen.split("q=json.loads(r'''")[1].split("'''")[0], parse_float=Q)
+assert __debug__
+def literal(name):
+    return geo.split('def '+name+' ',1)[1].split(':=',1)[1].split('\n\n',1)[0].strip()
+def vector(name, ref):
+    numbers = list(map(int,re.findall(r'-?\d+',literal(name))))
+    assert [Q(x,10**18) for x in numbers]==ref, name
+vector('origin', data['A'])
+vector('basis', sum(data['E'],[]))
+for side, record in zip('ab',data['hsets'],strict=True):
+    assert record['name']=='N_'+side.upper()
+    assert record['c2_range']==[Q('-0.0048'), Q('0.0008')] and record['r3']==Q('1e-6')
+    for key in 'zw':
+        name = key+side
+        coeffs = []
+        for i,line in enumerate(literal(name).splitlines()):
+            suffix = '' if i==0 else ('*s' if i==1 else '*s^'+str(i))
+            raw = line.replace(' ','')
+            assert raw.endswith(suffix)
+            coeffs.append(Q(int(raw.removesuffix(suffix)),10**27))
+        assert coeffs == record[key+'_coeffs_in_s'], name
+print('PASS exact decimal chart data, 12 affine and 28 polynomial coefficients')
+def rational(s):
+    # Require a unique closest finite binary64 value for every 17-digit record.
+    f = float(s)
+    exact = Q(s)
+    q = Q(f)
+    for direction in (-math.inf, math.inf):
+        neighbor = Q(math.nextafter(f,direction))
+        assert abs(exact-q)<abs(exact-neighbor)
+    return q
+def cross(csvname,leanname):
+    trace = (root/'formal'/leanname).read_text()
+    records = Counter()
+    for side,part,body in re.findall(r'^def ([AB])(body|low|high) : Tree :=(.*?)^theorem',trace,re.S|re.M):
+        for inp,out in re.findall(r'\(\.leaf ⟨(.*?)⟩ ⟨(.*?)⟩\)',body):
+            records[side,part,tuple(map(int,(inp+','+out).split(',')))]+=1
+    n = 0
+    for row in csv.reader((root/'extra/quartic'/csvname).read_text().splitlines()):
+        side,face = int(row[0]),int(row[1])
+        key = ['A','B'][side]
+        part = {0:'body',-1:'low',1:'high'}[face] if side==0 else {0:'body',-1:'high',1:'low'}[face]
+        s,x,z,ds,dx,dz,*values = map(rational,row[3:])
+        assert z==0 and dz==1 and len(values)==8
+        if face: assert x==face and dx==0
+        bounds = tuple(v*8192 for v in (x-dx,x+dx,s-ds,s+ds))
+        # Take the unique minimal enclosing decimal cell for the recovered floats.
+        intervals = tuple((math.floor,math.ceil)[i%2](val*10**12) for i,val in enumerate(values))
+        k = (key,part,bounds+intervals)
+        assert records[k]>0, k
+        records[k]-=1
+        n+=1
+    assert not any(records.values()) and n==trace.count('(.leaf ')
+    print('PASS',leanname,n,'records, matches every CSV cell, side, face and rounded interval')
+cross('baseline.csv','Trace.lean')
+if (root/'formal/Stress.lean').exists(): cross('leaves.csv','Stress.lean')
 ```
 
 ### File `extra/cubic/audit_core.py`
