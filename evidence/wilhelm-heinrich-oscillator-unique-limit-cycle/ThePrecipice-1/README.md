@@ -233,7 +233,7 @@ Q is the union of D, C_E and the excluded leaves.
 
 ### Part 1: ball arithmetic
 
-This part is the same as in the Hodgkin–Huxley evidence of the same author.
+This part is the same as in the Hodgkin–Huxley evidence of the author of PR #126 (statement inherited from that README).
 
 * **Balls.** Every quantity is a float64 midpoint–radius ball.
 * **Rounding.** Radii include u = 2⁻⁵³ relative rounding terms, γ_n bounds for sums and products
@@ -260,7 +260,7 @@ The coefficients are computed by recurrences in ball arithmetic, with gradients 
 ### Part 3: Lohner integrator
 
 This is a C⁰/C¹ Lohner integrator with an a priori enclosure by the high-order test. It is the same
-algorithm as the HH evidence (Zgliczyński 2002; Nedialkov–Jackson–Corliss 1999).
+algorithm as that HH evidence (Zgliczyński 2002; Nedialkov–Jackson–Corliss 1999).
 
 * **Sets.** Sets are x = x̄ + C r₀ + B r, and the frame B comes from a column-pivoted QR.
 * **Order.** Order 12 is used for the C⁰ legs and order 14 for the C¹ map on D.
