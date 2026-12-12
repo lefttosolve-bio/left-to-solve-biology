@@ -1,0 +1,17 @@
+{
+  "id": "replacer-moran-intermediate-fitness-bound",
+  "title": "Fixation below the isothermal baseline in the two-type replacer model",
+  "statement": "Let $G$ be a finite connected simple undirected graph on $N\\ge3$ vertices. Each vertex has type A or B. At each step select one vertex with probability proportional to weight $r$ for A and weight one for B. If it has any neighbors of the opposite type, choose one of those uniformly and change that vertex to the selected type. Otherwise the state is unchanged. Start with one uniformly random A vertex and every other vertex B. Write $\\rho_r(G)$ for the probability of absorption in all A. For every $G$ and $1\\lt r\\lt2$, is $\\rho_r(G)\\le (1-r^{-1})/(1-r^{-N})$?",
+  "why_open": "Pecho and coauthors (2026, Theorem 3 and Section 3) give a comparison at neutrality, extend the strict averaged bound to a graph-dependent neighborhood of neutrality, and prove a fixed-start bound for $r\\ge2$. The conclusion asks whether the isothermal comparison extends to arbitrary positive fitness ratios. The proposed interval isolates the unresolved advantageous intermediate regime.",
+  "references": [
+    "https://arxiv.org/abs/2608.06552"
+  ],
+  "fields": [
+    "Evolutionary Dynamics",
+    "Probability"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the finite absorbing Markov chain and the uniform singleton initial law. Prove the inequality for all graphs and intermediate ratios, or certify an explicit violating graph and ratio using its finite transition system.",
+  "plain_statement": "In an abstract graph model of two competing types, does the probability of fixation stay below the well-mixed reference value at intermediate relative fitness?"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "tree-child-valid-arc-deletion-vs-leaf-addition",
+  "title": "Valid arc deletion versus leaf addition to reach tree-child networks",
+  "statement": "Let $N$ be a rooted binary phylogenetic network with a root of indegree zero and outdegree one, labeled leaves of indegree one, tree vertices of indegree one and outdegree two, and reticulations of indegree two and outdegree one. A network is tree-child if every nonleaf has a child that is a tree vertex or a leaf. Let $L(N)$ be the least number of times one must subdivide an arc and attach a fresh labeled leaf to the new vertex to obtain a tree-child network. Let $A^*(N)$ be the least number of sequential valid reticulation-arc deletions to obtain one, or infinity if impossible. A deletion is valid if deleting that arc and suppressing its two resulting indegree-one outdegree-one endpoints yields a binary network on the same leaves without parallel arcs. Is $A^*(N)\\le L(N)$ for every $N$?",
+  "why_open": "Proximity Measures for Classes of Phylogenetic Networks (2026, Conjecture 8.1) asks this comparison. Theorem 4.10 proves the bound when the deletion operation allows unrestricted cleanup. That operation may simplify vertices or arcs that valid deletion must preserve.",
+  "references": [
+    "https://arxiv.org/abs/2607.11325"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the rooted binary network conventions and the two operations from Section 3 of the source. Prove the comparison, or give a network and certify its two distances, allowing infinity for valid deletion.",
+  "plain_statement": "Can an evolutionary network always be made tree-child with at most as many valid link deletions as hypothetical added leaves?"
+}

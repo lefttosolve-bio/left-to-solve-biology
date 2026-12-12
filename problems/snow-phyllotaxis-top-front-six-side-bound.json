@@ -1,0 +1,17 @@
+{
+  "id": "snow-phyllotaxis-top-front-six-side-bound",
+  "title": "At most six sides in a Snow-map phyllotaxis insertion tile",
+  "statement": "Use the hard-disk Snow map of Atela and Golé on the cylinder $(\\mathbb R/\\mathbb Z)\\times\\mathbb R$. At fixed diameter $D$, the new center is the lowest admissible center at or above the top height, with the paper's angular tie break, that avoids overlap with preceding disks. Restrict to configurations with a top front in the sense of Sections 4.1 and 6.1: an encircling chain of touching disks with the required top-front property. In the front update of Section 6.1, the new center makes a polygonal tile bounded by its two contacts and the segment of the previous front between them that the insertion replaces. Prove or disprove that every such tile has at most six sides.",
+  "why_open": "Atela and Golé state this as Conjecture 1 in Section 6.1 of Rhombic Tilings and Primordia Fronts of Phyllotaxis. Their front-update description identifies the tile size from the segments replaced by the two new contacts. Their reported experiments occasionally produce hexagons and do not establish the bound.",
+  "references": [
+    "https://arxiv.org/abs/1701.01361"
+  ],
+  "fields": [
+    "Dynamical Systems",
+    "Combinatorics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the paper's cylinder metric, admissible configurations, top front and insertion rule, including the tie break. Prove the six-side bound for the insertion tile or provide an exact admissible front and insertion that violates it.",
+  "plain_statement": "In a hard-disk model of plant organ placement, can a new insertion ever create a tile with more than six sides?"
+}

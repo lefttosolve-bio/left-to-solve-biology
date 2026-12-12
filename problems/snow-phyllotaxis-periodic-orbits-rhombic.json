@@ -1,0 +1,17 @@
+{
+  "id": "snow-phyllotaxis-periodic-orbits-rhombic",
+  "title": "Rhombic structure of periodic orbits in the Snow phyllotaxis map",
+  "statement": "Use the fixed-diameter Snow map $S$ of Atela and Golé (Definition 5.1) for successive nonoverlapping disk centers on a cylinder of circumference one. Its shape map $\\bar S$ acts on the relative coordinates of consecutive centers, quotienting out common angular and vertical translation as in Section 6.2. A shape is periodic if $\\bar S^k$ returns it to itself for some positive integer $k$. With the paper's domain and its definition of a fat rhombic tiling in Section 4.2, is every periodic shape a segment of such a tiling? Equivalently, test whether the extended periodic packing can have a tile that violates the fat rhombic description.",
+  "why_open": "This is Conjecture 2 of Atela and Golé. Proposition 6.4 identifies the multilattice structure of periodic points and analyzes the rhombic tiling case. Theorem 4 constructs local manifolds of attracting periodic rhombic tilings. These results leave the classification of every periodic point open.",
+  "references": [
+    "https://arxiv.org/abs/1701.01361"
+  ],
+  "fields": [
+    "Dynamical Systems",
+    "Combinatorics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the finite matched configuration, its shape quotient and the extension of a periodic orbit to a cylindrical packing. Prove the stated fat rhombic classification or exhibit an exact periodic orbit outside it.",
+  "plain_statement": "Do all repeating patterns in this geometric model of plant organ growth trace out fat rhombic tilings?"
+}

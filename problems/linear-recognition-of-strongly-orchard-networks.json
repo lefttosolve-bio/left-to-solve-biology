@@ -1,0 +1,17 @@
+{
+  "id": "linear-recognition-of-strongly-orchard-networks",
+  "title": "Linear-time recognition of strongly orchard semi-directed networks",
+  "statement": "The input is a binary semi-directed phylogenetic network $N$ on labeled leaves, represented by adjacency lists with the directions of its existing arcs marked. Use the rootings of Section 4 in Characterizing (multi-)semi-directed phylogenetic networks: put a single root on an edge or arc, orient the undirected edges away from it subject to the binary acyclic network conditions, and retain the prescribed arc directions. A rooted network is orchard if successive cherry and reticulated-cherry reductions reduce it to one leaf. Call $N$ strongly orchard when every rooting is orchard. Is there a deterministic algorithm deciding this property in $O(|V(N)|+|E(N)|)$ time on promised valid inputs?",
+  "why_open": "Section 8 of Characterizing (multi-)semi-directed phylogenetic networks explicitly asks for a linear-time recognition procedure. Its discussion gives a quadratic approach by checking all rootings using rooted-network recognition. Its structural characterization provides an alternative starting point.",
+  "references": [
+    "https://arxiv.org/abs/2507.18772"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Bioinformatics Algorithms"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "State the allowable rootings and cherry reductions as in the cited paper. Verify the decision algorithm against the all-rootings definition and give a worst-case bound in an adjacency-list RAM model. Formalize the correctness and operation count together.",
+  "plain_statement": "Can one decide in linear time whether every possible rooting of a semi-directed evolutionary network admits complete cherry reduction?"
+}
