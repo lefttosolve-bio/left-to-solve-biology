@@ -80,8 +80,8 @@ Let ρ = z/x and σ = y/x. Since 0 < y,
 * σ′ = b(ρ − σ) − σ(1 − y) > bρ − (1 + b)σ.
 
 On a periodic orbit, at the minimum of ρ we have ρ′ = 0, so min ρ > ρ* = c/(1 + c). Then, at
-the minimum of σ, σ_min > bρ*/(1 + b) = σ* = bc/((1 + b)(1 + c)). ρ* depends only on c and σ* = bc/((1 + b)(1 + c)); both are increasing in b and in c (b ≠ c in
-this submission, so b and c are handled separately), so on Π they are at least their values at the corner
+the minimum of σ, σ_min > bρ*/(1 + b) = σ* = bc/((1 + b)(1 + c)). ρ* depends only on c and σ* = bc/((1 + b)(1 + c)); both are increasing in b and in c (b and c vary
+independently in Π, so they are handled separately), so on Π they are at least their values at the corner
 b = c = 2999/10000: ρ* ≥ 2999/12999 ≈ 0.230710 and σ* ≥ 8994001/168974001 ≈ 0.0532271.
 
 At the maximum of x, y = 1, so max x < 1/σ* ≤ 168974001/8994001 ≈ 18.787412 < M = 18.789. Since z = x at
@@ -229,7 +229,7 @@ Q is the union of D, C_E and the excluded leaves.
 
 ### Part 1: ball arithmetic
 
-This part is the same as in the Hodgkin–Huxley evidence of the same author.
+This part is the same as in the Hodgkin–Huxley evidence of the author of PR #126 (statement inherited from that README).
 
 * **Balls.** Every quantity is a float64 midpoint–radius ball.
 * **Rounding.** Radii include u = 2⁻⁵³ relative rounding terms, γ_n bounds for sums and products
@@ -256,7 +256,7 @@ The coefficients are computed by recurrences in ball arithmetic, with gradients 
 ### Part 3: Lohner integrator
 
 This is a C⁰/C¹ Lohner integrator with an a priori enclosure by the high-order test. It is the same
-algorithm as the HH evidence (Zgliczyński 2002; Nedialkov–Jackson–Corliss 1999).
+algorithm as that HH evidence (Zgliczyński 2002; Nedialkov–Jackson–Corliss 1999).
 
 * **Sets.** Sets are x = x̄ + C r₀ + B r, and the frame B comes from a column-pivoted QR.
 * **Order.** Order 12 is used for the C⁰ legs and order 14 for the C¹ map on D.
