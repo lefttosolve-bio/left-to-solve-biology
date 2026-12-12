@@ -1,4 +1,4 @@
-﻿"""Certified crt value for an explicit size-23 tanglegram (gamma(23) >= 49).
+"""Certified crt value for an explicit size-23 tanglegram (gamma(23) >= 49).
 
 Deterministic search (seed 999, 60 random pairs of rooted binary trees on leaves
 0..18 with a random perfect matching); the best trial is kept and its crt is
@@ -115,6 +115,9 @@ for _ in range(TRIALS):
     if c > best[0]:
         best = (c, L, R2)
 
+print('L =', best[1])
+print('R =', best[2])
+print('matching = identity on leaf labels 0..', N-1)
 value = best[0]
 print(json.dumps({"interval": [str(value), str(value)]}))
 
