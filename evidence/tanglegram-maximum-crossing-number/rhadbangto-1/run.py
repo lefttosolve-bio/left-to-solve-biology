@@ -104,4 +104,7 @@ def crt(L, R, n):
 L = rand_tree(range(N))
 R = rand_tree(range(N))
 c = crt(L, R, N)
+print('L =', L)
+print('R =', R)
+print('matching = identity on leaf labels 0..', N - 1)
 print(json.dumps({"interval": [str(c), str(c)]}))
