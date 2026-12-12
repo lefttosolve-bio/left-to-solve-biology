@@ -43,3 +43,21 @@ So Φ ≥ 0 whenever λ + ωρ ≤ 4ψ(u_b(ωρ)). For example:
 Open: the remaining parameter region (see note 2 for the two-weight candidate), and δ > 0.
 
 Developed with an AI assistant (Claude).
+
+## Update: Theorem 2′ (exact one-dimensional conditions, certified box)
+
+Replacing the two estimates in the proof of Theorem 2 by exact maxima gives a one-variable condition h(u) ≥ 0 on 0 < u < n/σ:
+
+- u < 1: M(u) = max over q ∈ [−1, 0] of (B|q| − Q q²), which equals B²/(4Q) if B ≤ 2Q and B − Q otherwise, with B = ωρ w (1−u)/u.
+- u ≥ 1: the completed square −ω(1−ε) n w² p² / (4(1+ω) u²).
+
+A branch-and-bound over (ε, log ω, log σ, t = u^{1/3}) in outward-rounded interval arithmetic certifies h ≥ 0, and therefore global stability of E* for the δ = 0 limiting system, on the box
+
+    0.3 ≤ ε ≤ 0.999,   e^-2.3 ≤ ω, σ ≤ e^2.3
+
+(6 s). Partial coverage (by volume):
+
+- 97% for ε ∈ [0.3, 0.999] with ratios e^±4.6;
+- 90%, 67% and 29% for ε in [0.2, 0.3], [0.1, 0.2] and [0.05, 0.1].
+
+The certificate genuinely fails at some points with small ε, where ωρ → 1; for example ε = 2e-5, ω = 0.31, σ = 0.18.
