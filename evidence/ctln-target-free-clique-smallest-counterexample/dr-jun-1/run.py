@@ -1,0 +1,1395 @@
+#!/usr/bin/env python3
+"""Exact uniform 2D open-square certification of the minimal CTLN non-clique
+counterexample size around the standard parameters (eps, delta) = (1/4, 1/2).
+
+Theorem certified by this script:
+  Let s = 1/eps - 1 and t = 1 + delta/eps, so (eps, delta) = (1/4, 1/2) is
+  (s, t) = (3, 3), and let B_rho = [3 - rho, 3 + rho]^2 with rho = 1/16384.
+  Every (s, t) in B_rho lies strictly inside the legal CTLN parameter range
+  delta > 0, 0 < eps < delta/(1 + delta).
+  1. Positive control (n = 9): The 9-neuron non-clique digraph with missing-arc
+     row masks (160, 24, 290, 128, 320, 130, 10, 272, 10) has a strictly positive,
+     Hurwitz-stable full-support fixed point at EVERY (s, t) in B_rho (certified
+     in fact on the larger square |s - 3|, |t - 3| <= 1/448 via exact rational
+     Bernstein polynomials).
+  2. Uniform exclusion (2 <= n <= 8): NO loopless non-clique digraph on
+     2 <= n <= 8 vertices has a strictly positive, Hurwitz-stable full-support
+     fixed point at ANY (s, t) in B_rho.
+  Consequently, n_min(eps, delta) = 9 uniformly everywhere on the 2D closed
+  square |s - 3| <= 1/16384, |t - 3| <= 1/16384 (and in particular at (1/4, 1/2)).
+
+Soundness:
+  - Every pruning step is mathematically sound. Floating-point arithmetic is used
+    ONLY for outward-widened pre-filters (with explicit rounding guards) or as an
+    untrusted witness proposer (proposing approximate inverses Y, Perron vectors v,
+    and Rouche disk centers z0).
+  - Every exclusion is certified in exact integer / int64 (with strict overflow
+    guards) or exact Python Fraction arithmetic:
+      * Exact integer Krawczyk/Rump nonsingularity + Bareiss det < 0 on Hurwitz minors;
+      * Exact Fraction Rump + exact Fraction Rouche disk certificates for cost 19..21;
+      * Exact Fraction 1D Bernstein equilibrium-positivity and Hurwitz certificates
+        (with recursive box subdivision) for all remaining boundary survivors and
+        for the n = 9 positive control.
+
+Compatible with Python 3.9-3.13 and numpy.
+"""
+import json
+import math
+import os
+import sys
+import time
+from fractions import Fraction as F
+from functools import lru_cache
+from itertools import combinations_with_replacement
+from math import comb
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+import numpy as np
+
+RHO = F(1, 16384)
+WITNESS_RHO = F(1, 448)
+RUMP_SCALE = 1024
+POP8 = [bin(i).count("1") for i in range(256)]
+POP8_ARR = np.array(POP8, dtype=np.uint8)
+HAS_BITWISE_COUNT = hasattr(np, "bitwise_count")
+
+
+def log(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+def popcnt_u8(arr):
+    if HAS_BITWISE_COUNT:
+        return np.bitwise_count(arr)
+    return POP8_ARR[arr]
+
+
+def popcnt_u64(arr):
+    if HAS_BITWISE_COUNT:
+        return np.bitwise_count(arr)
+    b = arr.view(np.uint8).reshape(-1, 8)
+    return POP8_ARR[b].sum(axis=1, dtype=np.uint16)
+
+
+# ============================================================================
+# Exact integer & Fraction linear algebra, interpolation, and 1D Bernstein
+# ============================================================================
+def bareiss_det_int(matrix):
+    """Exact fraction-free Bareiss determinant over Python integers."""
+    a = [list(row) for row in matrix]
+    n = len(a)
+    prev = 1
+    sign = 1
+    for i in range(n - 1):
+        if a[i][i] == 0:
+            piv = next((k for k in range(i + 1, n) if a[k][i] != 0), None)
+            if piv is None:
+                return 0
+            a[i], a[piv] = a[piv], a[i]
+            sign = -sign
+        pv = a[i][i]
+        ai = a[i]
+        for k in range(i + 1, n):
+            ak = a[k]
+            aki = ak[i]
+            for j in range(i + 1, n):
+                num = pv * ak[j] - aki * ai[j]
+                ak[j], rem = divmod(num, prev)
+                assert rem == 0
+        prev = pv
+    return sign * a[-1][-1]
+
+
+def det_frac(matrix):
+    """Exact determinant over Fraction via Gaussian elimination with pivoting."""
+    a = [[F(x) for x in row] for row in matrix]
+    n = len(a)
+    sign = 1
+    prod = F(1)
+    for i in range(n):
+        piv = next((r for r in range(i, n) if a[r][i] != 0), None)
+        if piv is None:
+            return F(0)
+        if piv != i:
+            a[i], a[piv] = a[piv], a[i]
+            sign = -sign
+        pv = a[i][i]
+        prod *= pv
+        for r in range(i + 1, n):
+            if a[r][i] != 0:
+                q = a[r][i] / pv
+                for c in range(i + 1, n):
+                    a[r][c] -= q * a[i][c]
+    return prod * sign
+
+
+def inv_frac(matrix):
+    """Exact inverse of an invertible Fraction matrix, or None if singular."""
+    n = len(matrix)
+    aug = [
+        [F(matrix[i][j]) for j in range(n)] + [F(1 if i == j else 0) for j in range(n)]
+        for i in range(n)
+    ]
+    for i in range(n):
+        piv = next((r for r in range(i, n) if aug[r][i] != 0), None)
+        if piv is None:
+            return None
+        if piv != i:
+            aug[i], aug[piv] = aug[piv], aug[i]
+        pv = aug[i][i]
+        for c in range(i, 2 * n):
+            aug[i][c] /= pv
+        for r in range(n):
+            if r != i and aug[r][i] != 0:
+                q = aug[r][i]
+                for c in range(i, 2 * n):
+                    aug[r][c] -= q * aug[i][c]
+    return [row[n:] for row in aug]
+
+
+def poly_eval(p, x):
+    acc = F(0)
+    for c in reversed(p):
+        acc = acc * x + c
+    return acc
+
+
+def poly_trim(p):
+    p = list(p)
+    while len(p) > 1 and p[-1] == 0:
+        p.pop()
+    return p
+
+
+def poly_mul(p, q):
+    out = [F(0)] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        if a:
+            for j, b in enumerate(q):
+                if b:
+                    out[i + j] += a * b
+    return poly_trim(out)
+
+
+def interpolate_newton_01(vals):
+    """Exact polynomial p(x) in Fraction[x] interpolating p(j) = vals[j] for j = 0..d."""
+    d = len(vals) - 1
+    diffs = [F(v) for v in vals]
+    newton = []
+    for _ in range(d + 1):
+        newton.append(diffs[0])
+        diffs = [diffs[i + 1] - diffs[i] for i in range(len(diffs) - 1)]
+    poly = [F(0)] * (d + 1)
+    basis = [F(1)]
+    fact = 1
+    for k in range(d + 1):
+        if k > 0:
+            fact *= k
+            nb = [F(0)] * (len(basis) + 1)
+            for i, c in enumerate(basis):
+                nb[i] -= c * (k - 1)
+                nb[i + 1] += c
+            basis = nb
+        fac = newton[k] / fact
+        for i, c in enumerate(basis):
+            poly[i] += fac * c
+    return poly_trim(poly)
+
+
+@lru_cache(maxsize=256)
+def monomial_to_bernstein(deg, a, b):
+    """Exact transformation matrix from monomial basis on [a, b] to Bernstein basis."""
+    den = [comb(deg, j) for j in range(deg + 1)]
+    return tuple(
+        tuple(
+            sum(
+                F(comb(k, j) * comb(i, j), den[j]) * (a ** (i - j)) * ((b - a) ** j)
+                for j in range(min(k, i) + 1)
+            )
+            for i in range(deg + 1)
+        )
+        for k in range(deg + 1)
+    )
+
+
+def bernstein_coeffs(p, a, b):
+    p = poly_trim(p)
+    deg = len(p) - 1
+    mat = monomial_to_bernstein(deg, a, b)
+    return [sum(m * c for m, c in zip(row, p)) for row in mat]
+
+
+def poly_strictly_positive_on(p, a, b, depth=0):
+    """Certify p(x) > 0 for ALL x in [a, b] via exact rational Bernstein subdivision."""
+    p = poly_trim(p)
+    if poly_eval(p, a) <= 0 or poly_eval(p, b) <= 0:
+        return False
+    bc = bernstein_coeffs(p, a, b)
+    if min(bc) > 0:
+        return True
+    if depth >= 10:
+        return False
+    mid = (a + b) / 2
+    return poly_strictly_positive_on(p, a, mid, depth + 1) and poly_strictly_positive_on(
+        p, mid, b, depth + 1
+    )
+
+
+def poly_nonpositive_on(p, a, b, depth=0):
+    """Certify p(x) <= 0 for ALL x in [a, b] via exact rational Bernstein subdivision."""
+    p = poly_trim(p)
+    if poly_eval(p, a) > 0 or poly_eval(p, b) > 0:
+        return False
+    bc = bernstein_coeffs(p, a, b)
+    if max(bc) <= 0:
+        return True
+    if depth >= 10:
+        return False
+    mid = (a + b) / 2
+    return poly_nonpositive_on(p, a, mid, depth + 1) and poly_nonpositive_on(
+        p, mid, b, depth + 1
+    )
+
+
+# ============================================================================
+# Batched exact-int64 Krawczyk/Rump + Bareiss certification of det(A + D) < 0
+# ============================================================================
+def batch_certify_hurwitz_neg_int(c_int, c_rad_num, n, S=RUMP_SCALE):
+    """Given exact integer characteristic coefficients c_int (shape (B, n+1)) at (3, 3)
+    and exact integer radius numerators c_rad_num (shape (B, n+1)) such that
+      |c_k(s', t_min) - c_int[k]| <= c_rad_num[k] / S  for ALL s' in [s_lo, s_hi],
+    returns boolean array `certified` of length B.
+
+    Whenever certified[b] is True, it is 100% EXACTLY PROVED (using exact int64 arithmetic
+    with strict overflow guards and exact Bareiss integer determinants) that for some
+    Hurwitz minor h in 2..n-1, det(H_h(s', t_min)) < 0 for EVERY s' in [s_lo, s_hi].
+    """
+    B = c_int.shape[0]
+    certified = np.zeros(B, dtype=bool)
+    if B == 0:
+        return certified
+    remaining = np.arange(B, dtype=np.int64)
+
+    for h in range(2, n):
+        if len(remaining) == 0:
+            break
+        C_sub = c_int[remaining]
+        R_sub = c_rad_num[remaining]
+        m_cnt = len(remaining)
+        A_int = np.zeros((m_cnt, h, h), dtype=np.int64)
+        R_num = np.zeros((m_cnt, h, h), dtype=np.int64)
+        for i in range(h):
+            for j in range(h):
+                idx = 2 * j + 1 - i
+                if 0 <= idx <= n:
+                    A_int[:, i, j] = C_sub[:, idx]
+                    R_num[:, i, j] = R_sub[:, idx]
+
+        A_f = A_int.astype(np.float64)
+        dets_f = np.linalg.det(A_f)
+        neg_loc = np.nonzero(dets_f < 0.0)[0]
+        if len(neg_loc) == 0:
+            continue
+
+        Ac_f = A_f[neg_loc]
+        Ac_int = A_int[neg_loc]
+        Rc = R_num[neg_loc]
+        try:
+            Yf = np.linalg.inv(Ac_f)
+        except np.linalg.LinAlgError:
+            ok_idx = []
+            Y_list = []
+            for ii in range(len(neg_loc)):
+                try:
+                    Y_list.append(np.linalg.inv(Ac_f[ii]))
+                    ok_idx.append(ii)
+                except np.linalg.LinAlgError:
+                    pass
+            if not ok_idx:
+                continue
+            ok_idx = np.array(ok_idx, dtype=np.int64)
+            neg_loc = neg_loc[ok_idx]
+            Ac_int = Ac_int[ok_idx]
+            Rc = Rc[ok_idx]
+            Yf = np.stack(Y_list, axis=0)
+
+        # Untrusted float proposal of positive Perron scaling vector v
+        Mf = np.abs(Yf) @ (Rc.astype(np.float64) / float(S))
+        vf = np.ones((len(neg_loc), h), dtype=np.float64)
+        for _ in range(12):
+            vf = np.einsum("bij,bj->bi", Mf, vf) + 1e-12
+            vf /= np.max(vf, axis=1, keepdims=True)
+        ratio = np.einsum("bij,bj->bi", Mf, vf) / vf
+        good = np.max(ratio, axis=1) < 0.99
+        if not good.any():
+            continue
+
+        neg_loc = neg_loc[good]
+        Ac_int = Ac_int[good]
+        Rc = Rc[good]
+        Yf = Yf[good]
+        v_int = np.maximum(1, np.rint(vf[good] * 256.0).astype(np.int64))
+
+        # Exact int64 overflow-guarded Krawczyk/Rump verification:
+        # Choose per-row power-of-2 integer scale M_i <= 2^28 so |Y_int| <= 2^18.
+        max_A = np.max(np.abs(Ac_int), axis=(1, 2))
+        max_R = np.max(Rc, axis=(1, 2))
+        row_max_Y = np.max(np.abs(Yf), axis=2)
+        with np.errstate(divide="ignore"):
+            shifts = np.floor(16.0 - np.log2(np.maximum(row_max_Y, 1e-30))).astype(np.int64)
+        shifts = np.clip(shifts, 0, 28)
+        M_arr = (1 << shifts).astype(np.int64)
+        Y_int = np.rint(Yf * M_arr[:, :, None].astype(np.float64)).astype(np.int64)
+
+        safe = (
+            (max_A < (1 << 24))
+            & (max_R < (1 << 24))
+            & (np.max(np.abs(Y_int), axis=(1, 2)) <= (1 << 18))
+            & (np.max(v_int, axis=1) <= 256)
+        )
+        if not safe.any():
+            continue
+        neg_loc = neg_loc[safe]
+        Ac_int = Ac_int[safe]
+        Rc = Rc[safe]
+        M_arr = M_arr[safe]
+        Y_int = Y_int[safe]
+        v_int = v_int[safe]
+
+        # Guaranteed no int64 overflow: |Y_int @ Ac_int| <= h * 2^18 * 2^24 < 2^45 << 2^63
+        YA = np.einsum("bik,bkj->bij", Y_int, Ac_int)
+        eye = np.eye(h, dtype=np.int64)[None, :, :]
+        E_int = np.abs(M_arr[:, :, None] * eye - YA)
+        YR = np.einsum("bik,bkj->bij", np.abs(Y_int), Rc)
+        # Filter BEFORE multiplying by S=1024 and v_int<=256 so lhs < h * 256 * (2^46 + 2^46) < 2^58 << 2^63!
+        ok_e = (np.max(E_int, axis=(1, 2)) < (1 << 36)) & (np.max(YR, axis=(1, 2)) < (1 << 46))
+        if not ok_e.any():
+            continue
+        neg_loc = neg_loc[ok_e]
+        Ac_int = Ac_int[ok_e]
+        M_arr = M_arr[ok_e]
+        E_int = E_int[ok_e]
+        YR = YR[ok_e]
+        v_int = v_int[ok_e]
+
+        lhs = np.einsum("bij,bj->bi", S * E_int + YR, v_int)
+        rhs = S * M_arr * v_int
+        ok_rump = np.all(lhs < rhs, axis=1)
+        if not ok_rump.any():
+            continue
+
+        # Exact Bareiss integer det(Ac_int) < 0 confirmation for every Krawczyk/Rump-certified matrix
+        newly_cert = []
+        for pos in np.nonzero(ok_rump)[0].tolist():
+            if bareiss_det_int(Ac_int[pos].tolist()) < 0:
+                certified[remaining[neg_loc[pos]]] = True
+                newly_cert.append(neg_loc[pos])
+        if newly_cert:
+            keep = np.ones(len(remaining), dtype=bool)
+            keep[newly_cert] = False
+            remaining = remaining[keep]
+    return certified
+
+
+def batch_certify_eq_nonpos_int(packed, n, rho):
+    """Exact-int64 Krawczyk certificate that for EVERY t in [3 - rho, 3 + rho],
+    the equilibrium y(t) = (I + t N)^{-1} 1 exists and has at least one strictly
+    negative coordinate y(t)_i < 0 (hence NO positive full-support fixed point on B_rho).
+
+    Proof (100% exact integer arithmetic, overflow-guarded):
+      Let Q = rho.denominator (= 16384), M = 2^16, A0 = I + 3*N.
+      For any integer matrix Y with |Y| <= 2^18, set y0_M = Y @ 1 (exact int64),
+      E = |M*I - Y @ A0|, P = |Y| @ N, H = Q*E + P.
+      For every |dt| <= 1/Q, |I - (1/M)*Y*(A0 + dt*N)| <= H / (Q*M).
+      If alpha_num = max_i sum_j H_ij < Q*M, then I + t*N is nonsingular for all
+      t in [3 - 1/Q, 3 + 1/Q] and M*||y(t) - y0||_inf <= max_r (H |y0_M|)_r / (Q*M - alpha_num).
+      Hence if min_i y0_M[i] < 0 and (Q*M - alpha_num) * (-min_i y0_M[i]) > max_r (H |y0_M|)_r,
+      then min_i y(t)_i < 0 for EVERY t in [3 - 1/Q, 3 + 1/Q].
+    """
+    B = len(packed)
+    certified = np.zeros(B, dtype=bool)
+    if B == 0:
+        return certified
+    Q = rho.denominator
+    assert rho == F(1, Q) and Q <= (1 << 16)
+    M = 1 << 16
+    QM = Q * M
+
+    raw_rows = packed.view(np.uint8).reshape(-1, 8)[:, :n]
+    N_int = ((raw_rows[:, :, None] >> np.arange(n)) & 1).astype(np.int64)
+    eye = np.eye(n, dtype=np.int64)
+    A0_int = eye[None, :, :] + 3 * N_int
+    A0_f = A0_int.astype(np.float64)
+
+    try:
+        Yf = np.linalg.inv(A0_f)
+        cand = np.arange(B, dtype=np.int64)
+    except np.linalg.LinAlgError:
+        cand_list = []
+        Y_list = []
+        for ii in range(B):
+            try:
+                Y_list.append(np.linalg.inv(A0_f[ii]))
+                cand_list.append(ii)
+            except np.linalg.LinAlgError:
+                pass
+        if not cand_list:
+            return certified
+        cand = np.array(cand_list, dtype=np.int64)
+        Yf = np.stack(Y_list, axis=0)
+        A0_int = A0_int[cand]
+        N_int = N_int[cand]
+
+    # Quick filter: only keep graphs with some negative entry in Yf @ 1
+    y0_f = np.sum(Yf, axis=2)
+    neg = np.min(y0_f, axis=1) < -1e-6
+    if not neg.any():
+        return certified
+    cand = cand[neg]
+    Yf = Yf[neg]
+    A0_int = A0_int[neg]
+    N_int = N_int[neg]
+
+    Y_int = np.rint(Yf * float(M)).astype(np.int64)
+    safe_Y = np.max(np.abs(Y_int), axis=(1, 2)) <= (1 << 18)
+    if not safe_Y.any():
+        return certified
+    cand = cand[safe_Y]
+    Y_int = Y_int[safe_Y]
+    A0_int = A0_int[safe_Y]
+    N_int = N_int[safe_Y]
+
+    # Exact int64 bounds: |Y_int @ A0_int| <= 24 * 2^18 < 2^23
+    YA = np.einsum("bik,bkj->bij", Y_int, A0_int)
+    E_int = np.abs(M * eye[None, :, :] - YA)
+    ok_E = np.max(E_int, axis=(1, 2)) < (1 << 14)
+    if not ok_E.any():
+        return certified
+    cand = cand[ok_E]
+    Y_int = Y_int[ok_E]
+    N_int = N_int[ok_E]
+    E_int = E_int[ok_E]
+
+    P_int = np.einsum("bik,bkj->bij", np.abs(Y_int), N_int)
+    H_int = Q * E_int + P_int  # < 2^29
+    alpha_num = np.max(np.sum(H_int, axis=2), axis=1)  # < 2^32
+    y0_M = np.sum(Y_int, axis=2)  # |y0_M| <= 8 * 2^18 = 2^21
+    min_y0 = np.min(y0_M, axis=1)
+    # err_num = max_r (H_int @ |y0_M|)_r < 8 * 2^29 * 2^21 = 2^53 << 2^63
+    err_num = np.max(np.einsum("bij,bj->bi", H_int, np.abs(y0_M)), axis=1)
+    ok = (alpha_num < QM) & (min_y0 < 0) & ((QM - alpha_num) * (-min_y0) > err_num)
+    certified[cand[ok]] = True
+    return certified
+
+
+# ============================================================================
+# Exact binary-matrix polynomial invariants (u, v) and equilibrium polynomials
+# ============================================================================
+def faddeev_N_exact(masks, n):
+    rows = [[j for j in range(n) if (masks[i] >> j) & 1] for i in range(n)]
+    B = [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+    u = [1]
+    v = [n]
+    p_cols = [[1] * n]
+    for j in range(1, n + 1):
+        NB = [[sum(B[m][c] for m in rows[r]) for c in range(n)] for r in range(n)]
+        tr = sum(NB[i][i] for i in range(n))
+        uj, rem = divmod(tr, j)
+        assert rem == 0
+        u.append(uj)
+        B = [[(uj if r == c else 0) - NB[r][c] for c in range(n)] for r in range(n)]
+        if j < n:
+            row_sums = [sum(B[r]) for r in range(n)]
+            v.append(sum(row_sums))
+            p_cols.append(row_sums)
+    assert all(B[r][c] == 0 for r in range(n) for c in range(n))
+    eq_p = [[F(p_cols[j][i]) for j in range(n)] for i in range(n)]
+    eq_d = [F(x) for x in u]
+    # Exact identity cross-check at t = 3
+    t_chk = F(3)
+    d3 = poly_eval(eq_d, t_chk)
+    p3 = [poly_eval(eq_p[i], t_chk) for i in range(n)]
+    for i in range(n):
+        assert p3[i] + t_chk * sum(p3[j] for j in rows[i]) == d3
+    return u, v, eq_d, eq_p
+
+
+def charpoly_affine_in_s(u, v, t_val):
+    n = len(u) - 1
+    t_pows = [F(1)]
+    for _ in range(n):
+        t_pows.append(t_pows[-1] * t_val)
+    alpha = []
+    beta = []
+    for k in range(n + 1):
+        ak = sum(comb(n - j, k - j) * t_pows[j] * u[j] for j in range(k + 1))
+        bk = (
+            sum(comb(n - 1 - j, k - 1 - j) * t_pows[j] * v[j] for j in range(k))
+            if k >= 1
+            else F(0)
+        )
+        alpha.append(ak)
+        beta.append(bk)
+    return alpha, beta
+
+
+def hurwitz_poly_in_s(alpha, beta, h):
+    n = len(alpha) - 1
+    vals = []
+    for s_int in range(h + 2):
+        c = [alpha[k] + s_int * beta[k] for k in range(n + 1)]
+        H = [[c[2 * j + 1 - i] if 0 <= 2 * j + 1 - i <= n else F(0) for j in range(h)] for i in range(h)]
+        vals.append(det_frac(H))
+    poly = interpolate_newton_01(vals[: h + 1])
+    assert poly_eval(poly, F(h + 1)) == vals[h + 1], "Hurwitz degree mismatch"
+    return poly
+
+
+# ============================================================================
+# Part 1: Legal parameter box & 9-neuron positive control
+# ============================================================================
+def verify_legal_box(rho):
+    s_lo = F(3) - rho
+    t_lo = F(3) - rho
+    assert s_lo > 0 and t_lo > 2 and s_lo * (t_lo - 2) - 1 > 0
+    log(f"[legal] Box |s-3|<=1/{rho.denominator}, |t-3|<=1/{rho.denominator} strictly inside legal CTLN range")
+
+
+def verify_nine_witness_on_square(rho):
+    masks = (160, 24, 290, 128, 320, 130, 10, 272, 10)
+    n = 9
+    assert any(masks) and all(not ((r >> i) & 1) for i, r in enumerate(masks))
+    u, v, eq_d, eq_p = faddeev_N_exact(masks, n)
+
+    a3, b3 = charpoly_affine_in_s(u, v, F(3))
+    c33 = [int(a3[k] + 3 * b3[k]) for k in range(n + 1)]
+    assert c33 == [1, 36, 90, 678, 1314, 2988, 4593, 4113, 3546, 1729]
+
+    t_lo, t_hi = F(3) - rho, F(3) + rho
+    sgn = 1 if poly_eval(eq_d, F(3)) > 0 else -1
+    assert poly_strictly_positive_on([sgn * c for c in eq_d], t_lo, t_hi)
+    for i in range(n):
+        assert poly_strictly_positive_on([sgn * c for c in eq_p[i]], t_lo, t_hi)
+
+    t_max = F(3) + rho
+    s_prime_lo = F(3) - rho
+    s_prime_hi = (F(3) + rho) ** 2 / (F(3) - rho)
+    alpha, beta = charpoly_affine_in_s(u, v, t_max)
+    for k in range(1, n + 1):
+        assert poly_strictly_positive_on([alpha[k], beta[k]], s_prime_lo, s_prime_hi)
+    for h in range(1, n):
+        Hh = hurwitz_poly_in_s(alpha, beta, h)
+        assert poly_strictly_positive_on(Hh, s_prime_lo, s_prime_hi)
+    log(
+        f"[witness n=9] Certified strictly positive & Hurwitz-stable everywhere on |s-3|,|t-3|<=1/{rho.denominator}"
+    )
+
+
+# ============================================================================
+# Part 2: Exact rational exclusion for n = 8, cost >= 19 across ALL of B_rho
+# ============================================================================
+def exact_cauchy_U(n, cost):
+    """Exact integer upper bounds U[m] >= |u_m| = |e_m(N)| for any n x n loopless
+    binary matrix N with arcs + rp <= cost (tr(N) = 0, ||N||_F^2 <= cost).
+    """
+    U = [1, 0, cost // 3]
+    for m in range(3, n):
+        rhs_sq = F((cost**m) * (n ** (n - m)), (m**m) * ((n - m) ** (n - m)))
+        cand = math.isqrt(rhs_sq.numerator // rhs_sq.denominator)
+        while F(cand * cand) < rhs_sq:
+            cand += 1
+        if F(cand * cand) > rhs_sq:
+            cand -= 1
+        assert F((cand + 1) ** 2) > rhs_sq
+        U.append(cand)
+    rhs_n_sq = F(cost**n, n**n)
+    un = math.isqrt(rhs_n_sq.numerator // rhs_n_sq.denominator)
+    while F(un * un) < rhs_n_sq:
+        un += 1
+    if F(un * un) > rhs_n_sq:
+        un -= 1
+    assert F((un + 1) ** 2) > rhs_n_sq
+    U.append(un)
+    return U
+
+
+def exact_rump_certify_negative(Hm_frac, Hr_frac):
+    """100% exact Fraction verification of Rump's theorem."""
+    h = len(Hm_frac)
+    if det_frac(Hm_frac) >= 0:
+        return False
+    A_f = np.array([[float(x) for x in row] for row in Hm_frac], dtype=np.float64)
+    R_f = np.array([[float(x) for x in row] for row in Hr_frac], dtype=np.float64)
+    try:
+        invA_f = np.linalg.inv(A_f)
+    except np.linalg.LinAlgError:
+        return False
+    M_f = np.abs(invA_f) @ R_f
+    v_f = np.ones(h, dtype=np.float64)
+    for _ in range(25):
+        v_f = M_f @ v_f + 1e-12
+        v_f /= np.max(v_f)
+    if float(np.max((M_f @ v_f) / v_f)) >= 0.995:
+        return False
+    v_int = [max(1, int(round(x * 10000))) for x in v_f]
+    invH = inv_frac(Hm_frac)
+    if invH is None:
+        return False
+    for i in range(h):
+        lhs = F(0)
+        for k in range(h):
+            m_ik = sum(abs(invH[i][j]) * Hr_frac[j][k] for j in range(h))
+            lhs += m_ik * v_int[k]
+        if lhs >= v_int[i]:
+            return False
+    return True
+
+
+def exact_sqrt_bounds(q):
+    if q == 0:
+        return F(0), F(0)
+    S = 1 << 32
+    scaled = q * (S * S)
+    k = math.isqrt(scaled.numerator // scaled.denominator)
+    lo = F(k, S)
+    hi = F(k + 1, S)
+    assert lo * lo <= q <= hi * hi
+    return lo, hi
+
+
+def exact_rouche_certify_unstable(cm_frac, cr_frac):
+    """100% exact Fraction verification of Rouche's theorem on D(z0, r) subset {Re > 0}."""
+    n = len(cm_frac) - 1
+    cm_f = [float(x) for x in cm_frac]
+    roots = np.roots(cm_f)
+    unstable = [z for z in roots if z.real > 1e-8 and z.imag >= -1e-9]
+    if not unstable:
+        return False
+    unstable.sort(key=lambda z: -z.real)
+    for z_f in unstable:
+        D = 65536
+        u0 = F(max(1, int(round(z_f.real * D))), D)
+        v0 = F(int(round(z_f.imag * D)), D)
+        zp_re = [F(1)]
+        zp_im = [F(0)]
+        for _ in range(n):
+            zp_re.append(zp_re[-1] * u0 - zp_im[-1] * v0)
+            zp_im.append(zp_re[-2] * v0 + zp_im[-1] * u0)
+        a_lo = []
+        a_hi = []
+        for m in range(n + 1):
+            re_m = F(0)
+            im_m = F(0)
+            for k in range(n + 1 - m):
+                c_km = cm_frac[k] * comb(n - k, m)
+                p = n - k - m
+                re_m += c_km * zp_re[p]
+                im_m += c_km * zp_im[p]
+            lo_m, hi_m = exact_sqrt_bounds(re_m * re_m + im_m * im_m)
+            a_lo.append(lo_m)
+            a_hi.append(hi_m)
+        _, z0_abs_hi = exact_sqrt_bounds(u0 * u0 + v0 * v0)
+        for num, den in ((95, 100), (75, 100), (50, 100), (30, 100), (15, 100), (6, 100), (2, 100)):
+            r = u0 * F(num, den)
+            assert 0 < r < u0
+            zr_hi = z0_abs_hi + r
+            err = sum(cr_frac[k] * (zr_hi ** (n - k)) for k in range(1, n + 1))
+            for m in (1, 2):
+                dom = a_lo[m] * (r**m)
+                other = sum(a_hi[j] * (r**j) for j in range(n + 1) if j != m)
+                if dom > other + err:
+                    return True
+    return False
+
+
+def exclude_n8_high_cost(rho):
+    t_min = F(3) - rho
+    s_lo = (F(3) - rho) ** 2 / (F(3) + rho)
+    s_hi = F(3) + rho
+    s_mid = (s_lo + s_hi) / 2
+    s_rad = (s_hi - s_lo) / 2
+    ds_t = max(abs(t_min - s_lo), abs(s_hi - t_min))
+
+    assert t_min >= s_lo
+    assert 28 * (1 + 2 * s_hi) - t_min * s_lo * 22 < 0
+    log("[n=8 cost>=22] Certified c_2(s', t_min) < 0 everywhere on B_rho")
+
+    tm = [t_min ** (m - 1) if m >= 1 else F(1) for m in range(9)]
+    sm_tm = [F(0)] + [s_mid * tm[m] for m in range(1, 9)]
+    sr_tm = [F(0)] + [s_rad * tm[m] for m in range(1, 9)]
+
+    for cost in (21, 20, 19):
+        t0 = time.perf_counter()
+        U = exact_cauchy_U(8, cost)
+        ut_tm = [F(0)] + [ds_t * tm[m] * U[m] for m in range(1, 9)]
+        stats = {"nodes": 0, "rump": 0, "rouche": 0}
+
+        def dfs(basis, cm, cr):
+            k = len(basis)
+            if k == 9:
+                if exact_rouche_certify_unstable(cm, cr):
+                    stats["rouche"] += 1
+                    return
+                raise ArithmeticError(f"Unexcluded cost={cost} tuple on B_rho: {basis}")
+            c1_lo, c1_hi = cm[1] - cr[1], cm[1] + cr[1]
+            c2_hi = cm[2] + cr[2]
+            if k % 2 == 0:
+                j = k // 2
+                hi_bound = comb(4, j) * (c2_hi / 4) ** j
+            elif k == 3:
+                hi_bound = c1_hi * c2_hi
+            else:
+                j = (k - 1) // 2
+                hi_bound = c1_hi * comb(3, j) * ((cm[3] + cr[3]) / (3 * c1_lo)) ** j
+
+            base_m = F(comb(8, k)) + sum(comb(8 - m, k - m) * sm_tm[m] * basis[m] for m in range(1, k))
+            base_r = (
+                sum(comb(8 - m, k - m) * (sr_tm[m] * abs(basis[m]) + ut_tm[m]) for m in range(1, k))
+                + ut_tm[k]
+            )
+            p = sm_tm[k]
+            pr = sr_tm[k]
+            assert p > pr > 0
+            bk_min = math.floor(-(base_m + base_r) / (p - pr)) - 1
+            bk_max = math.ceil((hi_bound - base_m + base_r) / (p - pr)) + 1
+            assert base_m + p * (bk_min - 1) + base_r + pr * abs(bk_min - 1) <= 0
+            assert base_m + p * (bk_max + 1) - base_r - pr * abs(bk_max + 1) > hi_bound
+
+            for bk in range(bk_min, bk_max + 1):
+                stats["nodes"] += 1
+                ck_m = base_m + p * bk
+                ck_r = base_r + pr * abs(bk)
+                if ck_m + ck_r <= 0 or ck_m - ck_r > hi_bound:
+                    continue
+                nm = cm + [ck_m]
+                nr = cr + [ck_r]
+                if k == 3 and (c1_hi * c2_hi - (ck_m - ck_r) <= 0):
+                    continue
+                if k in (5, 7):
+                    h = (k + 1) // 2
+                    Hm = [[nm[2 * j - i + 1] if 0 <= 2 * j - i + 1 <= k else F(0) for j in range(h)] for i in range(h)]
+                    Hr = [[nr[2 * j - i + 1] if 0 <= 2 * j - i + 1 <= k else F(0) for j in range(h)] for i in range(h)]
+                    if exact_rump_certify_negative(Hm, Hr):
+                        stats["rump"] += 1
+                        continue
+                if k == 8:
+                    pruned = False
+                    for h in (5, 6, 7):
+                        Hm = [[nm[2 * j - i + 1] if 0 <= 2 * j - i + 1 <= 8 else F(0) for j in range(h)] for i in range(h)]
+                        Hr = [[nr[2 * j - i + 1] if 0 <= 2 * j - i + 1 <= 8 else F(0) for j in range(h)] for i in range(h)]
+                        if exact_rump_certify_negative(Hm, Hr):
+                            stats["rump"] += 1
+                            pruned = True
+                            break
+                    if pruned:
+                        continue
+                dfs(basis + [bk], nm, nr)
+
+        b0 = [1, 8, -cost]
+        cm0 = [F(1), F(8) + sm_tm[1] * 8, F(28) + 7 * sm_tm[1] * 8 + sm_tm[2] * (-cost)]
+        cr0 = [F(0), sr_tm[1] * 8 + ut_tm[1], 7 * (sr_tm[1] * 8 + ut_tm[1]) + sr_tm[2] * cost + ut_tm[2]]
+        dfs(b0, cm0, cr0)
+        log(
+            f"[n=8 cost={cost}] Certified EMPTY on B_rho: {stats['nodes']} nodes, "
+            f"{stats['rump']} exact Rump, {stats['rouche']} exact Rouche ({time.perf_counter() - t0:.2f}s)"
+        )
+
+
+# ============================================================================
+# Part 3: Exact rational fallback exclusion for any boundary surviving graph
+# ============================================================================
+def exact_exclude_graph_on_box(masks, n, t_lo, t_hi, s_lo_box, s_hi_box, depth=0):
+    """100% exact Fraction proof that digraph `masks` (size n) has NO strictly positive,
+    Hurwitz-stable full-support fixed point at ANY (s, t) in [s_lo_box, s_hi_box] x [t_lo, t_hi].
+    """
+    u, v, eq_d, eq_p = faddeev_N_exact(masks, n)
+    t_mid = (t_lo + t_hi) / 2
+    s_p_lo = t_lo * s_lo_box / t_hi
+    s_p_hi = s_hi_box
+    s_mid = (s_p_lo + s_p_hi) / 2
+    s_rad = (s_p_hi - s_p_lo) / 2
+
+    # 1. Equilibrium non-positivity (tiny integer polynomials in t!)
+    d_mid = poly_eval(eq_d, t_mid)
+    bad_eq = [i for i in range(n) if d_mid * poly_eval(eq_p[i], t_mid) <= 0]
+    for i in bad_eq:
+        if poly_nonpositive_on(poly_mul(eq_d, eq_p[i]), t_lo, t_hi):
+            return True
+
+    # 2. Exact affine charpoly at fixed t = t_lo, s' in [s_p_lo, s_p_hi]
+    alpha, beta = charpoly_affine_in_s(u, v, t_lo)
+    for k in range(1, n + 1):
+        if alpha[k] + s_p_lo * beta[k] <= 0 and alpha[k] + s_p_hi * beta[k] <= 0:
+            return True
+
+    # 3. Try fast exact Fraction Rump / Rouche first, then exact Bernstein on H_h(s')
+    cm = [alpha[k] + s_mid * beta[k] for k in range(n + 1)]
+    cr = [s_rad * abs(beta[k]) for k in range(n + 1)]
+    if exact_rouche_certify_unstable(cm, cr):
+        return True
+    for h in range(2, n):
+        Hm = [[cm[2 * j + 1 - i] if 0 <= 2 * j + 1 - i <= n else F(0) for j in range(h)] for i in range(h)]
+        Hr = [[cr[2 * j + 1 - i] if 0 <= 2 * j + 1 - i <= n else F(0) for j in range(h)] for i in range(h)]
+        if exact_rump_certify_negative(Hm, Hr):
+            return True
+    for h in range(2, n):
+        if poly_nonpositive_on(hurwitz_poly_in_s(alpha, beta, h), s_p_lo, s_p_hi):
+            return True
+    for i in range(n):
+        if i not in bad_eq:
+            if poly_nonpositive_on(poly_mul(eq_d, eq_p[i]), t_lo, t_hi):
+                return True
+
+    if depth < 8:
+        return exact_exclude_graph_on_box(
+            masks, n, t_lo, t_mid, s_lo_box, s_hi_box, depth + 1
+        ) and exact_exclude_graph_on_box(
+            masks, n, t_mid, t_hi, s_lo_box, s_hi_box, depth + 1
+        )
+    raise ArithmeticError(f"Could not exclude n={n} graph {masks} on box")
+
+
+# ============================================================================
+# Part 4: Exhaustive certification for 2 <= n <= 6 (12,321 graphs, < 0.2s)
+# ============================================================================
+def _tables_small(k):
+    masks = range(1 << k)
+    degree_set = [
+        [sum(1 << r for r in masks if POP8[r] == d and not ((r >> i) & 1)) for d in range(k)]
+        for i in range(k)
+    ]
+    ordered = {}
+    compatible, canonical = {}, {}
+    for i in range(k):
+        for j in range(i + 1, k):
+            ordered[i, j] = sum(1 << r for r in masks if ((r >> i) & 1) or not ((r >> j) & 1))
+            for r in masks:
+                if (r >> i) & 1:
+                    continue
+                allowed = allowed_canon = 0
+                for s in masks:
+                    if (s >> j) & 1:
+                        continue
+                    other = ~((1 << i) | (1 << j))
+                    u_b, v_b = (r >> j) & 1, (s >> i) & 1
+                    if (u_b and not v_b and not (s & other & ~r)) or (
+                        v_b and not u_b and not (r & other & ~s)
+                    ):
+                        continue
+                    allowed |= 1 << s
+                    swapped = s ^ ((((s >> i) ^ (s >> j)) & 1) * ((1 << i) | (1 << j)))
+                    if r <= swapped:
+                        allowed_canon |= 1 << s
+                compatible[i, j, r] = allowed
+                canonical[i, j, r] = allowed_canon
+    return degree_set, ordered, compatible, canonical
+
+
+def make_int_radius_constants(n, max_cost, rho, S=RUMP_SCALE):
+    """Exact integer ceilings D_m_int >= S * max|s'*t_min^{m-1} - 3^m| and
+    E_m_int >= S * max|t_min - s'| * t_min^{m-1} * U_m(n, max_cost) so that for
+    every graph with exact integer classes b_m = e_m(J + N) and cost <= max_cost:
+      |c_k(s', t_min) - c_k(3, 3)| <= (1/S) * sum_{m=1}^k comb(n-m,k-m) * (D_m_int*|b_m| + E_m_int).
+    """
+    t_min = F(3) - rho
+    s_lo = (F(3) - rho) ** 2 / (F(3) + rho)
+    s_hi = F(3) + rho
+    ds_t = max(abs(t_min - s_lo), abs(s_hi - t_min))
+    U = exact_cauchy_U(n, max_cost)
+    D_int = [0]
+    E_int = [0]
+    for m in range(1, n + 1):
+        dm = max(abs(s_lo * (t_min ** (m - 1)) - F(3**m)), abs(s_hi * (t_min ** (m - 1)) - F(3**m)))
+        em = ds_t * (t_min ** (m - 1)) * U[m]
+        D_int.append(math.ceil(S * dm))
+        E_int.append(math.ceil(S * em))
+        assert F(D_int[-1], S) >= dm and F(E_int[-1], S) >= em
+    return D_int, E_int
+
+
+def _batch_small_n(masks, n, rho, exact_checked):
+    if not masks:
+        return
+    rows = np.asarray(masks, dtype=np.int64)
+    N_mat = ((rows[:, :, None] >> np.arange(n)) & 1).astype(np.int64)
+    eye = np.eye(n, dtype=np.int64)
+    B = np.broadcast_to(eye, N_mat.shape).copy()
+    u_arr = [np.ones(len(masks), dtype=np.int64)]
+    v_arr = [np.full(len(masks), n, dtype=np.int64)]
+    for j in range(1, n + 1):
+        NB = N_mat @ B
+        tr = np.trace(NB, axis1=1, axis2=2)
+        assert np.all(tr % j == 0)
+        uj = tr // j
+        u_arr.append(uj)
+        B = uj[:, None, None] * eye - NB
+        if j < n:
+            v_arr.append(np.sum(B, axis=(1, 2)))
+
+    t_min = F(3) - rho
+    s_lo = (F(3) - rho) ** 2 / (F(3) + rho)
+    s_hi = F(3) + rho
+    # Exact integer c_k(3, 3) and exact integer radius bound R_num[k] / S from exact (u_j, v_j)!
+    # c_k(s', t_min) - c_k(3, 3) = sum_{j=1}^k comb(n-j, k-j)*(t_min^j - 3^j)*u_j
+    #                            + sum_{j=0}^{k-1} comb(n-1-j, k-1-j)*(s'*t_min^j - 3^{j+1})*v_j
+    du_int = [0] + [math.ceil(RUMP_SCALE * abs((t_min**j) - F(3**j))) for j in range(1, n + 1)]
+    dv_int = [
+        math.ceil(RUMP_SCALE * max(abs(s_lo * (t_min**j) - F(3 ** (j + 1))), abs(s_hi * (t_min**j) - F(3 ** (j + 1)))))
+        for j in range(n)
+    ]
+
+    c_int = np.zeros((len(masks), n + 1), dtype=np.int64)
+    r_num = np.zeros((len(masks), n + 1), dtype=np.int64)
+    c_int[:, 0] = 1
+    for k in range(1, n + 1):
+        ck = np.full(len(masks), comb(n, k), dtype=np.int64)
+        rk = np.zeros(len(masks), dtype=np.int64)
+        for j in range(1, k + 1):
+            w = comb(n - j, k - j)
+            ck += w * (3**j) * u_arr[j]
+            rk += w * du_int[j] * np.abs(u_arr[j])
+        for j in range(k):
+            w = comb(n - 1 - j, k - 1 - j)
+            ck += w * (3 ** (j + 1)) * v_arr[j]
+            rk += w * dv_int[j] * np.abs(v_arr[j])
+        c_int[:, k] = ck
+        r_num[:, k] = rk
+
+    # Exact integer positivity filter: c_k(s', t_min) <= c_int[k] + r_num[k]/S <= 0 => impossible!
+    alive = np.all(RUMP_SCALE * c_int[:, 1:] + r_num[:, 1:] > 0, axis=1)
+    if not alive.any():
+        return
+    idx_alive = np.nonzero(alive)[0]
+    cert = batch_certify_hurwitz_neg_int(c_int[idx_alive], r_num[idx_alive], n, RUMP_SCALE)
+    rem = idx_alive[~cert]
+    t_lo, t_hi = F(3) - rho, F(3) + rho
+    for pos in rem.tolist():
+        exact_checked[0] += 1
+        exact_exclude_graph_on_box(masks[pos], n, t_lo, t_hi, t_lo, t_hi)
+
+
+def exclude_through_six(rho):
+    t0 = time.perf_counter()
+    t_min = F(3) - rho
+    s_lo = (F(3) - rho) ** 2 / (F(3) + rho)
+    s_hi = F(3) + rho
+    max_cost = {}
+    for n in range(2, 7):
+        rhs = comb(n, 2) * (1 + 2 * s_hi)
+        denom = t_min * s_lo
+        lim = math.floor(rhs / denom)
+        while rhs - denom * (lim + 1) >= 0:
+            lim += 1
+        assert rhs - denom * (lim + 1) < 0
+        max_cost[n] = lim
+
+    batches = {n: [] for n in range(2, 7)}
+    counts = {n: 0 for n in range(2, 7)}
+    exact_checked = [0]
+
+    def deliver(rows, cost):
+        for n in range(len(rows), 7):
+            if cost > max_cost[n]:
+                continue
+            batches[n].append(rows + (0,) * (n - len(rows)))
+            counts[n] += 1
+            if len(batches[n]) == 1024:
+                _batch_small_n(batches[n], n, rho, exact_checked)
+                batches[n].clear()
+
+    limit_6 = max_cost[6]
+    for k in range(2, 7):
+        degree_set, ordered, compatible, canonical = _tables_small(k)
+        row = [0] * k
+        for degrees in combinations_with_replacement(range(1, k), k):
+            dsum = sum(degrees)
+            budget = limit_6 - dsum
+            if budget < 0:
+                continue
+            options = [degree_set[i][d] for i, d in enumerate(degrees)]
+
+            def visit(i, history, opts, left):
+                choices = opts[i]
+                latest = {}
+                for j in range(i + 1, k):
+                    key = (degrees[j], history[j])
+                    if key in latest:
+                        choices &= ordered[latest[key], j]
+                    latest[key] = j
+                while choices:
+                    bit = choices & -choices
+                    choices -= bit
+                    r = bit.bit_length() - 1
+                    extra = POP8[r & history[i]]
+                    if extra > left:
+                        continue
+                    row[i] = r
+                    if i == k - 1:
+                        deliver(tuple(row), dsum + budget - left + extra)
+                        continue
+                    new_opts = opts.copy()
+                    new_history = history.copy()
+                    for j in range(i + 1, k):
+                        tbl = canonical if degrees[i] == degrees[j] and history[i] == history[j] else compatible
+                        new_opts[j] &= tbl[i, j, r]
+                        if not new_opts[j]:
+                            break
+                        if (r >> j) & 1:
+                            new_history[j] |= 1 << i
+                    else:
+                        visit(i + 1, new_history, new_opts, left - extra)
+
+            visit(0, [0] * k, options, budget)
+
+    for n, batch in batches.items():
+        _batch_small_n(batch, n, rho, exact_checked)
+    log(
+        f"[n=2..6] Certified EMPTY on B_rho: counts={counts}, exact_fallback={exact_checked[0]} "
+        f"({time.perf_counter() - t0:.2f}s)"
+    )
+
+
+# ============================================================================
+# Part 5: Fast vectorized enumeration & exact certification for n = 7 and n = 8
+# ============================================================================
+PATTERNS_N = {
+    7: (1 + ((np.arange(128, dtype=np.uint16)[:, None] >> np.arange(7)) & 1)).astype(np.float32),
+    8: (1 + ((np.arange(256, dtype=np.uint16)[:, None] >> np.arange(8)) & 1)).astype(np.float32),
+}
+
+
+@lru_cache(None)
+def row_choices_v(k, i, d):
+    return [a for a in range(1 << k) if not ((a >> i) & 1) and POP8[a] == d]
+
+
+@lru_cache(None)
+def pair_table_v(k, j, dj, i, di):
+    pair = np.zeros((2, 256), dtype=np.uint64)
+    for a in row_choices_v(k, j, dj):
+        for idx, b in enumerate(row_choices_v(k, i, di)):
+            v, w = (a >> i) & 1, (b >> j) & 1
+            outside = ~((1 << j) | (1 << i))
+            if (v and not w and not (b & outside & ~a)) or (w and not v and not (a & outside & ~b)):
+                continue
+            swapped = b ^ ((((b >> i) ^ (b >> j)) & 1) * ((1 << i) | (1 << j)))
+            pair[0, a] |= 1 << idx
+            if a <= swapped:
+                pair[1, a] |= 1 << idx
+    return pair
+
+
+@lru_cache(None)
+def budget_table_v(k, i, d):
+    choices = row_choices_v(k, i, d)
+    return np.array(
+        [[sum(1 << u for u, r in enumerate(choices) if POP8[r & hist] <= left) for hist in range(256)] for left in range(12)],
+        dtype=np.uint64,
+    )
+
+
+def check_vec_batch(packed, weight, reciprocal, walks_cycles, n, D_int, E_int, rho, survivors):
+    """Exact-integer vectorized filter + exact-int64 Krawczyk/Rump Hurwitz certification
+    for n in {7, 8} across B_rho.
+    Returns (surviving_packed) that still require `exact_exclude_graph_on_box` (typically < 0.01%).
+    """
+    S = RUMP_SCALE
+    mats = PATTERNS_N[n][packed.view(np.uint8).reshape(-1, 8)[:, :n]]
+    square = mats @ mats
+    m3 = walks_cycles.astype(np.int64) - n * reciprocal
+    weight = weight.astype(np.int64)
+
+    def trace_product(a, b):
+        return np.einsum("bij,bji->b", a, b, dtype=np.float64).astype(np.int64)
+
+    m2p = n * n + 2 * weight
+    m3p = n * m2p + n * weight + 3 * m3
+    classes = [
+        np.ones(len(mats), np.int64),
+        np.full(len(mats), n, np.int64),
+        -weight,
+        m3,
+    ]
+    powers = [None, classes[1], m2p, m3p]
+
+    # Exact integer c_k(3, 3) and exact integer radius numerator r_k (so |dc_k| <= r_k / S)
+    c_int_list = []
+    r_num_list = []
+    for k in range(4):
+        ck = np.full(len(mats), comb(n, k), dtype=np.int64)
+        rk = np.zeros(len(mats), dtype=np.int64)
+        for m in range(1, k + 1):
+            w = comb(n - m, k - m)
+            bm = classes[m]
+            ck += w * (3**m) * bm
+            rk += w * (D_int[m] * np.abs(bm) + E_int[m])
+        c_int_list.append(ck)
+        r_num_list.append(rk)
+
+    cube = fourth = None
+    even_deg = n // 2
+    odd_deg = (n - 1) // 2
+    for k in range(4, n + 1):
+        if k == 4:
+            power = trace_product(square, square)
+        elif k == 5:
+            cube = square @ mats
+            power = trace_product(cube, square)
+        elif k == 6:
+            power = trace_product(cube, cube)
+        elif k == 7:
+            fourth = square @ square
+            power = trace_product(fourth, cube)
+        else:
+            power = trace_product(fourth, fourth)
+        powers.append(power)
+        num = sum((1 if j % 2 else -1) * classes[k - j] * powers[j] for j in range(1, k + 1))
+        assert np.all(num % k == 0)
+        classes.append(num // k)
+
+        ck = np.full(len(mats), comb(n, k), dtype=np.int64)
+        rk = np.zeros(len(mats), dtype=np.int64)
+        for m in range(1, k + 1):
+            w = comb(n - m, k - m)
+            bm = classes[m]
+            ck += w * (3**m) * bm
+            rk += w * (D_int[m] * np.abs(bm) + E_int[m])
+        c_int_list.append(ck)
+        r_num_list.append(rk)
+
+        # Outward-sound positivity + Maclaurin check (exact integer / outward float64)
+        good = (S * ck + rk) > 0
+        c_lo_f = (ck - rk / float(S)) * (1.0 - 1e-12) - 1e-6
+        c1_lo_f = np.maximum(1.0, (c_int_list[1] - r_num_list[1] / float(S)) - 1e-6)
+        c1_hi_f = (c_int_list[1] + r_num_list[1] / float(S)) + 1e-6
+        c2_hi_f = (c_int_list[2] + r_num_list[2] / float(S)) + 1e-6
+        c3_hi_f = (c_int_list[3] + r_num_list[3] / float(S)) + 1e-6
+        if k % 2 == 0:
+            j = k // 2
+            hi_b = comb(even_deg, j) * ((c2_hi_f / float(even_deg)) ** j) * (1.0 + 1e-9)
+            good &= c_lo_f <= hi_b
+        else:
+            j = (k - 1) // 2
+            hi_b = c1_hi_f * comb(odd_deg, j) * ((c3_hi_f / (float(odd_deg) * c1_lo_f)) ** j) * (1.0 + 1e-9)
+            good &= c_lo_f <= hi_b
+
+        if k == 5:
+            c3_lo_p = np.maximum(0.0, (c_int_list[3] - r_num_list[3] / float(S)) - 1e-6)
+            c4_lo_p = np.maximum(0.0, (c_int_list[4] - r_num_list[4] / float(S)) - 1e-6)
+            c5_hi_f = (ck + rk / float(S)) + 1e-6
+            h3_hi = c3_hi_f * c1_hi_f * c2_hi_f - c3_lo_p * c3_lo_p - (c1_lo_f * c1_lo_f) * c4_lo_p + c1_hi_f * c5_hi_f
+            good &= h3_hi > 0.0
+
+        survivors[k] += int(np.count_nonzero(good))
+        if not good.any():
+            return None
+        packed = packed[good]
+        mats = mats[good]
+        square = square[good]
+        if cube is not None:
+            cube = cube[good]
+        if fourth is not None:
+            fourth = fourth[good]
+        classes = [val[good] for val in classes]
+        powers = [None] + [val[good] for val in powers[1:]]
+        c_int_list = [val[good] for val in c_int_list]
+        r_num_list = [val[good] for val in r_num_list]
+
+    # Exact-int64 Krawczyk/Rump + Bareiss Hurwitz certification on all surviving graphs in this batch!
+    c_mat = np.stack(c_int_list, axis=1)
+    r_mat = np.stack(r_num_list, axis=1)
+    cert = batch_certify_hurwitz_neg_int(c_mat, r_mat, n, S)
+    rem = packed[~cert]
+    if len(rem) == 0:
+        return None
+    # Exact-int64 Krawczyk equilibrium non-positivity certification on Hurwitz-passing graphs!
+    cert_eq = batch_certify_eq_nonpos_int(rem, n, rho)
+    rem = rem[~cert_eq]
+    return rem if len(rem) > 0 else None
+
+
+def exclude_order_vectorized(n, cap, rho, progress=True):
+    assert np.little_endian
+    D_int, E_int = make_int_radius_constants(n, cap, rho, RUMP_SCALE)
+
+    # Positive control: the n-clique (all-zero N) MUST survive check_vec_batch!
+    surv_ctrl = [0] * (n + 1)
+    cc = check_vec_batch(
+        np.array([0], np.uint64),
+        np.array([0], np.int64),
+        np.array([0], np.int64),
+        np.array([0], np.int64),
+        n,
+        D_int,
+        E_int,
+        rho,
+        surv_ctrl,
+    )
+    assert cc is not None and len(cc) == 1
+
+    S = RUMP_SCALE
+    t_lo, t_hi = F(3) - rho, F(3) + rho
+    # Precompute exact integer c_1, c_2, c_3 constants at leaves:
+    # c_1(3,3) = n + 3*n = 4n; r_1 = D_int[1]*n + E_int[1]
+    c1_int = 4 * n
+    r1_int = D_int[1] * n + E_int[1]
+    c1_hi_f = c1_int + r1_int / float(S) + 1e-6
+    c2_base = comb(n, 2) + (n - 1) * 3 * n
+    r2_base = (n - 1) * r1_int + E_int[2]
+    c3_base = comb(n, 3) + comb(n - 1, 2) * 3 * n
+    r3_base = comb(n - 1, 2) * r1_int + (n - 2) * E_int[2] + E_int[3]
+
+    totals = [0] * (n - 1)
+    exact_checked = [0]
+    t0 = time.perf_counter()
+
+    for L in range(2, cap + 1):
+        by_L = [0] * (n - 1)
+        for k in range(2, n + 1):
+            if k > L or k * (k - 1) < L:
+                continue
+            for degrees in combinations_with_replacement(range(1, k), k):
+                if sum(degrees) != L:
+                    continue
+                row_opts = [row_choices_v(k, i, d) for i, d in enumerate(degrees)]
+                pairs, ordered, budgets = {}, {}, []
+                for i, choices in enumerate(row_opts):
+                    for j in range(i):
+                        pairs[j, i] = pair_table_v(k, j, degrees[j], i, degrees[i])
+                    for j in range(i + 1, k):
+                        for h in range(j + 1, k):
+                            if degrees[j] != degrees[h]:
+                                continue
+                            ordered[i, j, h] = np.uint64(
+                                sum(1 << u for u, r in enumerate(choices) if ((r >> j) & 1) or not ((r >> h) & 1))
+                            )
+                    budgets.append(budget_table_v(k, i, degrees[i]))
+                transpose = np.array(
+                    [sum(1 << (8 * j) for j in range(k) if (r >> j) & 1) for r in range(256)],
+                    dtype=np.uint64,
+                )
+                select = transpose * np.uint64(255)
+                ones = np.uint64(0x0101010101010101)
+                dsum = np.array(
+                    [sum(degrees[j] for j in range(k) if (r >> j) & 1) for r in range(256)],
+                    dtype=np.uint16,
+                )
+                masks = [np.array(q, dtype=np.uint8) for q in row_opts]
+                target = cap - L
+                leaves = passed = 0
+                survivors = [0] * (n + 1)
+
+                def visit(i, packed, columns, rp, sc):
+                    nonlocal leaves, passed
+                    for start in range(0, len(packed), 16384):
+                        p, t, v, s = (a[start : start + 16384] for a in (packed, columns, rp, sc))
+                        history = [(t >> (8 * j)).astype(np.uint8) for j in range(k)]
+                        opts = budgets[i][np.minimum(target - v, 11), history[i]]
+                        for j in range(i):
+                            row = (p >> (8 * j)).astype(np.uint8)
+                            if degrees[i] == degrees[j]:
+                                same = ((history[i] ^ history[j]) & ((1 << j) - 1)) == 0
+                                opts &= pairs[j, i][same.view(np.uint8), row]
+                            else:
+                                opts &= pairs[j, i][0, row]
+                        for j in range(i + 1, k):
+                            for h in range(j + 1, k):
+                                if degrees[j] == degrees[h]:
+                                    opts &= np.where(
+                                        history[j] == history[h], ordered[i, j, h], np.uint64(2**64 - 1)
+                                    )
+                        bits = np.unpackbits(opts.view(np.uint8).reshape(-1, 8), axis=1, bitorder="little")
+                        parent, child = np.nonzero(bits[:, : len(masks[i])])
+                        if not len(parent):
+                            continue
+                        r = masks[i][child]
+                        hi = history[i][parent]
+                        pc = p[parent]
+                        new_rp = v[parent] + popcnt_u8(r & hi)
+                        tri = popcnt_u64(pc & (hi.astype(np.uint64) * ones) & select[r])
+                        new_sc = s[parent] + dsum[r] + tri
+                        if i + 1 == k:
+                            cost = L + new_rp.astype(np.int64)
+                            m3 = new_sc.astype(np.int64) - n * new_rp.astype(np.int64)
+                            c2 = c2_base - 9 * cost
+                            r2 = r2_base + D_int[2] * cost
+                            c3 = c3_base - (n - 2) * 9 * cost + 27 * m3
+                            r3 = r3_base + (n - 2) * D_int[2] * cost + D_int[3] * np.abs(m3)
+                            leaves += len(r)
+                            # Exact outward sound check: c2_hi > 0, c3_hi > 0, c3_lo < c1_hi * c2_hi
+                            c2_hi = c2 + r2 / float(S) + 1e-6
+                            c3_lo = c3 - r3 / float(S) - 1e-6
+                            viable = (S * c2 + r2 > 0) & (S * c3 + r3 > 0) & (c3_lo < c1_hi_f * c2_hi)
+                            passed += int(np.count_nonzero(viable))
+                            if viable.any():
+                                codes = (pc | (r.astype(np.uint64) << (8 * i)))[viable]
+                                costs = cost[viable]
+                                reciprocals = new_rp[viable].astype(np.int64)
+                                scs = new_sc[viable]
+                                for begin in range(0, len(codes), 16384):
+                                    sec = slice(begin, begin + 16384)
+                                    tail = check_vec_batch(
+                                        codes[sec], costs[sec], reciprocals[sec], scs[sec],
+                                        n, D_int, E_int, rho, survivors
+                                    )
+                                    if tail is not None:
+                                        for code in tail.tolist():
+                                            rows_g = tuple((code >> (8 * j)) & 255 for j in range(n))
+                                            exact_checked[0] += 1
+                                            exact_exclude_graph_on_box(rows_g, n, t_lo, t_hi, t_lo, t_hi)
+                        else:
+                            visit(
+                                i + 1,
+                                pc | (r.astype(np.uint64) << (8 * i)),
+                                t[parent] | (transpose[r] << i),
+                                new_rp,
+                                new_sc,
+                            )
+
+                visit(
+                    0,
+                    np.zeros(1, np.uint64),
+                    np.zeros(1, np.uint64),
+                    np.zeros(1, np.uint8),
+                    np.zeros(1, np.uint16),
+                )
+                for j, val in enumerate([leaves, passed, *survivors[4:]]):
+                    by_L[j] += val
+        totals = [a + b for a, b in zip(totals, by_L)]
+        if progress and (n == 8 or L in (2, 10, 14, cap)):
+            log(
+                f"[n={n} L={L:2d}] leaves={by_L[0]:9d} c3={by_L[1]:8d} kn={by_L[-1]:6d} "
+                f"fallback={exact_checked[0]:5d} dt={time.perf_counter() - t0:6.2f}s"
+            )
+    log(
+        f"[n={n} cost<={cap}] Certified EMPTY on B_rho: totals={totals}, "
+        f"exact_fallback={exact_checked[0]} ({time.perf_counter() - t0:.2f}s)"
+    )
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("This certificate requires assertions; omit -O.")
+    t_all = time.perf_counter()
+    verify_legal_box(WITNESS_RHO)
+    verify_nine_witness_on_square(WITNESS_RHO)
+    exclude_n8_high_cost(RHO)
+    exclude_through_six(RHO)
+    # Exact c_2 upper bound for n = 7 on B_rho: 21*(1 + 2*s_hi) - t_min*s_lo*17 < 0 => cost <= 16
+    t_min = F(3) - RHO
+    s_lo = (F(3) - RHO) ** 2 / (F(3) + RHO)
+    s_hi = F(3) + RHO
+    assert 21 * (1 + 2 * s_hi) - t_min * s_lo * 17 < 0
+    exclude_order_vectorized(7, 16, RHO)
+    exclude_order_vectorized(8, 18, RHO)
+    log(
+        f"[DONE] Uniform 2D minimality n_min(eps, delta) = 9 certified on |s-3|,|t-3|<=1/{RHO.denominator} "
+        f"(with n=9 positive control certified on |s-3|,|t-3|<=1/{WITNESS_RHO.denominator}) "
+        f"in {time.perf_counter() - t_all:.2f}s"
+    )
+    print(json.dumps({"interval": ["9", "9"]}))
+
+
+if __name__ == "__main__":
+    main()
