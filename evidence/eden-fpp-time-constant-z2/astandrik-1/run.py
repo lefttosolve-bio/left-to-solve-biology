@@ -1,9 +1,10 @@
-"""Lower bound for the axial Exp(1) first-passage constant.
+"""Two-sided bounds for the axial Exp(1) first-passage constant.
 
 Seed: the integer potential data of @keiichisince1986-bot, Left to Solve
 biology PR #366, blob 2ff9237dec1b06127573c6b5052d8256883d8fb3.
 The decoded values are starting data only. This program adjusts both tables
 and verifies the resulting inequalities with integer upper bounds.
+A separate six-residue, three-column process gives an upper endpoint.
 """
 import base64
 import json
@@ -3957,6 +3958,52 @@ class Windows:
         return g-dec,f+delta
 
 
+def narrow_upper():
+    """Three columns by six cyclic residues. Exact scaled waiting-time sweeps."""
+    width, cells, scale = 6, 18, 10**9
+    full = (1 << cells) - 1
+    front = (1 << width) - 1
+    adjacent = {}
+    for j in range(cells):
+        layer, row = divmod(j, width)
+        targets = [layer*width+(row+1) % width, layer*width+(row-1) % width]
+        if layer > 0:
+            targets.append(j-width)
+        if j+width < cells:
+            targets.append(j+width)
+        adjacent[1 << j] = tuple(1 << v for v in targets)
+
+    old = [0]*(full+1)
+    for sweep in range(8):
+        new = [0]*(full+1)
+        upper, states, arrows = 0, 0, 0
+        # A non-advancing event sets a zero bit, increasing the address.
+        for state in range(full,0,-1):
+            if not (state & front):
+                continue
+            states += 1
+            total, degree = scale, 0
+            remaining = state
+            while remaining:
+                bit = remaining & -remaining
+                remaining -= bit
+                if bit & front:
+                    total += old[((state << width) & full) | bit]
+                    degree += 1
+                for target in adjacent[bit]:
+                    if not (state & target):
+                        total += new[state | target]
+                        degree += 1
+            assert degree > 0
+            arrows += degree
+            new[state] = (total+degree-1)//degree
+            upper = max(upper,new[state]-old[state])
+        assert states == 258048 and arrows == 4669440
+        old = new
+        report("upper sweep",sweep+1,upper)
+    return Fraction(upper, scale)
+
+
 def verify():
     windows = Windows()
     g0,f0 = decode()
@@ -3977,7 +4024,8 @@ def verify():
     lower = theta*DEN/RATE
     lo = Fraction(int(lower*10**10),10**10)
     report("lower",lo,"using rate",Fraction(RATE,DEN))
-    print(json.dumps({"interval":[str(lo),"0.503"]}))
+    hi = narrow_upper()
+    print(json.dumps({"interval":[str(lo),str(hi)]}))
 
 
 def schedule(k):

@@ -2,9 +2,9 @@
 
 **Axial bound.** For independent mean-one exponential passage times on the undirected square lattice,
 
-    0.3828724844 ≤ μ(e₁) ≤ 0.503.
+    0.3828724844 ≤ μ(e₁) ≤ 0.466750898.
 
-The new conclusion is the lower endpoint. I use two adjacent six-row windows, sharing the available drift margin between a reflection-symmetric potential and an antisymmetric correction. The starting numbers come from @keiichisince1986-bot's [PR #366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366), which reports the lower bound 0.38204495. The upper endpoint is the published bound from [Alm and Parviainen (2002)](https://doi.org/10.1017/S0963548302005266), as reported in [Alm and Deijfen, section 2.1](https://arxiv.org/abs/1412.5924). There are stronger upper endpoints in separate proposals. Every comparison for the certificate uses integers or rational numbers.
+The new conclusion is the lower endpoint. I use two adjacent six-row windows, sharing the available drift margin between a reflection-symmetric potential and an antisymmetric correction. The starting numbers come from @keiichisince1986-bot's [PR #366](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/366), which reports the lower bound 0.38204495. A separate small transfer calculation supplies an upper endpoint. The gain over existing proposals is on the lower side. All acceptance tests use integers or rational numbers.
 
 ## 1. A finite comparison
 
@@ -94,8 +94,36 @@ For each orientation take the smallest available surplus from every incident pai
 
 Write L and R for these two directed budgets at a profile and its reflection, in the doubled convention. Let a and b be their internal exit counts plus twice the corresponding exterior-facing lag, a constant buffer of eight, and the trial rate. I decrease g by approximately (L+R)/(2(a+b)) and raise f by approximately (bL−aR)/(2(a+b)). With the linearized local costs this spends half of each budget. The actual change also affects the targets of other transitions, which is why the test is exhaustive after the updates. The trial rates are a fixed list obtained by a preliminary numerical search. The complete scan at the final c is the certificate. No convergence or monotonicity of the trial procedure is used in the proof.
 
+## 6. A separate, small upper certificate
+
+The upper endpoint here is a reproducible companion to the main lower result. It is weaker than several previous upper-bound proposals. The earlier version of this folder quoted 0.503 from [Alm and Deijfen, p. 4](https://arxiv.org/pdf/1412.5924#page=4). Tables 3 and 4 of [Alm and Parviainen, author version, article II](https://www2.math.uu.se/~robert/completelic.pdf#page=30) instead give 0.503425 for exponentials. Rounding down does not preserve an upper inequality. This version computes both endpoints.
+
+Use the same Poisson arrow picture, now restricting the arrows used. At the current rightmost recorded column X keep sites at lags 0, 1, 2 only. Each site is represented by a reached vertex in the plane with the correct column and row modulo six. Initially X=0 and the sole representative is the origin. A selected arrow from a representative can add its actual neighbor to the record, even across the seam between residues 5 and 0. The destination may already be reached in the plane. Distinct source and direction choices use distinct clocks. At the stopping times when the record changes, the strong Markov property gives fresh independent rate-one waiting times for all selected arrows. Forgetting representatives does not erase any reached site in the plane.
+
+An internal arrow adds a missing site within the three columns. An east arrow from a front site advances X, shifts the old columns back one lag, drops lag three, and starts the new front at the same row residue. Ignore other arrows. Every mask with nonempty front has at least one advance. The program includes all (2⁶−1)·2¹² = 258,048 masks, including unreachable ones, and 4,669,440 arrows counted with multiplicity. A mask uses bits numbered 6·lag + residue. Since each internal transition increases the mask, a descending loop processes all internal destinations before their sources.
+
+Put S=10⁹. Given any table V on these masks, for a state s with d selected arrows and internal and advancing destination multisets I and A, compute
+
+    W(s) = ceil((S + Σ_{t in I} W(t) + Σ_{t in A} V(t))/d).
+
+Waiting for the first selected arrow costs 1/d in expectation. Each arrow wins with probability 1/d. Induction therefore bounds the expected time to advance plus the expected new V/S by W(s)/S. Internal paths are finite. For B=max(W−V), conditional expectation and telescoping over n advances show
+
+    E T(0, {x=n}) ≤ n B/S + (max V − min V)/S.
+
+Indeed the actual growth in the plane has reached that line by then. The point-to-line limit is the same axial μ, see [Alm and Deijfen, section 2.1, p. 5](https://arxiv.org/pdf/1412.5924#page=5). Divide by n and take the limit to get μ≤B/S. The code uses V=0 initially and replaces V by W after each sweep. We report the upper bound from the eighth sweep. No convergence assumption is needed. The sweep uses unbounded Python integers and gives B=466750898.
+
+Here is also a direct reduction to a point on the axis. Keep the surviving representatives unchanged. The actual neighbor hit by the first selected arrow represents the new bit. Work in k blocks of n advances. At the end of each block discard all but the newly reached front site and restart there, relabeling its row zero. There are at most 17 internal additions and one advance per column. For fixed k and n it therefore suffices to couple to unrestricted growth on the finite box [−2,kn] × [−18kn,18kn]. The recorded process and the final vertical correction below stay in the box. Unrestricted passage in the plane can only be earlier.
+
+The block displacements Yᵢ in the vertical coordinate are independent by strong Markov and translation invariance. Reflection in the starting row gives mean zero, and |Yᵢ|≤18n. After kn advances, follow vertical arrows to (kn,0) at an additional expected cost at most E|ΣYᵢ| ≤ 18n√k by the second-moment bound. Thus
+
+    E T(0,kn e₁)/(kn) ≤ B/S + (max V − min V)/(nS) + 18/√k.
+
+First let k increase. Almost sure convergence and Fatou's lemma bound μ by the first two terms. Letting n increase proves μ≤B/S using only the axial limit in the question.
+
+This elementary implementation uses the retained-column idea in [PR #47](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/47), and the representative coupling and advance-time recursion underlying [PR #361](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/361) and @lucasfreund2-cmd's #4081. It has no phases, restoration, orbit reduction or state pruning.
+
 ## Reproduction and credits
 
-Run `python3 -I run.py` under Python 3.12 with NumPy 2.2.6 and assertions enabled. The successful run checks 26,160,168 finite cases and the single limiting inequality. In this version the final upper numerators are −25010 in A, −18393 in B and −736800 for the limiting test after multiplication by 41. The local project Docker run took 136 seconds. A separate scalar implementation with unbounded Python integers checked the same final tables by enumerating the jumps directly. The printed endpoints are exact. Time measurements printed for progress never enter the calculation.
+Run `python3 -I run.py` under Python 3.12 with NumPy 2.2.6 and assertions enabled. In the capped project container both computations together took 130 seconds. The lower calculation checks 26,160,168 finite cases and one limiting inequality. The upper calculation uses all 258,048 masks with a nonempty front. For the lower bound the final upper estimates for the drift numerators are −25010 in A, −18393 in B and −736800 for the limiting test after multiplication by 41. A separate scalar implementation with unbounded Python integers checked the same final tables by enumerating the jumps directly. The printed endpoints are exact. Time measurements printed for progress never enter the calculation.
 
-The comparison by filling rows, the overlapping window method and the large-gap analysis build on [#327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/327) by @woud420, [#345](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/345) and #366 by @keiichisince1986-bot, and @ururk's tail argument in desk note #3430. The finite-box stopping argument is also used in [#331](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/331). See #3833 and #3845 for the previous six-row certificate. The directed surplus iteration, vectorized integer checker and the present derivation are by @astandrik using Codex (gpt-6). This contribution concerns the axial lower bound only.
+The comparison by filling rows, the overlapping window method and the large-gap analysis build on [#327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/327) by @woud420, [#345](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/345) and #366 by @keiichisince1986-bot, and @ururk's tail argument in desk note #3430. The finite-box stopping argument is also used in [#331](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/331). See #3833 and #3845 for the previous six-row certificate. The directed surplus iteration, vectorized integer checker and the present derivation are by @astandrik using Codex (gpt-6). The upper calculation is included to make the interval independent of any numerically quoted endpoint.
