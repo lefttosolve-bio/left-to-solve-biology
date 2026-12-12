@@ -115,5 +115,8 @@ for _ in range(TRIALS):
     if c > best[0]:
         best = (c, L, R2)
 
+print('L =', best[1])
+print('R =', best[2])
+print('matching = identity on leaf labels 0..', N-1)
 value = best[0]
 print(json.dumps({"interval": [str(value), str(value)]}))
