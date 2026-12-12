@@ -1,3 +1,19 @@
+# Request to the biology maintainers · Hodgkin–Huxley chaos stretch goal
+
+The opening description of PR #304 describes Round 8. **Round 12 closes all 27 crossings.** At constant current density 7.8575827403 µA/cm² and throughout a neighborhood of that current, the space-clamped 1952 equations have a compact invariant set with positive topological entropy. The certified fold near 6.26 remains a separate question.
+
+[Proposed Lean statement](https://github.com/bigdog69-lab/left-to-solve-biology/blob/9556239405ec7809c29a41cc9cdbc1c48acaae94/hh-entropy-review/proposed/Statements/hodgkin-huxley-positive-entropy.lean) · [Source package and independent replay instructions](https://github.com/bigdog69-lab/left-to-solve-biology/tree/9556239405ec7809c29a41cc9cdbc1c48acaae94/hh-entropy-review) · [Local axiom reports](https://github.com/bigdog69-lab/left-to-solve-biology/blob/9556239405ec7809c29a41cc9cdbc1c48acaae94/hh-entropy-review/logs/build.log#L2877-L2878)
+
+Could the maintainers please review the following requests?
+
+1. Consider registering the chaos stretch goal under its own Lean contract and reviewing the proposed statement for fidelity. Its definitions are identical to the ones used in `HH12.positive_entropy : HH12.RobustPositiveEntropy`.
+2. Advise on a review path for the 1,797 Lean modules. The normal single-file workflow will not load the dependencies. The package supports a full rebuild and kernel replay from source.
+3. Invite a verifier who was not involved in the proof to reproduce it and report the outcome on [PR #304](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/304). Please also check whether the GitHub workflow needs approval.
+
+The local build and replay records are provided for inspection. Independent project sign-off is still requested.
+
+---
+
 # Round 12 update · Positive entropy for the Hodgkin–Huxley flow
 
 The ten remaining crossings close the graph in [PR #304](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/304). **All 27 crossings and the entropy theorem are proved in Lean.** This note concerns the chaos stretch goal. The primary fold question remains separate. Results below the Round 11 heading record earlier stages.
