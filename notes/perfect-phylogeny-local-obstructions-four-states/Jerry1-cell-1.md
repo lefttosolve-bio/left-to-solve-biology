@@ -1,6 +1,6 @@
 # Five characters and perfect phylogeny for four-state data
 
-**Research note for review · Revision 5 · Jerry1-cell**
+**Research note for review · Revision 5.1 · Jerry1-cell**
 
 The [four-state problem](https://lefttosolve.com/biology/p/perfect-phylogeny-local-obstructions-four-states) asks whether testing all small subfamilies can certify a common tree. The proposed answer is **f(4) = 5**. The main step is a reduction to at most ten taxa. It uses a classification of five-column obstructions to strengthen two bounds on what can persist after deleting a column. The appendix supplies executable checks for the finite premises. The seven-column argument in Section 9 is by hand.
 
@@ -40,9 +40,11 @@ For Sections 1–3 temporarily suppose the classification fails. Take a countere
 
 We use the Helly property for a finite family of subtrees of a tree. Pairwise intersection gives a common vertex. To see this, root the tree and choose a subtree whose vertex nearest the root is as deep as possible. For each other subtree a point of intersection with the chosen one has both closest vertices on its path to the root. The deeper one belongs to both.
 
-Let x be a row, i a column and c another observed i-state. Suppose (c,xₕ) occurs for each h ≠ i. If xᵢ is singleton, merge it into c. Any test of at most four columns containing i remains compatible. On its original display, the hull of c and the hulls of the xₕ in the other retained columns intersect pairwise in taxa. By the Helly property for subtrees they have a common point. Attach x as a fresh leaf there, forgetting its old leaf. A full display of the merged table would allow restoring the singleton simply by relabelling that leaf. Thus the merged table is a smaller five-character obstruction. It cannot be a repeated grid because i now has at most three states.
+For any row x and column i, define an auxiliary graph on the i-states. Join distinct states a,b if some column h ≠ i has a state other than xₕ meeting both a and b in taxa. Call h a supplier for that link. If xᵢ is a singleton, its vertex is isolated. Only xₕ can meet that singleton in column h, so no column can supply a link at xᵢ.
 
-Suppose instead that xᵢ is nonsingleton. On the i-states form a graph by joining a,b when some column h ≠ i has a state different from xₕ meeting both in taxa. If xᵢ and c are connected, retain i and one such supplier per link of a simple path. At most four columns are needed. In a display take a common point of the c-hull and the retained xₕ-hulls as above. On the path from x to that point, cut an edge where the extended i-label changes. The path stays at xₕ for each supplier. The other state supplying a link stays on one side of the cut and forces the two linked i-states to that side. This is impossible along the chain from xᵢ to c.
+Let c be an observed i-state different from xᵢ. Suppose for contradiction that (c,xₕ) occurs for each h ≠ i. If xᵢ is a singleton, merge it into c. Any test of at most four columns containing i remains compatible. On its original display, the hull of c and the hulls of the xₕ in the other retained columns intersect pairwise in taxa. By the Helly property for subtrees they have a common point. Attach x as a fresh leaf there, forgetting its old leaf. A full display of the merged table would allow restoring the singleton simply by relabelling that leaf. Thus the merged table is a smaller five-character obstruction. It cannot be a repeated grid because i now has at most three states.
+
+Now suppose that xᵢ is a nonsingleton. If xᵢ and c are connected in the auxiliary graph, retain i and one supplier per link of a simple path. At most four columns are needed. In a display take a common point of the c-hull and the retained xₕ-hulls as above. On the path from x to that point, cut an edge where the extended i-label changes. The path stays at xₕ for each supplier. The other state supplying a link stays on one side of the cut and forces the two linked i-states to that side. This is impossible along the chain from xᵢ to c.
 
 Otherwise group the rows by the graph components of their i-states. Display each group together with x as a marked anchor. Each is a proper restriction. The group of x omits c and each other group omits another row with i-value xᵢ. Use a separate copy of the anchor in each display. Identify the anchor leaves and attach x as a new pendant leaf there. Outside i, every state different from xₕ is confined to one group and avoids the anchor, while all hulls that need to connect between groups use xₕ. For i, an artificial copy of x is discarded in each other group and all actual i-state hulls stay in their own groups. This gives a display, again impossible.
 
@@ -102,7 +104,7 @@ Subdivide all simultaneous changes as in Section 3, using a single subdivision f
 
 Let (c,xⱼ) be the first intermediate label for the first two differing coordinates i,j. Up to that visit, every other retained coordinate is still at its value in x. Indeed coordinates agreeing at the endpoints never change. For a differing h outside i,j, the order j before h holds in every display retaining j,h.
 
-If xᵢ connects to c in the auxiliary graph of Section 2, retain i,j and at most three suppliers. This uses at most five columns and the prefix cut argument is impossible. If disconnected, xᵢ must be singleton by the same anchored gluing proof. Now in every omission outside i,j take the display of all the remaining columns. Move x to a fresh pendant leaf at the visit to (c,xⱼ), forgetting its old position. Each retained character except i has its original x-label at the attachment point. Thus the fixed merger into c is possible for k − 2 ≥ 4 omissions, contradicting Section 4.
+If xᵢ connects to c in the auxiliary graph of Section 2, retain i,j and at most three suppliers. This uses at most five columns and the prefix cut argument is impossible. If disconnected, xᵢ must be singleton by the same anchored gluing proof. The unique path in the observed incidence Iᵢⱼ fixes the target c before we choose an omission or a display. For each omission outside i,j, take a display of the remaining columns. Attach x as a fresh leaf at the first vertex labelled (c,xⱼ) along the path from x to y, then discard its old position. The attachment vertex may vary between displays. Each retained character except i has its original x-label at the attachment point. Thus the fixed merger into c is possible for k − 2 ≥ 4 omissions, contradicting Section 4.
 
 **Why the prefix matters.** Knowing that the endpoint edges are in one observed component does not justify claiming every joint label along the display path is observed. Consecutive edges could pass through an extra pendant edge with one label fixed. The omission argument above does not use that inference.
 
@@ -223,7 +225,9 @@ Now use any display retaining i,h,g. If [Z] touches [W], it touches all three ou
 
 **No blocked class remains.** Take an inclusion-minimal nonsingleton class A in a column i. In any column every state confined properly to A is a singleton. At most one state crosses A. Since every column has at most one singleton, each such crossing state misses at most one taxon of A. All other states meeting A must be confined properly to A.
 
-If the crossing states at A meet pairwise in taxa, the marked complement is five-local. On each test its retained crossing hulls have a common point by subtree Helly. Attach the marker there, or anywhere if none cross. The marked A side works on a star since every column there has at most one nonsingleton. As both sides have at least two taxa, minimality and gluing give a contradiction. Choose disjoint crossing states H in j and K in h. Put U = H ∖ A and V = K ∖ A. They are nonempty disjoint unions of whole i-states, since cutting another i-state would block H or K via A and that state.
+Suppose the states crossing A meet pairwise in taxa. Fix any test of at most five columns and take a display on the original taxon set X. If the test contains crossing states, their hulls meet pairwise there and have a common vertex by Helly. Attach a new marker leaf at that vertex, or anywhere if the test contains no crossing state. Give the marker the crossing value in each column that has one. Only now remove the taxa of A, keeping the marker. In each column with no crossing state, give the marker a fresh singleton value. Such a column loses at least one state when A is removed, so its arity remains at most four. Restricting the augmented display can only shrink the original state hulls, and a singleton marker lies outside the other hulls of its column. Thus the marked complement of A is five-local. On the marked A side every column has at most one nonsingleton class by the minimal choice of A, so a star suffices. Both sides contain at least two real taxa. Minimality and the gluing argument of Section 4 give a contradiction.
+
+We can therefore choose disjoint crossing states H in j and K in h. Put U = H ∖ A and V = K ∖ A. They are nonempty disjoint unions of whole i-states, since cutting another i-state would block H or K via A and that state.
 
 Since H,K are disjoint and both meet A, each now misses exactly one taxon of A, and A = {x,y}. Write H = {y} ∪ U and K = {x} ∪ V. Column j isolates x and h isolates y. The singleton edges at x and y are in different components of the j,h incidence. Otherwise the shortest path between these opposite-side singleton vertices has length at least five, since H,K are disjoint. The third vertex on this path has two neighbours of degree at least two. Each corresponding state meets the third vertex’s class and some other class, so this class is blocked. If all remaining j-states were each confined to one i-state, the connected set [A] ∪ [H] would contain x and avoid every other nonsingleton j-hull, permitting the merger of x into H in all k − 2 omissions retaining i,j. This contradicts the merger bound. Thus some j-state E mixes two i-states outside A ∪ U. The same argument applies to h. Hence i has exactly four states A,U,V,W. The state E meets V and W, and an h-state F meets U and W.
 
@@ -279,11 +283,11 @@ Testing all pairs of paths between two blocks thus detects intersecting hulls. T
 
 Contract the connected regions of a labelling for p. The state tree has at most four vertices. At a state retain one port for each taxon of that state and one for each branch leading to a neighbouring state. Each port represents the set of leaves in that direction. These sets partition the taxa. Every binary display of p decomposes into such local trees, and joining arbitrary binary trees on these port sets along the prescribed branches gives a display of p. Two ports require only a connection and three ports have a unique resolution. This includes a singleton state on a leaf of the state tree.
 
-The state-tree edges contribute fixed rejection sets. For the remaining local edges root the resolution at a chosen port. For each subset of the other ports, try every unordered division into two nonempty parts by requiring a distinguished port to stay in one part. Union the rejection sets of the two subtrees and that of the edge above the subset. The latter depends only on the union of the leaf sets in the subset. Ignore bits already forced by this vertex's port boundaries. All those bits enter through the fixed state-tree edges since a singleton port rejects nothing. Cache a local problem by its nonsingleton port sets, which uniquely determine the remaining singleton ports for fixed n. The keys use at most three nonsingleton directions and ten bits per direction.
+The state-tree edges contribute fixed rejection sets. For the remaining local edges root the resolution at a chosen port. For each subset of the other ports, try every unordered division into two nonempty parts by requiring a distinguished port to stay in one part. Union the rejection sets of the two subtrees and that of the edge above the subset. The latter depends only on the union of the leaf sets in the subset. Ignore bits already forced by this vertex's port boundaries. All those bits enter through the fixed state-tree edges since a singleton port rejects nothing. Cache a local problem by its nonsingleton port sets, which uniquely determine the remaining singleton ports for fixed n. The cache is local to one base tree. Sort the nonsingleton masks and encode them as digits in base 2ⁿ, where n is the number of taxa. Each digit lies between 1 and 2ⁿ − 1, so distinct lists give distinct keys. There are at most three branch directions because the pivot has at most four states. For n ≤ 10 the key therefore uses at most 30 bits.
 
 Keep only inclusion-minimal rejection sets throughout. Union with any further set preserves containment, so a discarded superset cannot be necessary. A resolution reaching the unavoidable rejection set for a subset ends its search. Likewise a previously obtained rejection set contained in the fixed rejections of a state tree makes that state tree redundant.
 
-**From rejection sets to obstructions.** A subset S of B is incompatible with p exactly when it meets every retained R(U). A minimal such S, together with p, is a minimal obstruction because T displays S. Transpose the retained sets into signatures, one per base column recording the sets it hits. A signature hitting every set can occur only in a minimal cover of size one. Empty signatures cannot occur, and a minimal cover uses at most one column of any given signature.
+**From rejection sets to obstructions.** A subset S of B is incompatible with p exactly when it meets every retained R(U). A minimal such S, together with p, is a minimal obstruction because T displays S. Transpose the retained sets into signatures, one per base column recording the sets it hits. Empty signatures do occur. For example, every tree displays the constant column, so it hits no rejection set. A column with an empty signature cannot belong to a minimal cover because removing it leaves every set covered. A column hitting every set can belong only to a minimal cover of size one. The search for covers of size at least four thus discards both kinds of signatures. A minimal cover uses at most one column of any given signature.
 
 Enumerate signatures in increasing index order. Each selected member must have a private hit, meaning some set hit by that member alone. Adding members cannot restore a lost private hit. Also prune if all remaining signatures together cannot finish the cover, or if the target size four can no longer be attained. Fewer than four rejection sets cannot support four private hits. Every minimal cover of size at least four therefore reaches a leaf of this search. A cover larger than four is an exception. For each cover of size four expand all choices of columns within its signatures, add p, remove duplicate rows and compare the five partitions with all relabellings of the grid. The program requires exactly six distinct rows. Each column must have four blocks with two nonsingletons, which then necessarily have size two each.
 
@@ -300,7 +304,7 @@ A family may be counted through several base trees or pivots. These totals measu
 
 ### A.4. Reproduction
 
-Run the following as a single JavaScript program in a modern engine with BigInt support, for example with Node.js. No packages, external data or network access are required. The program prints the grid controls, two triangle summaries and five search summaries. It throws on any unexpected obstruction, remaining triangle failure or mismatch with the expected counts. The count comparisons occur after enumeration. This appendix is for reviewer reproduction outside the site's interval checker.
+Run the following as a single JavaScript program in a modern engine with BigInt support, for example with Node.js. No packages, external data or network access are required. The program prints the grid controls, two triangle summaries and five search summaries. The program raises an exception for an unexpected obstruction, an uncovered demand family or a mismatch in a count it explicitly checks. It prints the triangle histograms (`hist`) without checking their values. Each histogram groups the projections in Section 7 by their number of distinct triples of component bits. To check every diagnostic, compare all eight records field by field with the expected output below. This appendix is for reviewer reproduction outside the site's interval checker.
 
 ```javascript
 "use strict";
@@ -530,7 +534,7 @@ function check(n,B,C){
  function resolve(items){
    if(items.length<=3)return trivial;
    let chunks=items.filter(x=>x&(x-1)).sort((a,b)=>a-b);
-   let id=chunks.reduce((w,u)=>w*1024+u,0);
+   const id=chunks.reduce((w,u)=>w * (1 << n) + u,0);
    if(forest.has(id))return forest.get(id);
    calls++;
    let required=0n;for(let v of chunks)required|=R[v];
@@ -792,4 +796,17 @@ function auditFourStates(){
  }
 }
 auditFourStates();
+```
+
+**Expected output**
+
+```jsonl
+[{"taxa":6,"trees":105,"counts":[0,0,0,0,0,1],"controls":{"15":9,"23":1,"27":1,"29":1,"30":1,"31":0}},{"taxa":7,"trees":945,"counts":[0,0,608,366,44,6],"controls":{}}]
+{"n":6,"generated":154,"triples":5124,"one":331,"two":195,"big":0,"hist":{"4":130,"5":20,"6":4}}
+{"n":7,"generated":2186,"triples":221313,"one":1566,"two":1166,"big":0,"hist":{"4":2186}}
+{"n":6,"shapes":2,"pivots":34,"positive":5,"expanded":6}
+{"n":7,"shapes":2,"pivots":190,"positive":30,"expanded":34}
+{"n":8,"shapes":4,"pivots":1255,"positive":189,"expanded":208}
+{"n":9,"shapes":6,"pivots":7782,"positive":875,"expanded":945}
+{"n":10,"shapes":11,"pivots":50351,"positive":3765,"expanded":4036}
 ```
