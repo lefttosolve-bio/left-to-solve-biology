@@ -31,7 +31,7 @@ NumPy 2.2.6, mpmath 1.3.0); `tools/biology_run.sh` in its Docker sandbox reporte
 `run.py` is adapted from `leandromusser-1` (PR #126, lefttosolve-bio/left-to-solve-biology) via ThePrecipice-1 and -2
 (which made b and c separate intervals and moved to a box near the Hopf line). Reused unchanged: the ball arithmetic, the Taylor-coefficient
 recurrences, the Lohner/C¹ integrator, the crossing enclosures (`first_hit`, `poincare`, projection along the
-field), the acceptance tests of the legs and exclusions, the proof structure and the §2 hand proof. Changed (constants and bookkeeping only):
+field), the acceptance tests of the legs and exclusions, and the §2 hand proof. Changed (constants and bookkeeping, plus one change to the argument, the test on D):
 
 * the parameter box (B_LO, B_HI, C_LO, C_HI);
 * the derived constants σ*, ρ*, M, and the edges SIG, RHO of Q (re-checked in exact `Fraction` arithmetic);
@@ -84,8 +84,8 @@ Let ρ = z/x and σ = y/x. Since 0 < y,
 * σ′ = b(ρ − σ) − σ(1 − y) > bρ − (1 + b)σ.
 
 On a periodic orbit, at the minimum of ρ we have ρ′ = 0, so min ρ > ρ* = c/(1 + c). Then, at
-the minimum of σ, σ_min > bρ*/(1 + b) = σ* = bc/((1 + b)(1 + c)). ρ* depends only on c and σ* = bc/((1 + b)(1 + c)); both are increasing in b and in c (b ≠ c in
-this submission, so b and c are handled separately), so on Π they are at least their values at the corner
+the minimum of σ, σ_min > bρ*/(1 + b) = σ* = bc/((1 + b)(1 + c)). ρ* depends only on c and σ* = bc/((1 + b)(1 + c)); both are increasing in b and in c (b and c vary
+independently in Π, so they are handled separately), so on Π they are at least their values at the corner
 b = c = 4849/10000: ρ* ≥ 4849/14849 ≈ 0.326554 and σ* ≥ 23512801/220492801 ≈ 0.1066375.
 
 At the maximum of x, y = 1, so max x < 1/σ* ≤ 220492801/23512801 ≈ 9.377564 < M = 9.379. Since z = x at
@@ -250,7 +250,7 @@ Q is the union of D, C_E and the excluded leaves.
 
 ### Part 1: ball arithmetic
 
-This part is the same as in the Hodgkin–Huxley evidence of the same author.
+This part is the same as in the Hodgkin–Huxley evidence of the author of PR #126 (statement inherited from that README).
 
 * **Balls.** Every quantity is a float64 midpoint–radius ball.
 * **Rounding.** Radii include u = 2⁻⁵³ relative rounding terms, γ_n bounds for sums and products
@@ -277,7 +277,7 @@ The coefficients are computed by recurrences in ball arithmetic, with gradients 
 ### Part 3: Lohner integrator
 
 This is a C⁰/C¹ Lohner integrator with an a priori enclosure by the high-order test. It is the same
-algorithm as the HH evidence (Zgliczyński 2002; Nedialkov–Jackson–Corliss 1999).
+algorithm as that HH evidence (Zgliczyński 2002; Nedialkov–Jackson–Corliss 1999).
 
 * **Sets.** Sets are x = x̄ + C r₀ + B r, and the frame B comes from a column-pivoted QR.
 * **Order.** Order 12 is used for the C⁰ legs and order 14 for the C¹ map on D (14 × 14 pieces, hmax 0.6).
@@ -328,7 +328,7 @@ choose which boxes to test, so a wrong tree can make the run fail but cannot mak
 * **Covering the whole region.** This box has b + c ≈ 0.97; in float explorations the same method
   (with the determinant test) reached about b + c = 0.975 at this width and not b + c = 0.985. Near the Hopf line a different local argument would be needed.
 * The runtime is about 102 s here, which is a factor of a few under the 10-minute limit on an unknown machine.
-* Not a new method: it re-uses the PR #126 machinery on a different box, and the correctness rests on that
+* Mostly not a new method: apart from the determinant test in §3 (a), it re-uses the PR #126 machinery on a different box, and the correctness rests on that
   machinery's ball arithmetic and enclosure logic, which I did not re-audit beyond the checks below.
 * Hand-proof claims checked for b ≠ c: §2.1 uses ρ*(c) and σ*(b, c) with the worst corner of Π taken
   separately in b and c; §2.2 (monotone cyclic feedback, sign patterns, winding number) does not use b = c.
