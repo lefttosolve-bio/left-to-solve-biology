@@ -1,4 +1,4 @@
-# Locally attracting limit cycles for N < N0: computer-assisted proofs at twelve explicit N
+# Locally attracting limit cycles for N < N0: computer-assisted proofs at fifteen explicit N
 
 **Research note for oncolytic-virotherapy-abernathy-conjecture, part (b).** This is a partial result, outside the Lean contract. It is an interval-arithmetic computer-assisted proof, as the brief's "certified variant (b)" describes. It proves the existence and local attraction of a periodic orbit at fixed rational values of N. It does **not** prove global attraction (part (b) as stated), nor anything for N strictly between the listed values.
 
@@ -12,7 +12,7 @@ U' = U(1-I-U) - UV - UE,  I' = UV - γIE - δ_I I,  E' = cI - δ_E E,  V' = N + 
 
 with the exact decimal parameters γ = 1, δ_I = 3.22581, c = 13579.6, δ_E = 1.12903, α = 30.1451, δ_V = 7.41935. For each
 
-N ∈ {1/1000000, 1/100000, 1/10000, 1/5000, 3/10000, 1/2500, 1/2000, 3/5000, 7/10000, 1/1250, 81/100000, 163/200000},
+N ∈ {1/10^10, 1/10^8, 1/1000000, 1/100000, 1/10000, 1/5000, 3/10000, 1/2500, 1/2000, 3/5000, 7/10000, 1/1250, 81/100000, 163/200000, 51/62500},
 
 the system has a periodic orbit Γ_N in the open positive orthant with the following properties.
 - **Return time.** Γ_N returns to an explicit hyperplane section after a time in the interval listed below.
@@ -22,6 +22,8 @@ the system has a periodic orbit Γ_N in the open positive orthant with the follo
 
 | N | N (decimal) | float leading multiplier | proved bound on ‖DP‖ | return time in | run time |
 |---|---|---|---|---|---|
+| 1/10000000000 | 1.000e-10 | 0.243763 | 0.282368 | [9.447657, 9.448057] | 16 s |
+| 1/100000000 | 1.000e-08 | 0.220874 | 0.257441 | [9.395140, 9.395540] | 16 s |
 | 1/1000000 | 1.000e-06 | 0.078681 | 0.102902 | [8.565513, 8.565913] | 15 s |
 | 1/100000 | 1.000e-05 | 0.073990 | 0.0982989 | [7.749749, 7.750149] | 14 s |
 | 1/10000 | 1.000e-04 | 0.176654 | 0.199273 | [6.646875, 6.647275] | 12 s |
@@ -34,8 +36,9 @@ the system has a periodic orbit Γ_N in the open positive orthant with the follo
 | 1/1250 | 8.000e-04 | 0.977307 | 0.977686 | [5.302633, 5.302733] | 15 s |
 | 81/100000 | 8.100e-04 | 0.989129 | 0.990007 | [5.293529, 5.293729] | 16 s |
 | 163/200000 | 8.150e-04 | 0.995040 | 0.997428 | [5.288940, 5.289340] | 16 s |
+| 51/62500 | 8.160e-04 | 0.996223 | 0.998952 | [5.288045, 5.288445] | 17 s |
 
-The largest value, N = 163/200000, is within 0.51% of the Hopf threshold N0. The proved bounds track the float multipliers closely. The run times are for pure CPython 3.15 on one core.
+The largest value, N = 51/62500 = 8.16e-4, is within 0.39% of the Hopf threshold N0. The proved bounds track the float multipliers closely. The run times are for pure CPython 3.15 on one core.
 
 ## Method
 
@@ -49,7 +52,7 @@ Work in the scaled variables y = (U, I/10^-4, E, V/10^-3), with all parameter co
 **Not done.**
 - Global attraction, that is, of every solution with U(0) > 0 off the stable manifold of P*.
 - A uniform statement for all N in (0, N0). A version with N as a state variable (q = N/s_V, q' = 0, plus a time rescaling λ(q) that leaves orbits and crossings unchanged) (an experimental program, not included here) proves N ∈ [99999/10^9, 100001/10^9]. But first-order wrapping limits each interval to a half-width of about 1e-9, so covering (0, N0) would need a second-order (Taylor-model) enclosure.
-- The window (8.15e-4, N0), where the multiplier tends to 1.
+- The window (8.16e-4, N0), where the multiplier tends to 1 (at 8.18e-4 the float initial guess also fails), and N < 1e-10.
 - A Lean formalization.
 
 ## Reproduction
@@ -60,6 +63,7 @@ The files below use the standard library only (Python 3.9 or later). Save the fo
 1/1000000 1e-6 2e-4    1/100000 1e-6 2e-4    1/10000 1e-6 2e-4    2/10000 1e-8 1e-4
 3/10000 1e-8 1e-4      4/10000 1e-8 1e-4     1/2000 1e-7 3e-5     6/10000 1e-8 1e-4
 7/10000 1e-7 3e-5      8/10000 1e-8 5e-5     81/100000 1e-8 1e-4  815/1000000 1e-8 2e-4
+816/1000000 1e-8 2e-4  1/100000000 1e-6 2e-4  1/10000000000 1e-6 2e-4
 ```
 
 What to audit: iv.py (outward rounding), `apriori` and `step` (Picard box and Lagrange remainder), `LohnerSet.advance` (mean value form and frame change), the crossing block in `rigorous`, and the final inclusion and norm. float_explore.py and floquet.py only choose the centre, section, frames and box. They never decide the result.
