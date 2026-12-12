@@ -1,3 +1,166 @@
+# Round 11 update · Seventeen first-return crossings in Lean
+
+This update joins the two passages in [PR #304](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/304). Four new full strips bring the total to **17 of 27 crossings**. The results and counts under the Round 10 heading below describe earlier stages.
+
+[Round 11 proof sources](https://github.com/bigdog69-lab/left-to-solve-biology/blob/e21cae0bbf0a6e6faf8ee4079efc0af1238de8c2/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-11.md) · [Raw appendix with extractor](https://raw.githubusercontent.com/bigdog69-lab/left-to-solve-biology/e21cae0bbf0a6e6faf8ee4079efc0af1238de8c2/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-11.md) · SHA-256 `5f9edda8c6d4fbf5262f760a54b8e0a119c917094d2b9c1ae04c941eaafef219`
+
+# A connected family of escaping solutions and 17 crossings for the Hodgkin–Huxley return map
+
+This is partial progress on the **chaos stretch goal** of [hodgkin-huxley-fold-of-cycles](https://lefttosolve.com/biology/p/hodgkin-huxley-fold-of-cycles). The four new crossings join the two passages proved in earlier rounds. Together they give a single sequence of sixteen successive first returns. There is also a self-loop. **The positive-entropy conclusion still depends on ten missing crossings.** The primary problem, the nondegenerate fold near 6.26, remains separate.
+
+## A single physical trajectory through both passages
+
+Use the space-clamped 1952 equations at 6.3 °C, leak reversal $E_L=10.613$ mV and constant applied current $J_0=78575827403/10^{10}$ µA/cm². A state is $(u,m,n,h)$ with $u$ in mV of depolarization. The section is $u=9/2$. A first return has positive elapsed time and positive voltage derivative. At every strictly earlier positive-time contact with the section the derivative is negative. Times below are in milliseconds.
+
+The previous passages ended at 3 and began at 7. **`HH11.bridge`** proves the full-strip estimates $3\to4$, $4\to5$, $5\to6$ and $6\to7$. The resulting passage is
+
+$$20\to21\to22\to23\to24\to25\to0\to1\to2\to3\to4\to5\to6\to7\to8\to9\to10.$$
+
+`HH11.four` and `HH11.passage` give the four- and sixteen-return passages. For every continuous path joining the marked faces of the initial patch, there is a closed subinterval whose launches visit all indicated intermediate patches and whose terminal image joins the two marked faces. The flights for each launch concatenate along the same solution. A covering estimate controls every point of its source, including the boundary. Only a subset needs to land in the target patch.
+
+`HH11.exact_paths` permits fixing both transverse coordinates $b,c\in[-1,1]$ at launch and prescribing any first coordinate $r\in[-1,1]$ at the terminal visit. One can start in 3 and end in 7, or start in 20 and end in 10. In the latter case one may choose any number $d\ge0$ of additional returns in patch 0. For $d=0$ the two respective strict bounds at $J_0$ are
+
+$$63.418060602435 < t_{3\to7} < 63.418060616386,$$
+$$256.738787681498 < t_{20\to10} < 256.738787745339.$$
+
+The four-return bound also holds within the longer itinerary for every $d$. Relative to the sum of the corresponding reference times $T_i$, the sixteen-plus-$d$ elapsed time has error less than $(31.920+1.845d)$ ps at $J_0$. For a common closed interval $|J-J_0|\le\delta$ of positive radius, the error is less than $(80+5d)$ ps. The interval radius is existential. For two distinct delays, even at different currents on this interval, if the smaller delay is at most $10^9$ the larger one arrives over 5 ms later (`Nearby.ordered`). There is no cap on $d$ for existence.
+
+## A connected set of trajectories with an infinite past
+
+`HH11.dynamics` supplies one positive current radius for all the following statements as well as the earlier periodic-orbit and instability results. Fix any current in this interval.
+
+* **Connected exits.** There exists a compact connected set $K$ in patch 10 whose first chart coordinate covers exactly $[-1,1]$. For each $v\in K$ there is a solution $y_v$ defined for all real times. In the sequence of consecutive upward returns, all visits with integer index at most zero are in patch 0. The next ten visits are in patches 1 through 10, with the last state equal to $v$. Visit 3 is at physical time zero. No itinerary after visit 10 is required.
+* **Disjoint complete solutions.** The map $(v,t)\mapsto y_v(t)$ on $K\times\mathbb R$ is jointly continuous and injective. Its restriction to each closed bounded time interval is a closed embedding. Each trajectory is regular, aperiodic and disjoint from every other one even after time shifts. The parameter is the full terminal state. The proof leaves open whether a continuous choice by the first coordinate alone is possible, or whether $K$ is an arc.
+* **Uniform approach in backward time.** Let $S_J$ be the compact invariant set formed from the two-sided section histories in patch 0 together with the intervening flights. For each $\varepsilon>0$ there exists a time $T$ such that for every $v\in K$ and $t\le T$, the distance from $y_v(t)$ to $S_J$ is less than $\varepsilon$. At every finite time the trajectory is outside $S_J$. This does not identify an individual limiting periodic orbit.
+* **Separation at equal physical times.** On every continuous path between the marked faces of patch 20 there exists a launch whose returns from the sixth onward stay in patch 0. Arbitrarily close to this launch there are whole positive-length parameter intervals that each realize a common, arbitrarily large delay and cover all terminal levels in patch 10. For each launch on such an interval, at its visit to patch 7 it is farther than a common $\sigma>0$ from the trapped trajectory observed at the **same physical time**. These events can all occur after any prescribed deadline. The exact time may depend on the launch. The separate $10^{-6}$ bound in `HH11.separated` compares equal return indices for distinct delays.
+
+For the connectedness argument, let $A_n$ be all possible terminal states at visit 10 satisfying the section links from visit $-n$ onward through 10. These are nested compact sets. Each contains a connected crossing given by the image of a successful parameter interval. The individual crossings need not nest. `HH11.spanning` finds a component in the intersection that meets both faces. `Back.lift` then fixes each terminal state and recovers a consistent past by compactness in the product of the section patches. `Nearby.of_links` supplies the strict physical first-return conditions at every link. The orientation and uniqueness of past returns let `Nearby.bundle` reconstruct the earlier states continuously. `HH11.past` uses compactness and bounded flight times to extend section convergence to all sufficiently negative real times. `HH11.continuum_at_center` specializes the result to $J_0$.
+
+## The four numerical certificates
+
+In the tilted source coordinates $(\nu,b,c)$, write $(a',b',c')$ for the ordinary inverse target coordinates at the actual first hit. The entries below are strict bounds at $J_0$. The first three allowable limits are $1/2,1,1$ respectively. The last column is an error relative to the dyadic reference time for that source.
+
+| Crossing | $\lvert a'-3\nu/2\rvert$ | $\lvert b'\rvert$ | $\lvert c'\rvert$ | Time error (ps) |
+|---|---:|---:|---:|---:|
+| 3 → 4 | 0.042521 | 0.287235 | 0.012197 | 1.735 |
+| 4 → 5 | 0.042522 | 0.287240 | 0.012197 | 1.735 |
+| 5 → 6 | 0.042522 | 0.287394 | 0.012197 | 1.736 |
+| 6 → 7 | 0.042556 | 0.292670 | 0.012199 | 1.769 |
+
+Each flight has 253 full time steps of $1/16$ ms and a terminal window. The Round 10 proposal code folds discarded high-degree state coefficients into the last retained coefficient, preserving both endpoint values. For each of the 1,016 windows Lean checks the scalar equations, derivative bounds and transport of the full launch strip. In the terminal window, bounding the actual section time and combining signed contributions before taking absolute values gives the three projection bounds. `HH9.S3.certificate` through `HH9.S6.certificate` carry both the sharper estimates and the first-return assertions. The model and analytic proofs are inherited from the prior rounds.
+
+The separate Python audit reads the emitted literals, recomputes the physical polynomial identities, checks 1,012 links, 16,256 residuals in each of three families, 1,016 transports and four terminal projections. It rejects 68 targeted mutations. On the 1,012 nonterminal windows, all 21,561 smaller positive degrees fail under this specific endpoint-preserving truncation and the fixed scalar tolerances. The test makes no optimality claim for other approximations. The audit shares the inputs and some earlier arithmetic routines with the generator. Lean supplies the proof for the continuous differential equations.
+
+## Exactly what is left
+
+`HH11.seventeen` counts and proves all seventeen listed edges, including $0\to0$. `HH11.remaining_iff` equates the full graph hypotheses with the ten successor estimates whose sources are 10 through 19 inclusive. `HH11.conditional` takes those ten estimates as a premise. It would yield a lower bound of $\log(1.097561494232327)>0$ on the topological entropy of the first-return map, and a continuous surjection from a compact invariant return set onto the two-sided binary shift intertwining the 26th iterate and the shift. The single long passage established here cannot yet be repeated at will. The equivalence is specific to this graph argument.
+
+### Feasibility test for the remaining ten
+
+The optional script in `round11/pilot` reads prospective certificates for all ten remaining successors. Their 2,541 windows and 2,531 links pass the separate arithmetic checks, including 40,656 residuals in each family. Source 10 needs a 255th window. Source 11 has the tightest scalar budget, with the exponential term for the $h$ gate at step 184 using at most 99.3130% of its allowance. The smallest margin for the first coordinate is 0.457360. These calculations are outside the count of proved edges. For reproduction from the complete source archive, create an empty `round11/work` directory and run the two commands in the header of `round11/pilot/plan11.py` from `round11`.
+
+## Reproduction
+
+Use Python 3.12, Lean 4.33.1 and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. The Python scripts use the standard library. The full archive includes `r9`, `round10` and `round11`. The raw standalone note also contains an extractor for recovering those inputs from public notes. Set `KIT` to the absolute directory containing the three subdirectories and `WORK` to a fresh absolute path. From the pinned, built Mathlib checkout, run
+
+```sh
+lake env python3 -I "$KIT/round11/check11.py" "$KIT/r9" "$KIT/round10" "$WORK"
+python3 -I "$KIT/round11/num/audit11.py" "$KIT/r9" "$WORK/formal"
+```
+
+The first command reconstructs the 603 earlier modules and the 332 new flight modules, adds 15 handwritten Lean modules and checks all 950 source hashes. It compiles with warnings as errors and uses `leanchecker` to replay all 347 new modules. Add `--all` to replay earlier modules as well. Use `--stage-only` for reconstruction and hash checks alone, or `--resume` only with a trusted interrupted build. `JOBS` controls parallel compilation. The second command should reproduce `round11/num/audit11.log`. The proof entry point is `round11/formal/RoundEleven.lean`.
+
+The coordinates derive from [Chase Hendrick's hh-dynamics](https://github.com/ChaseHendrick/hh-dynamics/tree/7c19e93d2c24bfd289e62b82dcbe0047a17dfe5e), copyright 2026 Chase Hendrick, Apache-2.0. See `r9/full/NOTICE.txt`. This extends the earlier work in [#287](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/287), [#292](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/292), [#297](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/297) and [#304](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/304).
+
+## Full Lean entry point for Round 11
+
+The source appendix linked above contains the imported modules or the deterministic instructions to regenerate them.
+
+```lean
+import RoundTen
+import CountEleven
+import FlightX3
+import FlightX4
+import FlightX5
+import FlightX6
+import WitnessEleven
+
+/-!
+# Seventeen verified crossings for the Hodgkin–Huxley first-return map
+
+The four full strips from 3 through 7 join the runs from 20 to 3 and
+from 7 to 10. The other available edge is the self-loop at 0.
+Only the last implication assumes any unproved crossing.
+-/
+noncomputable section
+namespace HH11
+open HH26 HH9
+
+theorem bridge : Bridge :=
+  ⟨S3.crossing,S4.crossing,S5.crossing,S6.crossing⟩
+
+theorem verified : Checked := combined bridge HH10.verified
+
+theorem seventeen :
+    covered.card = 17 ∧ pending.card = 10 ∧ (covered ∪ pending).card = 27 ∧
+    (∀ i j, (i,j) ∈ covered ∪ pending ↔ HH.Edge i j) ∧
+    ∀ i j, (i,j) ∈ covered → TiltedEdge i j := by
+  refine ⟨count.1,count.2.1,count.2.2,listed,?_⟩
+  intro i j h
+  obtain ⟨e,a⟩ := (mem_covered i j).mp h
+  exact verified i j e a
+
+theorem four : HH9.Joined (fun k => 3 + (k : ℤ)) 4 := bridge_route bridge
+theorem passage : HH9.Joined (HH10.delayed 0) 16 := route verified 0
+theorem delayed (d : ℕ) : HH9.Joined (HH10.delayed d) (16+d) := route verified d
+
+theorem precise : Clocks :=
+  clocks S3.certificate S4.certificate S5.certificate S6.certificate
+
+theorem exact_paths : FourAtCenter ∧ LongAtCenter := witnesses verified precise
+
+theorem dynamics :
+    ∃ δ ρ σ : ℝ, 0 < δ ∧ 0 < ρ ∧ 0 < σ ∧ DynamicsOn δ ρ ∧ Instability δ σ :=
+  uniform verified
+
+theorem continuum_at_center : Continuum J0 := by
+  obtain ⟨δ,_,_,d,_,_,h,_⟩ := dynamics
+  exact h.family J0 (by simpa using d.le)
+
+/-- Equivalence for this graph, without asserting necessity for entropy. -/
+theorem remaining_iff : HH11.Remaining ↔ Tilted := exact_remainder verified
+
+theorem conditional (h : HH11.Remaining) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/1000 ∧
+      ∀ J, |J-J0| ≤ δ → ChaosAt J ∧ BinaryFactor J :=
+  HH10.conditional (HH10.remaining_iff.mpr (remaining_iff.mp h))
+
+end HH11
+#check HH11.bridge
+#check HH11.seventeen
+#check HH11.four
+#check HH11.passage
+#check HH11.exact_paths
+#check HH11.dynamics
+#check HH11.continuum_at_center
+#check HH11.remaining_iff
+#check HH11.conditional
+#print axioms HH11.bridge
+#print axioms HH11.verified
+#print axioms HH11.seventeen
+#print axioms HH11.four
+#print axioms HH11.passage
+#print axioms HH11.delayed
+#print axioms HH11.precise
+#print axioms HH11.exact_paths
+#print axioms HH11.dynamics
+#print axioms HH11.continuum_at_center
+#print axioms HH11.remaining_iff
+#print axioms HH11.conditional
+```
+
+---
+
 # Round 10 update · Thirteen first-return crossings in Lean
 
 This update continues Rounds 8 and 9 in [PR #304](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/304). The chart now has **13 of 27 crossings proved**, with 14 remaining. The earlier counts and plans below describe previous stages.
