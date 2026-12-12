@@ -1,3 +1,160 @@
+# Round 9 update · Three consecutive Hodgkin–Huxley returns in Lean
+
+**Two new crossings verified.** This update continues the original [Round 8 submission](#a-complete-strip-crossing-for-the-hodgkinhuxley-first-return-map-in-lean) below. The current count is **3 of 27**. The remaining-edge count and suggested next steps in the earlier note describe the previous stage.
+
+[Complete Round 9 review kit and source appendix](https://github.com/bigdog69-lab/left-to-solve-biology/blob/815b5011fc0095238af4a1c9418e386ee57e9afe/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-9.md) · [Raw Round 9 file](https://raw.githubusercontent.com/bigdog69-lab/left-to-solve-biology/815b5011fc0095238af4a1c9418e386ee57e9afe/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-9.md) · [Unmodified Round 8 input](https://raw.githubusercontent.com/bigdog69-lab/left-to-solve-biology/e96d60d22f869cca08f6cd73df36adb7f13c6837/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-8.md)
+
+**Chaos stretch goal.** The new calculations prove both $7\to8$ and $8\to9$ in the 26-region graph of [#297](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/297). Together with $9\to10$ from Round 8, they give an actual three-return passage for the 1952 space-clamped equations. The central result, `HH9.physical_passage`, has no missing covering or numerical hypotheses. The graph still needs 24 edges. Positive entropy remains conditional. The main fold-of-cycles question near 6.26 is separate.
+
+## What the passage establishes
+
+Fix $J_0=78575827403/10^{10}$ µA/cm², with leak reversal 10.613 mV. Use the physical flow of [#292](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/292). A return is the first upward crossing of $u=9/2$ mV after launch. At every strictly earlier positive-time section contact the velocity of $u$ is strictly negative. The same trajectory makes all three returns.
+
+1. On any continuous path joining the two marked faces of tilted patch 7, some subpath passes through patches 8 and 9 and crosses patch 10 between its marked faces. The intermediate states are the successive first returns. The three edge proofs alone would not justify taking three unrelated launches. `HH9.join` restricts the original path at each step and tracks the cumulative time on that original orbit.
+2. Fix the two transverse input coordinates $b,c$ arbitrarily in $[-1,1]$. An interval of starting coordinates $\nu$ follows the route and reaches **every** prescribed final tilted level in $[-1,1]$. The input interval can depend on $b,c$ and the current. One positive lower bound for its width works for all of them. No uniqueness or surjectivity onto the full three-dimensional box is asserted.
+3. These statements hold on a common closed interval $|J-J_0|\le\delta$ with $\delta>0$. The set of successful current and launch pairs is compact. On this set all visit states and elapsed times vary continuously, the cumulative times give the physical flow states, and the map to each pair of current and visit state is a homeomorphism onto its image. The interval width and current radius are existential. Every such three-return passage takes strictly between **50.667958014 and 50.667958045 ms**.
+4. At $J_0$, `HH9.exact_route` gives existence for each $b,c$ and terminal level. `HH9.sharp_route` bounds every launch that stays on the route. It must satisfy $|\nu_7|<0.188282$, $|\nu_8|<0.072923$ and $|\nu_9|<0.27$ at the successive source patches. These conditions are necessary. Its total time differs from $T_7+T_8+T_9$ by less than **8.340 ps** in the equations.
+
+## Exact local bounds
+
+See `formal/RoundNine.lean`, `formal/Route9.lean` and `formal/Join9.lean`. The exact centers and gate basis come from `Vertices.lean`. Write $q=(\nu,b,c)\in[-1,1]^3$. A launch in patch $i$ has ordinary chart coordinates $(a,b,c)$, where $10^{12}a$ is the indicated linear expression.
+
+| Patch | $10^{12}a$ | Numerator $d_i$ of the time proposal |
+|---|---|---:|
+| 7 | $-719280858\nu+58762684960 b+31933383 c$ | 18345191915479643520839039 |
+| 8 | $37020919177\nu-138241316759 b+7216807333 c$ | 16342832979398501281422795 |
+| 9 | $41987095352\nu-43825190561 b+2330558251 c$ | 15979933134836772223501442 |
+
+Here $T_i=2^{-118}\lfloor 2^{118}d_i/10^{24}\rfloor$ ms. Write $(a',b',c')$ for the extended ordinary coordinates in the target chart at the true hit, and $t$ for the elapsed time. All bounds below are strict and uniform over the **whole closed input cube** at $J_0$. Decimals denote exact rationals. A picosecond is $10^{-9}$ ms.
+
+| Source and target | Windows | Absolute error in $a'-3\nu/2$ | Absolute $b'$ | Absolute $c'$ | Absolute $t-T_i$ in ps |
+|---|---:|---:|---:|---:|---:|
+| 7 → 8 | 294 | 0.184863 | 0.437284 | 0.012240 | 2.908 |
+| 8 → 9 | 262 | 0.044225 | 0.528083 | 0.012261 | 3.410 |
+| 9 → 10, previous proof | 256 | 0.353011 | 0.355459 | 0.108519 | 2.022 |
+
+The thresholds in `HH26.TiltedEdge` are $1/2,1,1$ and $\eta=500\cdot2^{-118}\lfloor 2^{118}/10^{11}\rfloor$ ms. Thus the two marked launch faces return beyond opposite ordinary faces. Some launches miss the target patch. The path argument selects the ones that cross.
+
+## Where the new estimates matter
+
+The earlier proof followed one specific flight. `HH9.start`, `HH9.carry` and `HH9.finish` accept arbitrary valid source and target indices and an arbitrary final window index. They preserve a single real launch parameter throughout. Local transfers, error tubes and section tests cover every intermediate time, including the last fractional step. The inputs are proposed integers. Lean checks them by kernel reduction and proves how they bound solutions of the differential equation.
+
+* Each window is $1/16$ ms with reference polynomials of degree at most 36. The analytic estimates now allow $u$ up to 16, $m$ up to 0.26 and $n$ up to 0.51. Seven windows on the longer flight, indices 181 through 187, use a residual allowance $10^{-37}$ in place of $10^{-38}$. The generalized rate bound justifies the changed denominator. The removable singularity at $u=10$ is handled on both passages through it in each flight.
+* On $7\to8$, keeping only componentwise residuals in the **last** projection gives a triangle estimate whose residual term alone exceeds 12, 1 and 4 in the three rows (`HH9.S7.box_costs`). These numbers measure the cost of the estimate. They give no lower bounds on physical errors. The proof keeps the signed residual projections as well. It evaluates a projection row using its scaled signed row and charges the exact discrepancy to the physical residuals. The row annihilates the nominal velocity, so the common time displacement cancels before taking absolute values. This is why the first certified bound can be below 0.185 despite the loose estimate exceeding 12.
+* At the true return the voltage is exactly $9/2$. Using that row separately bounds the clock. Each of the three local time bounds concerns the very hit used for the chart estimate. Their sum gives the sharper passage bound.
+
+## Generalization and remaining obligations
+
+`HH9.join` works on **any finite itinerary** with a proof for each edge. It gives a current interval and uniform launch width for that itinerary. The argument for arbitrarily long words uses a separate common interval for the finitely many graph edges.
+
+The graph comprises $0\to1\to\cdots\to25\to0$ and $0\to0$. `HH9.conditional` takes exactly the remaining 24 covering estimates. `HH9.from_flights` reduces them to 23 successor flights. A single $0\to1$ proof with bounds at most $(0.47,0.95,0.999)$ also suffices for $0\to0$ by exact translation of the target chart (`HH9.self_from_margin`).
+
+**Conditional consequence.** Given those hypotheses at $J_0$, the return map at every current in one neighborhood has a compact invariant set on which it is a homeomorphism, the return times lie between 15 and 19 ms and return-map entropy is at least $\log(1.097561494232327)$. In addition its 26th iterate admits the full two-sided binary shift as a continuous factor. Read whether the orbit is in patch 7 at returns $26k+7$, $k\in\mathbb Z$. Separation makes the marker continuous on the invariant set. The graph itineraries realize every binary sequence. The coding map need not be injective. See `RobustGraph9.lean` and `BinaryFactor9.lean`.
+
+## Preparatory work for the other flights
+
+The ordinary-integer pilot in `num/plan9.py` reports no flags over 5,843 windows for the other 23 sources. The largest rounded-up proposal bounds are $(0.042640,0.297491,0.012202)$ with clock error at most 1.808 ps. The optional generator `expand9.py` writes candidate Lean modules in a new directory, including a proposed final assembly when all 23 are selected. These numbers and generated candidates **do not discharge** any of the 23 hypotheses.
+
+A second experiment shares the first 253 windows of one enlarged enclosure based on source 21 across sources 20 through 25 and 0 through 2. The nine terminal evaluations differ. Including the loop, the worst rounded-up bounds in this pilot are $(0.493036,0.351861,0.006570)$ for ten proposed edges. This would reduce 5,843 windows to 3,811 distinct windows plus eight extra endpoint evaluations. The small first-coordinate slack makes a full formal check important.
+
+The reusable theorems in `SharedFlight9.lean`, `SharedHit9.lean`, `SharedRows9.lean` and `SharedEnd9.lean` justify the mathematical steps of this alternative under explicit hypotheses. An affine map $h+Lq$ embeds each source in a common parameter cube. Every full step propagates the same parameters. The final estimate combines the reference offset and propagated shift before projection, compares against the original $q$, and uses a sharpened time bound of 2 ps. The pilot's specific embeddings, enclosures and endpoints still require Lean instances. The independent-flight generator is a separate option.
+
+## Credits
+
+The chart is adapted from [Chase Hendrick's hh-dynamics](https://github.com/ChaseHendrick/hh-dynamics/tree/7c19e93d2c24bfd289e62b82dcbe0047a17dfe5e), copyright 2026 Chase Hendrick, Apache-2.0. The kit includes the license and notice in `full/NOTICE.txt`. Numerical and graph work builds on [#287](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/287), [#292](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/292), [#297](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/297) and Round 8.
+
+## Checking Round 9
+
+The [pinned raw file](https://raw.githubusercontent.com/bigdog69-lab/left-to-solve-biology/815b5011fc0095238af4a1c9418e386ee57e9afe/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-9.md) contains the extraction script, prior input links, source appendix, manifests, audits and optional experiments. Use it as `R9.md`. Its SHA-256 is `f879609c2defa0ded77d64315ff805a8b87528e15468bfeccc65d8f1c6f4ff14`. Use the [pinned original](https://raw.githubusercontent.com/bigdog69-lab/left-to-solve-biology/e96d60d22f869cca08f6cd73df36adb7f13c6837/notes/hodgkin-huxley-fold-of-cycles/bigdog69-lab-8.md) as `R8.md` for this build. The combined note has a different hash.
+
+After extraction, run `python3 -I "$KIT/regenerate.py"` and `lake env python3 -I "$KIT/check.py"` from a built Mathlib checkout at `0df444a360eaa60ab8c11dca51a86af692955474` with Lean 4.33.1 and Python 3.12. The dependency graph has 440 Lean sources. The 224 new modules passed separate kernel replay, and the 216 inherited modules match the previously replayed sources. The nine final axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. Three separate arithmetic audits each checked 8,896 residuals. Twenty deliberate alterations were rejected.
+
+### Round 9 conclusions in Lean
+
+```lean
+import SharedEnd9
+import FlightX7
+import FlightX8
+import Route9
+import Stress9
+import Reduction9
+import BinaryFactor9
+
+/-!
+# The physical route from 7 through 8 and 9 to 10
+
+Everything through exact_route below is unconditional. The last two
+theorems state explicitly what the remaining covering checks would imply.
+-/
+noncomputable section
+namespace HH9
+open HH26 HH8 HHSection HHHit
+
+theorem verified :
+    TiltedEdge 7 8 ∧ TiltedEdge 8 9 ∧ TiltedEdge 9 10 :=
+  ⟨S7.crossing,S8.crossing,HH8.strip9⟩
+
+theorem full7 : Result 7 8 S7.cap 2908 := S7.certificate
+theorem full8 : Result 8 9 S8.cap 3410 := S8.certificate
+
+/-- Every continuous input path crossing 7 has a subpath carried through
+all intermediate strips and across 10. All stated intermediate visits
+are at the first upward return, at a single shared current. -/
+theorem passage : Joined itinerary 3 := join_three verified.1 verified.2.1 verified.2.2
+
+theorem physical_passage :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/1000 ∧ follows itinerary 3 δ ∧ History itinerary 3 δ ∧
+    ∀ z ∈ stays itinerary 3 δ,
+      50667958014/10^9 < totalTime 3 z ∧ totalTime 3 z < 50667958045/10^9 := by
+  obtain ⟨δ,d,m,f,h⟩ := passage
+  exact ⟨δ,d,m,f,h,fun _ hz => elapsed_three h hz⟩
+
+/-- At J0 every actual launch following this route satisfies the sharper
+bounds, including the combined time bound in SharpPath. -/
+theorem sharp_route {x : State} (h : Follows3 x) : SharpPath x :=
+  three_precision full7 full8 h
+
+/-- Fix both transverse input coordinates and prescribe any terminal
+level. A single physical orbit makes all three first returns. -/
+theorem exact_route (m n r : ℝ) (hm : m ∈ U) (hn : n ∈ U) (hr : r ∈ U) :
+    ∃ s ∈ U, let x := tilt 7 (s,m,n)
+             Follows3 x ∧ SharpPath x ∧ ν 10 (P (P (P x))) = r :=
+  realize_three full7 full8 m n r hm hn hr
+
+/-- Remaining is exactly the 24 graph edges outside this passage. -/
+theorem conditional (h : HH9.Remaining) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/1000 ∧
+      ∀ J, |J-J0| ≤ δ → ChaosAt J ∧ BinaryFactor J :=
+  robust_factor (graph verified.1 verified.2.1 h)
+
+/-- Flights asks for 23 successor estimates, with an extra margin
+in the estimate from 0 to 1 to also certify its self-loop. -/
+theorem from_flights (h : Flights) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1/1000 ∧
+      ∀ J, |J-J0| ≤ δ → ChaosAt J ∧ BinaryFactor J :=
+  conditional (flights_suffice h)
+
+end HH9
+#check HH9.verified
+#check HH9.physical_passage
+#check HH9.exact_route
+#check HH9.from_flights
+#print axioms HH9.verified
+#print axioms HH9.full7
+#print axioms HH9.full8
+#print axioms HH9.passage
+#print axioms HH9.physical_passage
+#print axioms HH9.sharp_route
+#print axioms HH9.exact_route
+#print axioms HH9.conditional
+#print axioms HH9.from_flights
+
+```
+
+---
+
+The original Round 8 submission follows in full. Its own extraction script also works on this combined file.
+
 # A complete strip crossing for the Hodgkin–Huxley first-return map in Lean
 
 **Progress on the chaos stretch goal.** At $J_0=78575827403/10^{10}$ µA/cm², the theorem `HH8.strip9 : HH26.TiltedEdge 9 10` proves one full covering relation for the 26-region graph in [#297](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/297). Its hypotheses contain no numerical estimates. The earlier `HHTrial.central9` calculation covered only a central subcube of radius $10^{-57}$ in the launch coordinates. Here the result includes both opposite faces and every intermediate point. The other 26 graph edges remain open in this formalization. The main fold question near 6.26 is separate.
