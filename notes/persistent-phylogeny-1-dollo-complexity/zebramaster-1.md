@@ -1,4 +1,8 @@
-# Bounded recognition of laminar differences for 1-Dollo supports
+# A Lean proof of 1-Dollo recognition by parallel deletion
+
+For the parent-pointer model proposed in [PR #69](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/69), a list of Boolean rows has a 1-Dollo tree exactly when it is nonempty, is rectangular and leaves an empty residual family under the bounded deletion test. The main theorem is `Dollo.matrix_recognition`. Its right side reads the rows directly. No tree or event labels are supplied to that test.
+
+The remaining complexity question requires a verified implementation and a polynomial machine-step bound. This note proves the mathematical recognition criterion and bounds the number of parallel rounds. It makes no claim of a verified TM2 implementation or a completed P versus NP-complete classification.
 
 A finite family of supports can be displayed as differences of nested clades in one laminar family if and only if the parallel deletion procedure below leaves no supports. The Lean file in this note proves the equivalence, including preservation after arbitrary restrictions of rows and supports.
 
@@ -8,7 +12,7 @@ This is a partial result on [1-Dollo complexity](https://lefttosolve.com/biology
 
 A support is the set of rows carrying a given mutation. A family of clades is laminar if any two clades are nested or disjoint. A display of a support is a gain clade A together with a loss clade B contained in A, with support A ∖ B. Empty clades are allowed. Columns with identical supports share one constraint.
 
-The proof works with these sets on a finite row type. It does not prove the translation to the parent pointers, leaf labels, root state, or exactly-once gains of [proposed statement #69](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/69). In particular the abstract criterion allows zero rows. An implementation of that statement needs to check rectangularity and the nonempty row condition separately. No TM2 machine or polynomial step count for such a machine is claimed.
+The abstract support results allow an empty ground set. The final theorem checks row nonemptiness and rectangularity separately. A single row with no characters is permitted. The definitions `IsLeaf`, `IsPhylogeny` and `OneDollo` below are reproduced from [mt211211's statement at d1bfe86b](https://github.com/mt211211/left-to-solve-biology/blob/d1bfe86beef58c972a9e8490ac538395d078f9d8/Statements/persistent-phylogeny-1-dollo-complexity.lean). That statement is pending review. The proof is relative to this precise version.
 
 ## Procedure and checked bounds
 
@@ -28,13 +32,24 @@ Theorem `restore_batch` restores the discarded supports individually. It never c
 
 Theorem `core_greatest` identifies K as the greatest fixed subfamily of F. Theorem `core_same` shows that deleting any subset of a passing batch leaves that core unchanged. Finally a maximal gain in a display covers its support's component. Slicing the display there supplies a passing support whenever a feasible family is nonempty. This excludes a nonempty feasible fixed point.
 
+## From clades to actual tree edges
+
+In the forward direction, associate each vertex with the sampled rows below it. Ancestors of a given vertex are comparable, so these sets are laminar. A true state requires the unique gain on its path from the root, possibly on its own incoming edge, and a subsequent loss rules out every further true state below that loss. Thus each column is the difference of the gain clade and one loss clade, or the gain clade alone. Repeated rows can choose the same leaf in this direction.
+
+Conversely, adjoin the whole row set and all singletons to a display, discard the empty clade, and make the least strict superset of each proper clade its parent. Singletons are exactly the terminal clades. For a nonempty support A ∖ B, label a clade X true when X is contained in A but is not contained in B. The least-parent rule forces a unique gain at A and allows a loss only at B. To handle a column with no ones, add a zero root and an intermediate vertex above the whole row set. All absent characters gain at this intermediate vertex and are lost at the whole row set. This satisfies the exactly-one-gain rule even when all sampled values are false. Order the vertices by increasing rank, breaking ties by a finite enumeration, to obtain decreasing parent indices.
+
+The formal conversion is in `from_tree`, `to_tree`, and `matrix_recognition`. The last vertex of a nonempty numbered tree is always a leaf, which excludes an empty list of rows. The equal-width check ensures the default value used for missing entries in `entries` is never needed on a rectangular input.
+
 ## Replay
 
-Save the single Lean block below as `DolloRecognition.lean` and compile with `lake env lean DolloRecognition.lean` in an environment with the repository pins (Lean and Mathlib v4.33.1). The source contains no placeholders. To repeat the axiom audit, append `#print axioms Dollo.recognition`, `#print axioms Dollo.core_restriction` and `#print axioms Dollo.extension_iff` to a scratch copy. Each reports only `propext`, `Classical.choice` and `Quot.sound`.
+Save the single Lean block below as `DolloPhylogeny.lean` and compile with `lake env lean DolloPhylogeny.lean` in an environment with the repository pins (Lean and Mathlib v4.33.1). The source contains no placeholders. To repeat the axiom audit, append `#print axioms Dollo.matrix_recognition`, `#print axioms Dollo.core_restriction` and `#print axioms Dollo.extension_iff` to a scratch copy. Each reports only `propext`, `Classical.choice` and `Quot.sound`.
 
 Prepared by zebramaster with Codex (gpt-6) for independent review. No claim of priority or of resolving the full complexity classification.
 
 ```lean
+import Mathlib.Data.List.OfFn
+import Mathlib.Data.Fintype.Sort
+import Mathlib.Data.Prod.Lex
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Order.Preorder.Finite
@@ -46,7 +61,8 @@ For the Left to Solve 1-Dollo problem. Based on the extension principle in
 biology PR 340 (zxcipo753) and parallel elimination in desk note 4911
 (darbybailey). Main results are Dollo.extension_iff, Dollo.core_restriction
 and Dollo.recognition. This file uses finite families of supports throughout.
-It does not formalize parent pointers or a polynomial-time Turing machine. -/
+The second part connects this criterion to the parent-pointer model in PR 69.
+The final theorem is Dollo.matrix_recognition. No TM2 bound is asserted. -/
 
 namespace Dollo
 variable {α : Type*}
@@ -815,6 +831,650 @@ theorem core_same (low : keep F ⊆ G) (high : G ⊆ F) : core G = core F := by
       have t : keep (core F) ⊆ keep F := keep_mono (core_sub F)
       rwa [core_stable] at t
     exact core_greatest (h.trans low) (core_stable F)
+
+end Dollo
+
+/- Definitions from mt211211's PR 69, lefttosolve-bio/left-to-solve-biology. -/
+namespace Bio.Dollo1
+/-- `v` has no child: it is a leaf of the tree given by `parent` (rooted at `0`). -/
+def IsLeaf {N : ℕ} (parent : Fin (N + 1) → Fin (N + 1)) (v : Fin (N + 1)) : Prop :=
+  ∀ w, w ≠ 0 → parent w ≠ v
+
+/-- A 1-Dollo (persistent perfect) phylogeny for the binary matrix with rows `rows`, each of length `n`:
+a tree rooted at `0` given by parent pointers on `Fin (N + 1)`, with a binary state on each vertex, the root
+all zeros, each character gained (`false → true`) on exactly one edge and lost (`true → false`) on at most one
+edge, and whose leaves are exactly the rows. -/
+def IsPhylogeny (n : ℕ) (rows : List (List Bool)) {N : ℕ} (parent : Fin (N + 1) → Fin (N + 1))
+    (label : Fin (N + 1) → Fin n → Bool) : Prop :=
+  (∀ v : Fin (N + 1), v ≠ 0 → parent v < v) ∧
+  (∀ c, label 0 c = false) ∧
+  (∀ c, ∃! v : Fin (N + 1), v ≠ 0 ∧ label (parent v) c = false ∧ label v c = true) ∧
+  (∀ c, ∀ v w : Fin (N + 1), v ≠ 0 → w ≠ 0 →
+    label (parent v) c = true → label v c = false →
+    label (parent w) c = true → label w c = false → v = w) ∧
+  (∀ r ∈ rows, ∃ v, IsLeaf parent v ∧ List.ofFn (label v) = r) ∧
+  (∀ v, IsLeaf parent v → List.ofFn (label v) ∈ rows)
+
+/-- The 1-Dollo phylogeny problem: the rows all have the same length `n`, and some 1-Dollo phylogeny has
+exactly these rows as leaves. -/
+def OneDollo (rows : List (List Bool)) : Prop :=
+  ∃ n : ℕ, (∀ r ∈ rows, r.length = n) ∧
+    ∃ (N : ℕ) (parent : Fin (N + 1) → Fin (N + 1)) (label : Fin (N + 1) → Fin n → Bool),
+      IsPhylogeny n rows parent label
+
+end Bio.Dollo1
+
+namespace Dollo
+variable {α V : Type} {n : ℕ}
+
+def columns (M : α → Fin n → Bool) : Family α :=
+  Set.range (fun c => {x | M x c = true})
+
+def Gain (p : V → V) (r : V) (l : V → Fin n → Bool) (c : Fin n) (v : V) : Prop :=
+  v ≠ r ∧ l (p v) c = false ∧ l v c = true
+
+def Loss (p : V → V) (r : V) (l : V → Fin n → Bool) (c : Fin n) (v : V) : Prop :=
+  v ≠ r ∧ l (p v) c = true ∧ l v c = false
+
+def Leaf (p : V → V) (r v : V) : Prop := ∀ w, w ≠ r → p w ≠ v
+
+structure TreeOK (rows : List (List Bool)) (p : V → V) (r : V)
+    (l : V → Fin n → Bool) (rank : V → ℕ) : Prop where
+  less : ∀ v, v ≠ r → rank (p v) < rank v
+  zero : ∀ c, l r c = false
+  gain : ∀ c, ∃! v, Gain p r l c v
+  loss : ∀ c v w, Loss p r l c v → Loss p r l c w → v = w
+  realize : ∀ a ∈ rows, ∃ v, Leaf p r v ∧ List.ofFn (l v) = a
+  cover : ∀ v, Leaf p r v → List.ofFn (l v) ∈ rows
+
+structure Hierarchy (α : Type) where
+  H : Family α
+  whole : Set.univ ∈ H
+  sing : ∀ x, ({x} : Set α) ∈ H
+  nonempty : ∀ X : H, X.val.Nonempty
+  up : H → H
+  top : up ⟨Set.univ, whole⟩ = ⟨Set.univ, whole⟩
+  strict : ∀ X : H, X.val ≠ Set.univ → X.val ⊂ (up X).val
+  least : ∀ X Y : H, X.val ⊂ Y.val → (up X).val ⊆ Y.val
+  terminal : ∀ X : H, (∀ Y : H, Y.val ≠ Set.univ → up Y ≠ X) ↔ ∃ x, X.val = {x}
+
+end Dollo
+
+namespace Dollo
+namespace FromTree
+variable {α : Type} {N : ℕ}
+variable {p : Fin (N+1) → Fin (N+1)}
+
+/-- Reflexive descent along non-root edges. The root has no incoming edge. -/
+inductive Anc (p : Fin (N+1) → Fin (N+1)) (a : Fin (N+1)) : Fin (N+1) → Prop where
+  | here : Anc p a a
+  | down {x} : x ≠ 0 → Anc p a (p x) → Anc p a x
+
+theorem anc_trans {a b x} (hab : Anc p a b) (hbx : Anc p b x) : Anc p a x := by
+  induction hbx with
+  | here => exact hab
+  | down hx _ ih => exact .down hx ih
+
+theorem comparable {a b x} (ha : Anc p a x) (hb : Anc p b x) :
+    Anc p a b ∨ Anc p b a := by
+  induction ha with
+  | here => exact Or.inr hb
+  | down hx hp ih =>
+    cases hb with
+    | here => exact Or.inl (.down hx hp)
+    | down _ hb => exact ih hb
+
+theorem anc_le (hp : ∀ x, x ≠ 0 → p x < x) {a b} (hab : Anc p a b) : a ≤ b := by
+  induction hab with
+  | here => exact le_rfl
+  | down hx _ ih => exact ih.trans (hp _ hx).le
+
+variable (p) (v : α → Fin (N+1))
+
+def clade (a : Fin (N+1)) : Set α := {x | Anc p a (v x)}
+
+def family : Family α := insert ∅ (Set.range (clade p v))
+
+theorem lam_family : Lam (family p v) := by
+  rintro A hA B hB ⟨⟨x, xa, xb⟩, ⟨y, ya, yb⟩, ⟨z, zb, za⟩⟩
+  rcases hA with rfl | ⟨a, rfl⟩
+  · exact xa.elim
+  rcases hB with rfl | ⟨b, rfl⟩
+  · exact xb.elim
+  rcases comparable xa xb with hab | hba
+  · exact za (anc_trans hab zb)
+  · exact yb (anc_trans hba ya)
+
+variable {p v}
+
+variable {n : ℕ} {l : Fin (N+1) → Fin n → Bool} {c : Fin n} {g : Fin (N+1)}
+
+/-- Every true state lies below the unique gain. -/
+theorem below_gain (hp : ∀ x, x ≠ 0 → p x < x) (hzero : l 0 c = false)
+    (hg : ∀ x, Gain p 0 l c x → x = g) (x : Fin (N+1)) (hx : l x c = true) :
+    Anc p g x := by
+  induction x using WellFoundedLT.induction with
+  | ind x ih =>
+    have hn : x ≠ 0 := by
+      rintro rfl
+      exact Bool.false_ne_true (hzero.symm.trans hx)
+    by_cases h : l (p x) c = true
+    · exact .down hn (ih _ (hp x hn) h)
+    · rw [hg x ⟨hn, Bool.eq_false_of_not_eq_true h, hx⟩]
+      exact .here
+
+/-- A false state below the gain must already have passed through a loss. -/
+theorem has_loss (hg : Gain p 0 l c g) {x} (h : Anc p g x) (hx : l x c = false) :
+    ∃ b, Loss p 0 l c b ∧ Anc p b x := by
+  induction h with
+  | here => exact (Bool.false_ne_true (hx.symm.trans hg.2.2)).elim
+  | @down x hn _ ih =>
+    by_cases h : l (p x) c = true
+    · exact ⟨x, ⟨hn, h, hx⟩, .here⟩
+    · obtain ⟨b, hb, ha⟩ := ih (Bool.eq_false_of_not_eq_true h)
+      exact ⟨b, hb, .down hn ha⟩
+
+/-- There is no second gain after a loss. -/
+theorem below_loss (hp : ∀ x, x ≠ 0 → p x < x) (hzero : l 0 c = false)
+    (hg : ∀ x, Gain p 0 l c x → x = g) {b x} (hb : Loss p 0 l c b) (ha : Anc p b x) :
+    Anc p g x ∧ l x c = false := by
+  have hgb := below_gain hp hzero hg (p b) hb.2.1
+  have hlt : g < b := lt_of_le_of_lt (anc_le hp hgb) (hp b hb.1)
+  refine ⟨anc_trans (.down hb.1 hgb) ha, ?_⟩
+  induction ha with
+  | here => exact hb.2.2
+  | @down x hn hprev ih =>
+    apply Bool.eq_false_of_not_eq_true
+    intro hx
+    have hxg := hg x ⟨hn, ih, hx⟩
+    have hxgt : g < x := lt_of_lt_of_le hlt (anc_le hp (.down hn hprev))
+    exact hxgt.ne hxg.symm
+
+/-- The union of the clades of loss events is either a single clade or empty. -/
+theorem loss_clade (v : α → Fin (N+1)) (hl : ∀ a b, Loss p 0 l c a → Loss p 0 l c b → a = b) :
+    {x | ∃ b, Loss p 0 l c b ∧ Anc p b (v x)} ∈ family p v := by
+  by_cases h : ∃ b, Loss p 0 l c b
+  · obtain ⟨b, hb⟩ := h
+    refine Or.inr ⟨b, ?_⟩
+    ext x
+    constructor
+    · exact fun h => ⟨b, hb, h⟩
+    · rintro ⟨a, ha, hx⟩
+      exact hl a b ha hb ▸ hx
+  · left
+    apply Set.eq_empty_of_forall_notMem
+    rintro x ⟨b, hb, _⟩
+    exact h ⟨b, hb⟩
+
+end FromTree
+open FromTree
+
+/-- Any sample of vertices of a valid parent-pointer phylogeny admits one
+laminar display, even when the sampling map repeats vertices or omits leaves. -/
+theorem from_tree {α : Type} {n N : ℕ} {rows : List (List Bool)}
+    {p : Fin (N+1) → Fin (N+1)} {l : Fin (N+1) → Fin n → Bool}
+    (ht : Bio.Dollo1.IsPhylogeny n rows p l) (v : α → Fin (N+1)) :
+    Feasible (columns (fun x => l (v x))) ∅ := by
+  obtain ⟨hp, hzero, hg, hl, _, _⟩ := ht
+  refine ⟨family p v, lam_family p v, Set.empty_subset _, ?_⟩
+  rintro S ⟨c, rfl⟩
+  obtain ⟨g, hgain, hu⟩ := (show ∃! x, Gain p 0 l c x from hg c)
+  have hLoss : ∀ a b, Loss p 0 l c a → Loss p 0 l c b → a = b := by
+    rintro a b ⟨ha, ha₁, ha₂⟩ ⟨hb, hb₁, hb₂⟩
+    exact hl c a b ha hb ha₁ ha₂ hb₁ hb₂
+  refine ⟨clade p v g, Or.inr ⟨g, rfl⟩, _, loss_clade v hLoss, ?_, ?_⟩
+  · rintro x ⟨b, hb, h⟩
+    exact (below_loss hp (hzero c) hu hb h).1
+  · ext x
+    constructor
+    · rintro ⟨ha, hn⟩
+      exact Bool.eq_true_of_not_eq_false (fun hx => hn (has_loss hgain ha hx))
+    · intro hx
+      refine ⟨below_gain hp (hzero c) hu (v x) hx, ?_⟩
+      rintro ⟨b, hb, h⟩
+      exact Bool.false_ne_true ((below_loss hp (hzero c) hu hb h).2.symm.trans hx)
+
+end Dollo
+
+namespace Dollo
+variable {α : Type} {C H : Family α}
+
+private theorem excludes_trivial {A B : Set α} (h : Cross A B) :
+    A ≠ Set.univ ∧ ¬ ∃ x, A = {x} := by
+  obtain ⟨⟨x, xa, xb⟩, ⟨y, ya, ynb⟩, ⟨z, _, zna⟩⟩ := h
+  constructor
+  · rintro rfl
+    exact zna (Set.mem_univ _)
+  · rintro ⟨a, rfl⟩
+    exact ynb ((Set.mem_singleton_iff.mp xa).trans (Set.mem_singleton_iff.mp ya).symm ▸ xb)
+
+private theorem least_parent [Finite α] (hl : Lam H) (hr : Set.univ ∈ H)
+    (A : Set α) (ha : A.Nonempty) (hn : A ≠ Set.univ) :
+    ∃ P ∈ H, A ⊂ P ∧ ∀ Q ∈ H, A ⊂ Q → P ⊆ Q := by
+  let candidates := {P ∈ H | A ⊂ P}
+  have he : candidates.Nonempty := ⟨Set.univ, hr, Set.subset_univ _,
+    fun h => hn (Set.Subset.antisymm (Set.subset_univ _) h)⟩
+  obtain ⟨P, ⟨hp, hap⟩, hmin⟩ := candidates.toFinite.exists_minimal he
+  refine ⟨P, hp, hap, ?_⟩
+  intro Q hq haq
+  by_contra h
+  have nh : ¬ Q ⊆ P := fun hq' =>
+    h (hmin (show Q ∈ candidates from ⟨hq, haq⟩) hq')
+  obtain ⟨x, hx⟩ := ha
+  exact hl hp hq ⟨⟨x, hap.1 hx, haq.1 hx⟩, Set.not_subset.mp h, Set.not_subset.mp nh⟩
+
+private theorem maximal_child [Finite α] (hs : ∀ x : α, {x} ∈ H)
+    (A : Set α) (ha : A.Nonempty) (hn : ¬ ∃ x, A = {x}) :
+    ∃ P ∈ H, P ⊂ A ∧ ∀ Q ∈ H, Q ⊂ A → P ⊆ Q → Q ⊆ P := by
+  obtain ⟨x, hx⟩ := ha
+  have sub : {x} ⊆ A := Set.singleton_subset_iff.mpr hx
+  let candidates := {P ∈ H | P ⊂ A}
+  have he : candidates.Nonempty :=
+    ⟨{x}, hs x, sub, fun h => hn ⟨x, Set.Subset.antisymm h sub⟩⟩
+  obtain ⟨P, ⟨hp, hpa⟩, hmax⟩ := candidates.toFinite.exists_maximal he
+  exact ⟨P, hp, hpa, fun Q hq hqa => hmax (show Q ∈ candidates from ⟨hq, hqa⟩)⟩
+
+/-- The inclusion-minimal strict supersets are parent pointers. -/
+private theorem hierarchy_up [Finite α] (hl : Lam H) (hr : Set.univ ∈ H)
+    (hne : ∀ X : H, X.val.Nonempty) :
+    ∃ up : H → H, up ⟨Set.univ, hr⟩ = ⟨Set.univ, hr⟩ ∧
+      (∀ X : H, X.val ≠ Set.univ → X.val ⊂ (up X).val) ∧
+      ∀ X Y : H, X.val ⊂ Y.val → (up X).val ⊆ Y.val := by
+  have pick (X : H) : ∃ P : H, (X.val = Set.univ → P = X) ∧
+      (X.val ≠ Set.univ → X.val ⊂ P.val) ∧
+      ∀ Y : H, X.val ⊂ Y.val → P.val ⊆ Y.val := by
+    by_cases hx : X.val = Set.univ
+    · exact ⟨X, fun _ => rfl, fun hn => (hn hx).elim, fun _ h => h.1⟩
+    obtain ⟨P, hp, hs, hmin⟩ := least_parent hl hr X.val (hne X) hx
+    exact ⟨⟨P, hp⟩, fun e => (hx e).elim, fun _ => hs, fun Y => hmin Y.val Y.property⟩
+  let up (X : H) := (pick X).choose
+  exact ⟨up, (pick ⟨Set.univ, hr⟩).choose_spec.1 rfl, fun X => (pick X).choose_spec.2.1,
+    fun X => (pick X).choose_spec.2.2⟩
+
+private theorem hierarchy_leaves [Finite α] (hs : ∀ x : α, {x} ∈ H)
+    (hne : ∀ X : H, X.val.Nonempty) (up : H → H)
+    (hst : ∀ X : H, X.val ≠ Set.univ → X.val ⊂ (up X).val)
+    (hle : ∀ X Y : H, X.val ⊂ Y.val → (up X).val ⊆ Y.val) (X : H) :
+    (∀ Y : H, Y.val ≠ Set.univ → up Y ≠ X) ↔ ∃ x, X.val = {x} := by
+  constructor
+  · intro h
+    by_contra hn
+    obtain ⟨P, hp, hpx, hmax⟩ := maximal_child hs X.val (hne X) hn
+    let Y : H := ⟨P, hp⟩
+    have hy : Y.val ≠ Set.univ := fun e =>
+      hpx.2 (show X.val ⊆ Y.val by rw [e]; exact Set.subset_univ _)
+    have hut := hle Y X hpx
+    have hlt : (up Y).val ⊂ X.val :=
+      ⟨hut, fun hxu => h Y hy (Subtype.ext (Set.Subset.antisymm hut hxu))⟩
+    exact (hst Y hy).2 (hmax _ (up Y).property hlt (hst Y hy).1)
+  · rintro ⟨x, hx⟩ Y hy rfl
+    obtain ⟨y, hmem⟩ := hne Y
+    have hsub := hst Y hy
+    rw [hx] at hsub
+    have he := Set.mem_singleton_iff.mp (hsub.1 hmem)
+    exact hsub.2 (Set.singleton_subset_iff.mpr (he ▸ hmem))
+
+/-- Adjoin the root and all row leaves, then remove the empty clade. -/
+theorem exists_hierarchy [Finite α] [Nonempty α] (hc : Lam C) :
+    ∃ t : Hierarchy α, ∀ A ∈ C, A.Nonempty → A ∈ t.H := by
+  let H : Family α := {A | A.Nonempty ∧ (A ∈ C ∨ A = Set.univ ∨ ∃ x, A = {x})}
+  have hr : Set.univ ∈ H := ⟨Set.univ_nonempty, Or.inr (Or.inl rfl)⟩
+  have hs (x : α) : {x} ∈ H := ⟨⟨x, rfl⟩, Or.inr (Or.inr ⟨x, rfl⟩)⟩
+  have hne (X : H) : X.val.Nonempty := X.property.1
+  have hl : Lam H := by
+    have orig {A B : Set α} (ha : A ∈ H) (h : Cross A B) : A ∈ C := by
+      rcases ha.2 with ha | he | he
+      · exact ha
+      · exact ((excludes_trivial h).1 he).elim
+      · exact ((excludes_trivial h).2 he).elim
+    intro A ha B hb h
+    have h' : Cross B A := ⟨by rw [Set.inter_comm]; exact h.1, h.2.2, h.2.1⟩
+    exact hc (orig ha h) (orig hb h') h
+  obtain ⟨up, ht, hst, hle⟩ := hierarchy_up hl hr hne
+  exact ⟨⟨H, hr, hs, hne, up, ht, hst, hle, hierarchy_leaves hs hne up hst hle⟩,
+    fun _ ha hn => ⟨hn, Or.inl ha⟩⟩
+
+end Dollo
+
+namespace Dollo
+variable {V : Type*}
+
+/-- Sort by rank, breaking ties by any enumeration. The first vertex must be the
+root, since every other vertex has a parent strictly earlier in the order. -/
+theorem sorted_indices [Finite V] (r : V) (parent : V → V) (rank : V → ℕ)
+    (hrank : ∀ v, v ≠ r → rank (parent v) < rank v) :
+    ∃ N : ℕ, ∃ e : V ≃ Fin (N + 1), e r = 0 ∧ ∀ v, v ≠ r → e (parent v) < e v := by
+  let _ : Nonempty V := ⟨r⟩
+  let _ := Fintype.ofFinite V
+  obtain ⟨N, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_pos (α := V)).ne'
+  let key := fun v : V => toLex (rank v, Fintype.equivFin V v)
+  have inj : Function.Injective key := by
+    intro v w h
+    exact (Fintype.equivFin V).injective (congrArg (fun t => (ofLex t).2) h)
+  let _ := LinearOrder.lift' key inj
+  let ord : V ≃o Fin (N + 1) := (monoEquivOfFin V hn).symm
+  let e : V ≃ Fin (N + 1) := ord.toEquiv
+  have hlt (v : V) (hv : v ≠ r) : e (parent v) < e v := by
+    apply ord.strictMono
+    change key (parent v) < key v
+    exact Prod.Lex.toLex_lt_toLex.mpr (Or.inl (hrank v hv))
+  refine ⟨N, e, ?_, hlt⟩
+  have first : e.symm 0 = r := by
+    by_contra hnz
+    have h := hlt (e.symm 0) hnz
+    rw [e.apply_symm_apply] at h
+    exact Fin.not_lt_zero _ h
+  rw [← first, e.apply_symm_apply]
+
+/-- Transport the ranked witness to the numbered parent pointers of PR 69. -/
+theorem encode_tree {V : Type} [Finite V] {n : ℕ} {rows : List (List Bool)}
+    {p : V → V} {r : V} {l : V → Fin n → Bool} {rank : V → ℕ}
+    (h : TreeOK rows p r l rank) :
+    ∃ (N : ℕ) (parent : Fin (N + 1) → Fin (N + 1)) (label : Fin (N + 1) → Fin n → Bool),
+      Bio.Dollo1.IsPhylogeny n rows parent label := by
+  obtain ⟨N, e, er, earlier⟩ := sorted_indices r p rank h.less
+  let parent := fun i => e (p (e.symm i))
+  let label := fun i => l (e.symm i)
+  have nz (v : V) : e v ≠ 0 ↔ v ≠ r := by
+    rw [← er, Ne, Ne, e.apply_eq_iff_eq]
+  have par (v : V) : parent (e v) = e (p v) := by simp only [parent, e.symm_apply_apply]
+  have lab (v : V) : label (e v) = l v := by simp only [label, e.symm_apply_apply]
+  have leaf (v : V) : Bio.Dollo1.IsLeaf parent (e v) ↔ Leaf p r v := by
+    constructor
+    · intro hl w hw heq
+      exact hl (e w) ((nz w).mpr hw) ((par w).trans (congrArg e heq))
+    · intro hl i
+      obtain ⟨w, rfl⟩ := e.surjective i
+      rw [nz, par]
+      exact fun hw heq => hl w hw (e.injective heq)
+  refine ⟨N, parent, label, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i
+    obtain ⟨v, rfl⟩ := e.surjective i
+    rw [nz, par]
+    exact earlier v
+  · intro c
+    rw [← er, lab]
+    exact h.zero c
+  · intro c
+    obtain ⟨v, hv, uniq⟩ := h.gain c
+    refine ⟨e v, ?_, ?_⟩
+    · simp only [nz, par, lab]
+      exact hv
+    · intro i
+      obtain ⟨w, rfl⟩ := e.surjective i
+      simp only [nz, par, lab]
+      exact fun hw => congrArg e (uniq w hw)
+  · intro c i j
+    obtain ⟨v, rfl⟩ := e.surjective i
+    obtain ⟨w, rfl⟩ := e.surjective j
+    simp only [nz, par, lab]
+    intro hv hw h₁ h₂ h₃ h₄
+    exact congrArg e (h.loss c v w ⟨hv, h₁, h₂⟩ ⟨hw, h₃, h₄⟩)
+  · intro a ha
+    obtain ⟨v, hv, hrow⟩ := h.realize a ha
+    exact ⟨e v, (leaf v).mpr hv, by rw [lab, hrow]⟩
+  · intro i
+    obtain ⟨v, rfl⟩ := e.surjective i
+    rw [leaf, lab]
+    exact h.cover v
+
+end Dollo
+
+namespace Dollo.Hierarchy
+variable {α : Type} (t : Hierarchy α)
+
+/- Use one extra stem node for gain and immediate loss of all zero columns. -/
+abbrev Node := Option (Option t.H)
+abbrev node (X : t.H) : t.Node := some (some X)
+abbrev apex : t.H := ⟨Set.univ, t.whole⟩
+abbrev tip (x : α) : t.H := ⟨{x}, t.sing x⟩
+
+open Classical in
+noncomputable def parent : t.Node → t.Node
+  | none => none
+  | some none => none
+  | some (some X) => if X.val = Set.univ then some none else t.node (t.up X)
+
+noncomputable def depth : t.Node → ℕ
+  | none => 0
+  | some none => 1
+  | some (some X) => 2 + (Nat.card α - Nat.card X.val)
+
+theorem decreases [Finite α] : ∀ v, v ≠ none → t.depth (t.parent v) < t.depth v := by
+  rintro (_ | _ | X) h
+  · contradiction
+  · exact Nat.zero_lt_one
+  · by_cases e : X.val = Set.univ
+    · simp [parent, e, depth]
+      omega
+    · have lt := (t.up X).val.toFinite.card_lt_card (t.strict X e)
+      have le : Nat.card (t.up X).val ≤ Nat.card α := Finite.card_subtype_le _
+      simp only [parent, if_neg e, node, depth]
+      omega
+
+theorem terminal_iff (v : t.Node) :
+    Leaf t.parent none v ↔ ∃ x, v = t.node (t.tip x) := by
+  constructor
+  · intro h
+    rcases v with _ | _ | X
+    · exact (h (some none) (by simp) rfl).elim
+    · exact (h (t.node t.apex) (by simp [node]) (by simp [parent])).elim
+    have hx : ∀ Y : t.H, Y.val ≠ Set.univ → t.up Y ≠ X := by
+      intro Y hy eq
+      exact h (t.node Y) (by simp [node]) (by simp [parent, node, hy, eq])
+    obtain ⟨x, e⟩ := (t.terminal X).mp hx
+    exact ⟨x, congrArg t.node (Subtype.ext e)⟩
+  · rintro ⟨x, rfl⟩ (_ | _ | X) hv he
+    · contradiction
+    · contradiction
+    · by_cases u : X.val = Set.univ
+      · simp [node, parent, u] at he
+      · exact (t.terminal (t.tip x)).mpr ⟨x, rfl⟩ X u (by simpa [parent, u, node] using he)
+
+def Active (A B : Set α) : t.Node → Prop
+  | none => False
+  | some none => False
+  | some (some X) => X.val ⊆ A ∧ ¬ X.val ⊆ B
+
+/-- One transition into A, and at most one transition into B. -/
+def Fits (S : Set α) (P : t.Node → Prop) : Prop :=
+  ¬ P none ∧
+  (∃! v, v ≠ none ∧ ¬ P (t.parent v) ∧ P v) ∧
+  (∀ v w, (v ≠ none ∧ P (t.parent v) ∧ ¬ P v) →
+          (w ≠ none ∧ P (t.parent w) ∧ ¬ P w) → v = w) ∧
+  ∀ x, P (t.node (t.tip x)) ↔ x ∈ S
+
+theorem fits_empty : t.Fits ∅ (fun v => v = some none) := by
+  have loss (v : t.Node) (h : t.parent v = some none) : v = t.node t.apex := by
+    rcases v with _ | _ | X
+    · contradiction
+    · contradiction
+    · by_cases u : X.val = Set.univ
+      · exact congrArg t.node (Subtype.ext u)
+      · simp [parent, node, u] at h
+  exact ⟨by simp, ⟨some none, ⟨by simp, by simp [parent], rfl⟩, fun _ h => h.2.2⟩,
+    fun v w hv hw => (loss v hv.2.1).trans (loss w hw.2.1).symm, by simp [node]⟩
+
+theorem fits_pair (A : t.H) (B : Set α) (hb : B.Nonempty → B ∈ t.H)
+    (real : ¬ A.val ⊆ B) : t.Fits (A.val \ B) (t.Active A.val B) := by
+  have loss (v : t.Node) (h : v ≠ none ∧ t.Active A.val B (t.parent v) ∧
+      ¬ t.Active A.val B v) : ∃ X : t.H, v = t.node X ∧ X.val = B := by
+    rcases v with _ | _ | X
+    · exact (h.1 rfl).elim
+    · exact h.2.1.elim
+    · have hp := h.2.1
+      by_cases e : X.val = Set.univ
+      · simp [parent, e, Active] at hp
+      simp only [parent, if_neg e, node, Active] at hp
+      have xb : X.val ⊆ B := by
+        by_contra hn
+        exact h.2.2 ⟨(t.strict X e).1.trans hp.1, hn⟩
+      refine ⟨X, rfl, Set.Subset.antisymm xb ?_⟩
+      by_contra hn
+      exact hp.2 (t.least X ⟨B, hb ((t.nonempty X).mono xb)⟩ ⟨xb, hn⟩)
+  refine ⟨id, ⟨t.node A, ⟨by simp [node], ?_, Set.Subset.rfl, real⟩, ?_⟩, ?_, ?_⟩
+  · by_cases e : A.val = Set.univ
+    · simp [parent, e, Active]
+    · simp only [node, parent, if_neg e, Active]
+      exact fun h => (t.strict A e).2 h.1
+  · rintro (_ | _ | X) h
+    · exact (h.1 rfl).elim
+    · exact h.2.2.elim
+    · have xa : X.val ⊆ A.val := h.2.2.1
+      by_cases ax : A.val ⊆ X.val
+      · exact congrArg t.node (Subtype.ext (Set.Subset.antisymm xa ax))
+      have e : X.val ≠ Set.univ := fun he => ax (he ▸ Set.subset_univ _)
+      apply False.elim
+      apply h.2.1
+      simp only [parent, if_neg e, node, Active]
+      exact ⟨t.least X A ⟨xa, ax⟩, fun h' => h.2.2.2 ((t.strict X e).1.trans h')⟩
+  · intro v w hv hw
+    obtain ⟨X, rfl, hx⟩ := loss v hv
+    obtain ⟨Y, rfl, hy⟩ := loss w hw
+    exact congrArg t.node (Subtype.ext (hx.trans hy.symm))
+  · intro x
+    simp [Active]
+
+theorem fits_display {C : Family α} (incl : ∀ A ∈ C, A.Nonempty → A ∈ t.H)
+    {S : Set α} (hs : Shows C S) : ∃ P, t.Fits S P := by
+  by_cases h : S.Nonempty
+  · obtain ⟨A, ha, B, hb, _, rfl⟩ := hs
+    obtain ⟨x, xa, xb⟩ := h
+    exact ⟨_, t.fits_pair ⟨A, incl _ ha ⟨x, xa⟩⟩ B (incl _ hb) (fun sub => xb (sub xa))⟩
+  · rw [Set.not_nonempty_iff_eq_empty.mp h]
+    exact ⟨_, t.fits_empty⟩
+
+theorem label_tree [Finite α] {n : ℕ} {rows : List (List Bool)} (M : α → Fin n → Bool)
+    (rep : ∀ a, a ∈ rows ↔ ∃ x, List.ofFn (M x) = a)
+    (fit : ∀ c, ∃ P, t.Fits {x | M x c = true} P) :
+    ∃ l : t.Node → Fin n → Bool, TreeOK rows t.parent none l t.depth := by
+  classical
+  let P (c : Fin n) := (fit c).choose
+  have ok (c : Fin n) : t.Fits {x | M x c = true} (P c) := (fit c).choose_spec
+  let l (v : t.Node) (c : Fin n) := decide (P c v)
+  have label_tip (x : α) : l (t.node (t.tip x)) = M x := by
+    funext c
+    apply Bool.eq_iff_iff.mpr
+    simp only [l, decide_eq_true_eq]
+    exact (ok c).2.2.2 x
+  refine ⟨l, t.decreases, ?_, ?_, ?_, ?_, ?_⟩
+  · intro c
+    simp [l, (ok c).1]
+  · intro c
+    simp only [Gain, l, decide_eq_true_eq, decide_eq_false_iff_not]
+    exact (ok c).2.1
+  · intro c v w
+    simp only [Loss, l, decide_eq_true_eq, decide_eq_false_iff_not]
+    exact (ok c).2.2.1 v w
+  · intro a ha
+    obtain ⟨x, rfl⟩ := (rep a).mp ha
+    exact ⟨_, (t.terminal_iff _).mpr ⟨x, rfl⟩, congrArg List.ofFn (label_tip x)⟩
+  · intro v hv
+    obtain ⟨x, rfl⟩ := (t.terminal_iff v).mp hv
+    exact (rep _).mpr ⟨x, congrArg List.ofFn (label_tip x).symm⟩
+
+end Dollo.Hierarchy
+
+namespace Dollo
+theorem to_tree {α : Type} [Finite α] [Nonempty α] {n : ℕ} {rows : List (List Bool)}
+    (M : α → Fin n → Bool) (rep : ∀ a, a ∈ rows ↔ ∃ x, List.ofFn (M x) = a)
+    (hf : Feasible (columns M) ∅) :
+    ∃ (N : ℕ) (parent : Fin (N + 1) → Fin (N + 1)) (label : Fin (N + 1) → Fin n → Bool),
+      Bio.Dollo1.IsPhylogeny n rows parent label := by
+  obtain ⟨C, hl, _, hd⟩ := hf
+  obtain ⟨t, incl⟩ := exists_hierarchy hl
+  obtain ⟨l, h⟩ := t.label_tree M rep (fun c => t.fits_display incl (hd ⟨c, rfl⟩))
+  exact encode_tree h
+
+end Dollo
+
+namespace Dollo
+
+/-- Convert the list representation into indexed rows. Each occurrence of a
+    repeated row may choose the same leaf. The last vertex forces a nonempty
+    input even when there are no characters. -/
+theorem matrix_bridge
+    (from_tree : ∀ {α : Type} {n N : ℕ} {rows : List (List Bool)}
+      {p : Fin (N + 1) → Fin (N + 1)} {l : Fin (N + 1) → Fin n → Bool},
+      Bio.Dollo1.IsPhylogeny n rows p l → ∀ v : α → Fin (N + 1),
+        Feasible (columns (fun x => l (v x))) ∅)
+    (to_tree : ∀ {α : Type} [Finite α] [Nonempty α] {n : ℕ} {rows : List (List Bool)}
+      (M : α → Fin n → Bool), (∀ a, a ∈ rows ↔ ∃ x, List.ofFn (M x) = a) →
+      Feasible (columns M) ∅ →
+        ∃ (N : ℕ) (parent : Fin (N + 1) → Fin (N + 1))
+          (label : Fin (N + 1) → Fin n → Bool), Bio.Dollo1.IsPhylogeny n rows parent label)
+    (rows : List (List Bool)) :
+    Bio.Dollo1.OneDollo rows ↔ rows ≠ [] ∧
+      ∃ (n : ℕ) (M : Fin rows.length → Fin n → Bool),
+        (∀ i, List.ofFn (M i) = rows.get i) ∧ core (columns M) = ∅ := by
+  constructor
+  · rintro ⟨n, _, N, p, l, h⟩
+    have last : Bio.Dollo1.IsLeaf p (Fin.last N) := by
+      intro w hw he
+      exact (ne_of_lt (lt_of_lt_of_le (h.1 w hw) (Fin.le_last w))) he
+    have hit (i : Fin rows.length) := h.2.2.2.2.1 _ (rows.get_mem i)
+    let v (i : Fin rows.length) := (hit i).choose
+    exact ⟨List.ne_nil_of_mem (h.2.2.2.2.2 _ last), n, fun i => l (v i),
+      fun i => (hit i).choose_spec.2, (recognition _).mp (from_tree h v)⟩
+  · rintro ⟨hne, n, M, hm, hc⟩
+    let : Nonempty (Fin rows.length) := ⟨⟨0, List.length_pos_of_ne_nil hne⟩⟩
+    have cover (a : List Bool) : a ∈ rows ↔ ∃ i, List.ofFn (M i) = a := by
+      rw [List.mem_iff_get]
+      exact ⟨fun ⟨i, h⟩ => ⟨i, (hm i).trans h⟩, fun ⟨i, h⟩ => ⟨i, (hm i).symm.trans h⟩⟩
+    refine ⟨n, ?_, to_tree M cover ((recognition _).mpr hc)⟩
+    intro a ha
+    obtain ⟨i, rfl⟩ := (cover a).mp ha
+    exact List.length_ofFn
+
+end Dollo
+
+namespace Dollo
+
+theorem oneDollo_iff (rows : List (List Bool)) :
+    Bio.Dollo1.OneDollo rows ↔ rows ≠ [] ∧
+      ∃ (n : ℕ) (M : Fin rows.length → Fin n → Bool),
+        (∀ i, List.ofFn (M i) = rows.get i) ∧ core (columns M) = ∅ :=
+  matrix_bridge (@from_tree) (@to_tree) rows
+
+def width (rows : List (List Bool)) : ℕ := (rows.headD []).length
+
+def entries (rows : List (List Bool)) (i : Fin rows.length) (j : Fin (width rows)) : Bool :=
+  ((rows.get i)[j.val]?).getD false
+
+theorem entries_get (rows : List (List Bool)) (i : Fin rows.length)
+    (h : (rows.get i).length = width rows) :
+    List.ofFn (entries rows i) = rows.get i := by
+  apply List.ext_getElem
+  · rw [List.length_ofFn, h]
+  intro j h₁ h₂
+  rw [List.getElem_ofFn]
+  change ((rows.get i)[j]?).getD false = _
+  rw [List.getElem?_eq_getElem h₂]
+  rfl
+
+/-- Recognition against the parent-pointer predicate of PR 69, with no
+    guessed tree, width or row labeling on the right hand side. -/
+theorem matrix_recognition (rows : List (List Bool)) :
+    Bio.Dollo1.OneDollo rows ↔ rows ≠ [] ∧ (∀ a ∈ rows, a.length = width rows) ∧
+      core (columns (entries rows)) = ∅ := by
+  rw [oneDollo_iff]
+  constructor
+  · rintro ⟨hne, n, M, rep, he⟩
+    have len (a : List Bool) (ha : a ∈ rows) : a.length = n := by
+      obtain ⟨i, rfl⟩ := List.mem_iff_get.mp ha
+      rw [← rep i, List.length_ofFn]
+    have e : width rows = n := by
+      cases rows with
+      | nil => contradiction
+      | cons a as => exact len a (by simp)
+    subst n
+    have eq : entries rows = M := by
+      funext i
+      apply List.ofFn_injective
+      rw [rep, entries_get rows i (len _ (rows.get_mem i))]
+    exact ⟨hne, len, eq.symm ▸ he⟩
+  · rintro ⟨hne, len, he⟩
+    exact ⟨hne, _, entries rows, fun i => entries_get rows i (len _ (rows.get_mem i)), he⟩
 
 end Dollo
 ```
