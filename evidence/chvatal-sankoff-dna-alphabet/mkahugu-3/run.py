@@ -6,6 +6,7 @@ deletions share mass, so the two arms may be exchanged at every step.
 The floating point search is outside the trusted verification logic.
 """
 
+import gc
 import resource
 import itertools
 import json
@@ -73,7 +74,7 @@ def study():
 
 
 def build():
-    global cross, prefix, length, pm, transform, order, fuse, common, tail
+    global cross, prefix, length, pm, transform, order, fuse, common, tail, canon, popcnt
     d, e = np.indices((F, F), dtype=U)
     cross = np.zeros_like(d)
     gain = 0
@@ -129,6 +130,9 @@ def build():
                 j -= 1
             tail[n, i] = j
 
+    canon = transform[fuse[order, 0], np.arange(bound, dtype=U)]
+    popcnt = np.array([i.bit_count() for i in range(F)], dtype=np.uint8)
+
 
 def direct(x, d, y, e):
     t = fuse[order[x], order[y]]
@@ -139,6 +143,39 @@ def direct(x, d, y, e):
 
 def key(x, d, y, e):
     return np.minimum(direct(x, d, y, e), direct(y, e, x, d))
+
+
+def fast_key(x, d, y, e, cx=None, ox=None, cy=None, oy=None):
+    """Bit-exact key() using 1D canon[] LUT and A1/A2 branch pruning."""
+    if not len(x):
+        return np.empty(0, dtype=L)
+    if cx is None:
+        cx = canon[x]
+    if cy is None:
+        cy = canon[y]
+    a1 = (cx << U(H)) | d
+    a2 = (cy << U(H)) | e
+    if ox is None:
+        ox = order[x]
+    if oy is None:
+        oy = order[y]
+    swap = a2 < a1
+    win_a = np.where(swap, a2, a1)
+    src_o = np.where(swap, oy, ox)
+    dst_o = np.where(swap, ox, oy)
+    dst_w = np.where(swap, x, y)
+    dst_e = np.where(swap, d, e)
+    t = fuse[src_o, dst_o]
+    win_b = (transform[t, dst_w] << U(H)) | dst_e
+    ties = np.flatnonzero(a1 == a2)
+    if len(ties):
+        t2 = fuse[oy[ties], ox[ties]]
+        b2 = (transform[t2, x[ties]] << U(H)) | d[ties]
+        win_b[ties] = np.minimum(win_b[ties], b2)
+    out = win_a.astype(L)
+    out <<= L(32)
+    out |= win_b
+    return out
 
 
 def split(k):
@@ -196,7 +233,7 @@ def outgoing(states):
 
 def primary(raw):
     x, d, a, y, e, b = raw
-    return key(*restrict(x, d, tail[a, d]), *restrict(y, e, tail[b, e]))
+    return fast_key(*restrict(x, d, tail[a, d]), *restrict(y, e, tail[b, e]))
 
 
 class Table:
@@ -241,9 +278,9 @@ def reduce_keys(keys, table):
         a, b = length[x], length[y]
         check(np.all((a > K) | (b > K)))
         take = (b <= K) | (
-            (a > K) & (a + 2 * np.bitwise_count(d) >= b + 2 * np.bitwise_count(e))
+            (a > K) & (a + 2 * popcnt[d] >= b + 2 * popcnt[e])
         )
-        k = key(
+        k = fast_key(
             *restrict(x, d, tail[a - take, d]),
             *restrict(y, e, tail[b - (~take), e]),
         )
@@ -275,7 +312,17 @@ def weights(c, alpha):
     return p
 
 
-def power(dest, mark, weights, steps, dual=False, index=0, f32=False, v_init=None):
+def power(
+    dest,
+    mark,
+    weights,
+    steps,
+    dual=False,
+    index=0,
+    f32=False,
+    v_init=None,
+    early_stop_below_1=False,
+):
     n = len(dest)
     dt = np.float32 if f32 else np.float64
     wt = weights.astype(dt)
@@ -290,13 +337,18 @@ def power(dest, mark, weights, steps, dual=False, index=0, f32=False, v_init=Non
         for i in range(0, n, 131072):
             sl = slice(i, min(i + 131072, n))
             w[sl] = np.einsum("ij,ij->i", v[dest[sl]], wt[mark[sl]])
-        if step == steps - 1:
-            ratios = w.astype(np.float64) / v[:-1].astype(np.float64)
-            log(
-                "power",
-                n,
-                np.round([ratios.min(), ratios.mean(), ratios.max()], 8),
-            )
+        if step == steps - 1 or (early_stop_below_1 and step >= 6 and step % 3 == 0):
+            r_min, r_max, r_sum = float("inf"), float("-inf"), 0.0
+            for i in range(0, n, 131072):
+                sl = slice(i, min(i + 131072, n))
+                rc = w[sl].astype(np.float64) / v[sl].astype(np.float64)
+                r_min = min(r_min, float(rc.min()))
+                r_max = max(r_max, float(rc.max()))
+                r_sum += float(rc.sum())
+            log("power", n, np.round([r_min, r_sum / n, r_max], 8))
+            if early_stop_below_1 and r_max < 0.9999990:
+                del w
+                return u, v
         v[:-1] = w / dt(float(w.max()))
         if dual:
             left = np.zeros(n + 1, dtype=np.float64)
@@ -309,6 +361,7 @@ def power(dest, mark, weights, steps, dual=False, index=0, f32=False, v_init=Non
             if s_u > 0:
                 left[:-1] /= s_u
             u = left.astype(dt)
+    del w
     return u, v
 
 
@@ -316,9 +369,9 @@ def price(x, d, y, e, ad):
     a, b = length[x], length[y]
     c = (x >> (2 * (a - 1))) & 3
     r = (
-        ad * np.bitwise_count(d)
+        ad * popcnt[d]
         + 0.25 * a
-        + 0.25 * (np.bitwise_count(pm[c, x]).astype(float) - 1)
+        + 0.25 * (popcnt[pm[c, x]].astype(float) - 1)
         + 0.45 * ((occupied(y, e, b) >> c) & 1)
     )
     r[a == K] = 0
@@ -334,7 +387,7 @@ def penalty(k):
 
 def enlarge_streamed(keys, dest, mark, table, weights, u, v, want):
     n = len(keys)
-    B = 4 if n > 400000 else 1
+    B = (8 if n > 3000000 else 4) if n > 400000 else 1
     ranked_k = []
     ranked_g = []
     wt = weights.astype(np.float64)
@@ -342,6 +395,8 @@ def enlarge_streamed(keys, dest, mark, table, weights, u, v, want):
     v64 = v.astype(np.float64)
     bk_list = [[] for _ in range(B)]
     bf_list = [[] for _ in range(B)]
+    pending = 0
+    compact_at = 3000000
     for i in range(0, n, 65536):
         sl_end = min(i + 65536, n)
         for col, r, cat, raw in outgoing(keys[i:sl_end]):
@@ -362,6 +417,28 @@ def enlarge_streamed(keys, dest, mark, table, weights, u, v, want):
                 if np.any(sel):
                     bk_list[bl].append(km[sel])
                     bf_list[bl].append(fm[sel])
+            pending += len(km)
+        # Bound the transient memory of the candidate lists: merge duplicate keys
+        # whenever enough new candidates have accumulated. Untrusted heuristic only.
+        if pending > compact_at:
+            held = 0
+            for bl in range(B):
+                if len(bk_list[bl]) > 1:
+                    k = np.concatenate(bk_list[bl])
+                    f = np.concatenate(bf_list[bl])
+                    bk_list[bl] = bf_list[bl] = None
+                    ord_ix = k.argsort(kind="stable")
+                    k = k[ord_ix]
+                    f = f[ord_ix]
+                    del ord_ix
+                    cuts = np.r_[0, 1 + np.flatnonzero(k[:-1] != k[1:])]
+                    bk_list[bl] = [k[cuts]]
+                    bf_list[bl] = [np.add.reduceat(f, cuts)]
+                    del k, f, cuts
+                held += sum(len(a) for a in bk_list[bl])
+            pending = 0
+            compact_at = max(3000000, held // 2)
+    del u64, v64
     for bl in range(B):
         if not bk_list[bl]:
             continue
@@ -384,8 +461,11 @@ def enlarge_streamed(keys, dest, mark, table, weights, u, v, want):
         del k, gain, ix
     ks = np.concatenate(ranked_k)
     scores = np.concatenate(ranked_g)
+    del ranked_k, ranked_g
     add = min(want, int(np.count_nonzero(scores)))
-    return np.r_[keys, ks[np.argpartition(-scores, add - 1)[:add]]]
+    out = np.r_[keys, ks[np.argpartition(-scores, add - 1)[:add]]]
+    del ks, scores
+    return out
 
 
 def omissions(allow):
@@ -435,7 +515,7 @@ def squash(x, t):
 
 
 def choices(raw, db, old):
-    """Enumerate one-arm alternatives for each raw successor, grouped by row."""
+    """Enumerate one-arm alternatives with intact-arm split, preserving tie order."""
     x, d, a, y, e, b = raw
     a = tail[a, d]
     b = tail[b, e]
@@ -443,30 +523,57 @@ def choices(raw, db, old):
     y, e = restrict(y, e, b)
     na = count[a, d] - 1
     nb = count[b, e] - 1
-    reps = na + nb
-    r = np.repeat(np.arange(len(x), dtype=np.int32), reps)
-    if not len(r):
-        return r, r, r
-    start = np.cumsum(reps, dtype=np.int32) - reps
-    j = np.arange(len(r), dtype=np.int32) - start[r]
-    # Decreasing masks put the intact (trimmed) arm first in each list.
-    # Modify either arm and leave the other intact.
-    s = subsetstarts[a, d][r] + np.maximum(j - nb[r] + 1, 0)
-    t = subsetstarts[b, e][r] + np.where(j < nb[r], j + 1, 0)
-    k = key(*squash(x[r], s), *squash(y[r], t))
-    p = db.find(k)
-    ix = np.flatnonzero((p != db.n) & (p != old[r]))
-    mask = holemask[s[ix]] + (holemask[t[ix]] << (H - K))
-    return r[ix], p[ix], mask
+    arange_n = np.arange(len(x), dtype=np.int32)
+
+    ry = np.repeat(arange_n, nb)
+    if len(ry):
+        sy = np.cumsum(nb, dtype=np.int32) - nb
+        jy = np.arange(len(ry), dtype=np.int32) - sy[ry]
+        t = subsetstarts[b, e][ry] + jy + 1
+        yq, eq = squash(y[ry], t)
+        if len(ry) > 1:
+            keep_y = np.r_[
+                True, (ry[1:] != ry[:-1]) | (yq[1:] != yq[:-1]) | (eq[1:] != eq[:-1])
+            ]
+            if not np.all(keep_y):
+                ry, t, yq, eq = ry[keep_y], t[keep_y], yq[keep_y], eq[keep_y]
+        ky = fast_key(x[ry], d[ry], yq, eq, cx=canon[x][ry], ox=order[x][ry])
+        py = db.find(ky)
+        iy = np.flatnonzero((py != db.n) & (py != old[ry]))
+        ry, py, hy = ry[iy], py[iy], holemask[t[iy]] << U(H - K)
+    else:
+        py = np.empty(0, dtype=np.int32)
+        hy = np.empty(0, dtype=U)
+
+    rx = np.repeat(arange_n, na)
+    if len(rx):
+        sx = np.cumsum(na, dtype=np.int32) - na
+        jx = np.arange(len(rx), dtype=np.int32) - sx[rx]
+        s = subsetstarts[a, d][rx] + jx + 1
+        xq, dq = squash(x[rx], s)
+        if len(rx) > 1:
+            keep_x = np.r_[
+                True, (rx[1:] != rx[:-1]) | (xq[1:] != xq[:-1]) | (dq[1:] != dq[:-1])
+            ]
+            if not np.all(keep_x):
+                rx, s, xq, dq = rx[keep_x], s[keep_x], xq[keep_x], dq[keep_x]
+        kx = fast_key(xq, dq, y[rx], e[rx], cy=canon[y][rx], oy=order[y][rx])
+        px = db.find(kx)
+        ix = np.flatnonzero((px != db.n) & (px != old[rx]))
+        rx, px, hx = rx[ix], px[ix], holemask[s[ix]]
+    else:
+        px = np.empty(0, dtype=np.int32)
+        hx = np.empty(0, dtype=U)
+
+    return (ry, py, hy), (rx, px, hx)
 
 
 def improve(keys, dest, db, v):
-    # Targets and hole codes share a 32-bit word. Within each sorted batch
-    # the row gaps usually fit a byte. Use two bytes for a wide gap.
+    # Targets and hole codes share a 32-bit word; store lean uint8 hole codes (0..14).
     check(len(keys) < 1 << 24)
-    holes = np.zeros_like(dest, dtype=np.uint16)
-    codes = np.zeros(1 << 14, np.int32)
-    codes[1 << np.arange(14)] = np.arange(1, 15)
+    holes = np.zeros(dest.shape, dtype=np.uint8)
+    codes = np.zeros(1 << 14, np.uint8)
+    codes[1 << np.arange(14)] = np.arange(1, 15, dtype=np.uint8)
     opts = []
 
     def save(row, target):
@@ -479,28 +586,46 @@ def improve(keys, dest, db, v):
     for i in range(0, len(keys), 16384):
         for col, r, cat, raw in outgoing(keys[i : i + 16384]):
             old = dest[i + r, col]
-            ix, p, h = choices(raw, db, old)
-            if not len(ix):
+            (ry, py, hy), (rx, px, hx) = choices(raw, db, old)
+            if not len(ry) and not len(rx):
                 continue
-            # Select the first policy now. Retain nearby alternatives,
-            # always retaining the prefix-only choice for these rows.
-            rows = r[ix]
             best = v[old]
-            np.minimum.at(best, ix, v[p])
-            z = np.flatnonzero(v[p] == best[ix])
-            # Resolve equal minima explicitly before writing destinations and witnesses.
-            if len(z):
-                z = z[np.r_[ix[z[1:]] != ix[z[:-1]], True]]
-            dest[i + rows[z], col] = p[z]
-            holes[i + rows[z], col] = h[z]
+            if len(ry):
+                vpy = v[py]
+                np.minimum.at(best, ry, vpy)
+            if len(rx):
+                vpx = v[px]
+                np.minimum.at(best, rx, vpx)
+            if len(ry):
+                zy = np.flatnonzero(vpy == best[ry])
+                if len(zy):
+                    zy = zy[np.r_[ry[zy[1:]] != ry[zy[:-1]], True]]
+                    dest[i + r[ry[zy]], col] = py[zy]
+                    holes[i + r[ry[zy]], col] = codes[hy[zy]]
+            if len(rx):
+                zx = np.flatnonzero(vpx == best[rx])
+                if len(zx):
+                    zx = zx[np.r_[rx[zx[1:]] != rx[zx[:-1]], True]]
+                    dest[i + r[rx[zx]], col] = px[zx]
+                    holes[i + r[rx[zx]], col] = codes[hx[zx]]
             near = best * 1.002
-            z = np.flatnonzero(v[p] <= near[ix])
-            if len(z):
-                options = p[z] | (codes[h[z]] << 24)
-                save(rows[z], options)
-            z = np.unique(ix[z])
-            if len(z):
-                save(r[z], old[z])
+            ny = np.flatnonzero(vpy <= near[ry]) if len(ry) else np.empty(0, dtype=np.intp)
+            nx = np.flatnonzero(vpx <= near[rx]) if len(rx) else np.empty(0, dtype=np.intp)
+            if len(ny) or len(nx):
+                if not len(nx):
+                    ix_m, p_m, h_m = ry[ny], py[ny], hy[ny]
+                elif not len(ny):
+                    ix_m, p_m, h_m = rx[nx], px[nx], hx[nx]
+                else:
+                    ix_cat = np.concatenate((ry[ny], rx[nx]))
+                    p_cat = np.concatenate((py[ny], px[nx]))
+                    h_cat = np.concatenate((hy[ny], hx[nx]))
+                    order_m = np.argsort(ix_cat, kind="stable")
+                    ix_m, p_m, h_m = ix_cat[order_m], p_cat[order_m], h_cat[order_m]
+                options = p_m | (codes[h_m].astype(np.int32) << 24)
+                save(r[ix_m], options)
+                u_ix = np.unique(ix_m)
+                save(r[u_ix], old[u_ix])
         if i % 1048576 == 0:
             log("projected through block", i)
     log("alternatives", sum(len(m[2]) for m in opts))
@@ -510,7 +635,6 @@ def improve(keys, dest, db, v):
 def update(dest, holes, v, opts):
     # Each batch is sorted by source. Among its strict improvements use a
     # minimizing target. Ties may be resolved by any one consistent witness.
-    masks = np.array([0] + [1 << j for j in range(14)], np.uint16)
     num = 0
     for i, col, gaps, opt in opts:
         row = np.cumsum(gaps, dtype=np.int32)
@@ -525,7 +649,7 @@ def update(dest, holes, v, opts):
             j = z[cost[z] == np.repeat(best, np.diff(np.r_[off, len(r)]))]
             j = j[np.r_[row[j[1:]] != row[j[:-1]], True]]
             edge[row[j]] = p[j]
-            holes[i:, col][row[j]] = masks[opt[j] >> 24]
+            holes[i:, col][row[j]] = (opt[j] >> 24).astype(np.uint8)
             num += len(off)
     log("rerouted", num)
 
@@ -544,6 +668,7 @@ def strip_unreachable(keys, root_idx, dest, mark, holes, v):
         frontier = np.unique(nxt[nm])
         reach[frontier] = True
     alive = np.flatnonzero(reach[:n])
+    del reach, frontier
     remap = np.full(n + 1, len(alive), dtype=np.int32)
     remap[alive] = np.arange(len(alive), dtype=np.int32)
     log("reachable", len(alive))
@@ -559,12 +684,14 @@ def strip_unreachable(keys, root_idx, dest, mark, holes, v):
         mark[sl] = mark[rows]
         holes[sl] = holes[rows]
     nv = np.r_[v[alive].astype(np.float64), 0.0]
+    del alive, remap
     return nkeys, nroot, dest[:size], mark[:size], holes[:size], nv
 
 
 
 def build_cover(n, wt):
     """Flow-guided growth, four policy updates, then reachability from 00/00."""
+    global subsetstarts, count, trimmed, compact, packed, holemask
     keys = seed()
     index = int(
         np.flatnonzero(
@@ -574,23 +701,30 @@ def build_cover(n, wt):
     while len(keys) < n:
         dest, mark, db = make_graph(keys)
         u, v = power(dest, mark, wt, 17, True, index, True)
-        want = min(n - len(keys), int(2.065 * len(keys)))
+        want = min(n - len(keys), int(2.13 * len(keys)))
         keys = enlarge_streamed(keys, dest, mark, db, wt, u, v, want)
+        if len(keys) <= len(dest): raise RuntimeError("no cover growth")
         log("grow", len(keys))
         del dest, mark, db, u, v
+        gc.collect()
     dest, mark, db = make_graph(keys)
-    _, v = power(dest, mark, wt, 17, f32=True)
+    _, v = power(dest, mark, wt, 8, f32=True)
     omissions(1)
     holes, opts = improve(keys, dest, db, v)
     del db
-    for steps in (15, 11, 8, 7):
+    subsetstarts = count = trimmed = compact = packed = holemask = None
+    gc.collect()
+    for steps in (8, 6, 5, 4):
         _, v = power(dest, mark, wt, steps, f32=True, v_init=v)
         update(dest, holes, v, opts)
     del opts
+    gc.collect()
     log("projection search complete")
-    _, v = power(dest, mark, wt, 7, f32=True, v_init=v)
 
-    return strip_unreachable(keys, index, dest, mark, holes, v)
+    res = strip_unreachable(keys, index, dest, mark, holes, v)
+    del keys, v
+    gc.collect()
+    return res
 
 
 def local_checks():
@@ -908,27 +1042,50 @@ def certify(dest, marks, v, costs, alpha, bound):
 
 
 def main():
+    global cross, prefix, length, pm, transform, order, fuse, common, tail, canon, popcnt
     study()
     build()
     local_checks()
     backtrack_tests()
     guide = np.array([187435, 175675, 166419, 156466, 157655]) * 1e-6
-    keys, root, dest, marks, holes, v = build_cover(6100000, weights(guide, 3.49))
-    verify_cover(keys, root, dest, marks, holes)
-    del keys, holes
-    alpha = Fraction(1723639, 500000)
+    keys, root, dest, marks, holes, v = build_cover(9200000, weights(guide, 3.49))
+    hole_masks = np.array([0] + [1 << j for j in range(14)], dtype=np.uint16)
+    holes_u16 = hole_masks[holes]
+    del holes
+    verify_cover(keys, root, dest, marks, holes_u16)
+    del keys, holes_u16
+    cross = prefix = length = pm = transform = order = fuse = common = tail = canon = popcnt = None
+    gc.collect()
+    alpha = Fraction(1699205, 500000)
     costs = [
-        Fraction(47156347, 250000000),
-        Fraction(83246807, 500000000),
-        Fraction(83632851, 500000000),
-        Fraction(83246807, 500000000),
-        Fraction(1583591, 10000000),
+        Fraction(x, 10**8) for x in [18937073,16731275,16809111,16731275,15922344]
     ]
-    _, v = power(
-        dest, marks, weights(np.array(costs, float), float(alpha)), 46, v_init=v
-    )
-    certify(dest, marks, v, costs, alpha, Fraction(1595, 2369))
-
-
-if __name__ == "__main__":
-    main()
+    wt = weights(np.array(costs, float), float(alpha))
+    log("final-start")
+    # Fixed u = alpha*c. Scale the entire nonnegative operator by t.
+    _,z=power(dest,marks,wt,32,v_init=v)
+    vec=np.rint(2**31*z/z.max()).astype(np.int64)
+    check(vec[:-1].min()>0 and vec[-1]==0 and vec.max()<=2**31)
+    ratio=0.
+    for i in range(0,len(dest),65536):
+        sl=slice(i,min(i+65536,len(dest)))
+        bz=np.einsum("ij,ij->i",vec[dest[sl]].astype(float),wt[marks[sl]])
+        ratio=max(ratio,float((bz/vec[sl]).max()))
+    t=Fraction(int(999998475/ratio),10**9)
+    costs=[c*t for c in costs]
+    alpha=alpha/t
+    rates=[Fraction(0)]*256
+    rates[:5]=costs
+    rates[15:20]=[x/2 for x in costs]
+    rates[30:55]=[alpha*x*y for x in costs for y in costs]
+    price=np.array([-(-x.numerator*10**9//x.denominator) for x in rates],np.int64)
+    check(price.min()>=0 and 12*int(price.max())*2**31<2**63)
+    worst=0
+    for i in range(0,len(dest),65536):
+        sl=slice(i,min(i+65536,len(dest)))
+        total=(price[marks[sl]]*vec[dest[sl]]).sum(axis=1,dtype=np.int64)
+        worst=max(worst,int(((total+vec[sl]-1)//vec[sl]).max()))
+    log("pre",ratio,"t",str(t),"margin_ppb_at_least",10**9-worst)
+    check(worst<=999998500)
+    certify(dest,marks,z,costs,alpha,Fraction(722,1073))
+if __name__=="__main__": main()
