@@ -64,16 +64,22 @@ integer `certify()` decide, and a bad proposal makes `certify()` fail rather tha
 `run.py` prints `{"interval": ["0", "1595/2369"]}` on its last line. Our measurements, each on one core with 2 GiB and
 no network:
 
-- `tools/biology_run.sh` in the repository's container on an Apple-silicon machine: exit 0 after 201 s, claim
-  certified by exact rational comparison. The cover built there has 4,912,508 rows.
+- `tools/biology_run.sh` in the repository's container on an Apple-silicon machine: exit 0 after 201 s in one run
+  and 196 s in a second run of this exact folder, claim certified by exact rational comparison both times. (The pull
+  request text first quoted 196 s and this file 201 s; they are two separate runs of the same script.) A third run of
+  the published `run.py` on the same machine by a second agent, outside `biology_run.sh` but with the same limits,
+  took 220 s. The cover built there has 4,912,508 rows.
 - An independent replay by a second agent on a rented x86_64 core (Python 3.12, NumPy 2.2.6): pass in 595.9 s, peak
   memory 1430 MiB, 4,911,855 rows, minimum coordinate 25,394,381, minimum slack 16,986,822,050, largest integer price
   188,625,388. On that machine a negative control with the bound `2020/3001` (below the analytic value of these
   weights) was rejected by `certify()`, as it must be.
+- A later replay on a slower rented x86_64 core (Xeon, 2.20 GHz): the certificate passed, but only after 657 s, which
+  is over the 600 s limit. On that same core the script of #412 took 666 s.
 
-**The x86 replay finished only four seconds inside the 600 s limit.** This script runs as long as that of #412 (same
+**The first x86 replay finished only four seconds inside the 600 s limit, and the replay on the slower core went 57 s
+over it.** This script runs as long as that of #412 (same
 cover, same 46 power steps); 20 steps, as used in #511, are not enough at these weights, because they sit closer to
-the boundary $\rho = 1$ (40 steps sufficed in our tests on the Apple-silicon cover). On a slow core it may time out.
+the boundary $\rho = 1$ (40 steps sufficed in our tests on the Apple-silicon cover). On a slow core it times out.
 For that reason #511 is left unchanged as the faster, already replayed claim, and this folder is offered separately.
 
 The cover differs slightly between the two platforms because its construction uses 32-bit floating point as a
