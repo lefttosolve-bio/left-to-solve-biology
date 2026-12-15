@@ -1,7 +1,7 @@
 # Certified crt of a size-17 tanglegram (gamma(17) >= 39)
 
-This submission improves the certified baseline for `n = 17`: an explicit size-17 tanglegram with
-crossing number 39.
+This submission certifies the crossing number of one explicit size-17 tanglegram with
+crossing number 39, giving `gamma(17) >= 39`.
 
 ## Construction
 
@@ -24,4 +24,6 @@ All operations are exact integer arithmetic: no floating point, no rounding, no 
 The printed value `39` is the exact minimum, so `gamma(17) >= 39`. Runtime is about one minute,
 within the sandbox budget.
 
-This improves on the first certified baseline for `n = 17` (32).
+An earlier submission for this size already records a higher value: #119 reports an explicit
+size-17 tanglegram with crt 51. This submission is a valid explicit lower bound, but it does not
+improve the best recorded bound for `n = 17`, and it makes no claim of a maximum over all pairs.
