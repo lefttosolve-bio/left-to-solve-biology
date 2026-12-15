@@ -1,7 +1,7 @@
 # Certified crt of a size-19 tanglegram (gamma(19) >= 49)
 
-This submission certifies the first baseline for `n = 19`: an explicit size-19 tanglegram with
-crossing number 49.
+This submission certifies the crossing number of one explicit size-19 tanglegram with
+crossing number 49, giving `gamma(19) >= 49`.
 
 ## Construction
 
@@ -24,4 +24,7 @@ Every operation is exact integer arithmetic: no floating point, no rounding, no 
 The printed value `49` is the exact minimum, so `gamma(19) >= 49`. Runtime is about five minutes
 on one core, within the ten-minute sandbox budget.
 
-No published value for `n = 19` exists; this is the first certified baseline for this `n`.
+No published value for `n = 19` exists. Within this repository an earlier submission already
+records a higher value: #130 includes an explicit size-19 tanglegram with crt 67. This
+submission is a valid explicit lower bound, but it does not improve the best recorded bound for
+`n = 19`, and it makes no claim of a maximum over all pairs.
