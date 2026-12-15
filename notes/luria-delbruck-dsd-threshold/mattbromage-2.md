@@ -1,17 +1,17 @@
-# Formalization: single crossing of psi_g(m) and psi_g(n), with an explicit bracket, and the board thresholds gamma_i
+# Formalization: single crossing of psi_g(m) and psi_g(n), with an explicit bracket, the board thresholds gamma_i, and their convergence to 0
 
 A supplementary note for maintainer review on the problem
 `luria-delbruck-dsd-threshold` (the Luria–Delbrück threshold problem of Pakes,
 *Axioms* **11**(11) (2022) 584). It formalizes the single-crossing theorem
 stated in desk note #9481, verified and sharpened in #9507, and handed off as
-a formalization target in #9509; a later revision of this note adds the
-formal derivation of board subgoal #1 (`gamma_i_unique`). This note adds no
-proof file, no statement file, no change to existing evidence, and claims no
-formal settlement of the problem; the statement (#4) and the proof of the main
-statement (#6) remain the contribution of record. It is complementary to desk
-note #692: that note treats high differences of the thresholds and
-reciprocal-power mixture enclosures, a different object; nothing here
-duplicates it.
+a formalization target in #9509; later revisions add the formal derivation of
+board subgoal #1 (`gamma_i_unique`) and of board subgoal #3
+(`gamma_i_tendsto_zero`). This note adds no proof file, no statement file, no
+change to existing evidence, and claims no formal settlement of the problem;
+the statement (#4) and the proof of the main statement (#6) remain the
+contribution of record. It is complementary to desk note #692: that note
+treats high differences of the thresholds and reciprocal-power mixture
+enclosures, a different object; nothing here duplicates it.
 
 ## The theorem (single crossing, real parameters)
 
@@ -50,18 +50,49 @@ theorems above at (m, n) = (i+1, i+2): the crossing point g* from
 `smaller_index_wins` excludes any solution gamma ≥ 1, since past the crossing
 the larger argument strictly wins. The file also defines the threshold
 function itself (`noncomputable def gamma`, via `Classical.choose`) and its
-defining property (`gamma_spec`), as a base for the remaining board
-subgoals #2–#4 (antitonicity, convergence to 0, unimodality), which are not
-claimed here.
+defining property (`gamma_spec`), as a base for board subgoals #2–#4; of
+these, subgoal #3 is proved below, and #2 and #4 remain open.
+
+## Convergence to 0 (subgoal gamma_i_tendsto_zero)
+
+The threshold function converges to 0. The embedded file proves
+
+    theorem gamma_i_tendsto_zero : Filter.Tendsto gamma Filter.atTop (nhds 0)
+
+by squeezing 0 < gamma i ≤ 3/(i+1). The upper bound is the right half of the
+bracket D/U < g* < 2D/(L+U), applied to the consecutive pair (i+1, i+2), made
+fully explicit and machine-checked:
+
+- The kernel Fnval(x) = x*log(1+1/x) has derivative log(1+1/x) - 1/(x+1),
+  which is decreasing on (0, infinity) (`hasDerivAt_Fnval`,
+  `Fnval_deriv_antitone` — via s = (x-y)/(x*(y+1)), the identity
+  (1+1/x) = (1+1/y)*(1-s), and log(1-s) ≤ -s).
+- The mean value theorem then gives Fnval(m+1) - Fnval(m) ≤ Fnval'(m)
+  ≤ 1/m - 1/(m+1) = 1/(m*(m+1)) (`Fnval_delta`), and the pointwise bound
+  log(1+1/t) ≥ 1/(t+1) (`log_lower_bound`) gives m/(m+1) ≤ Fnval(m)
+  (`Fnval_lower`). Hence the log-difference obeys
+  DVal m (m+1) = log(Fnval(m+1)/Fnval(m)) ≤ log(1 + 1/m^2) ≤ 1/m^2
+  (`DVal_consec_le`).
+- The denominator side obeys LVal + UVal ≥ aVal m + bVal (m+1) ≥ 2/(m+2)
+  (`aVal_bVal_lower`, again from log(1+1/t) ≥ 1/(t+1)).
+- Combining the two lines: 2*DVal(i+1,i+2)/(LVal+UVal) ≤ 3/(i+1)
+  (`upper_consec`), and since gamma i lies below that bracket,
+  gamma i ≤ 3/(i+1) (`gamma_le_three`).
+- The squeeze (`tendsto_of_tendsto_of_tendsto_of_le_of_le'`) between the
+  constant 0 and 3/(i+1) → 0 finishes the proof.
+
+No numerics are appealed to anywhere: every inequality is machine-checked,
+and the proved statement is exactly the board statement.
 
 ## Verification
 
-The embedded file (about 815 lines) was compiled with the Lean 4.33.1
+The embedded file (about 1090 lines) was compiled with the Lean 4.33.1
 toolchain against Mathlib v4.33.1: zero errors, zero warnings. It contains no
 `sorry`, no `native_decide`, no `#eval`, no `axiom` declarations and no
 metaprogramming, and imports Mathlib only. An axiom audit (`#print axioms`)
 reports, for the main theorems `single_crossing`, `smaller_index_wins`,
-`gamma_i_unique` and `gamma_spec`,
+`gamma_i_unique`, `gamma_spec`, `Fnval_deriv_antitone`, `DVal_consec_le`,
+`upper_consec`, `gamma_le_three` and `gamma_i_tendsto_zero`,
 
     [propext, Classical.choice, Quot.sound]
 
@@ -69,19 +100,19 @@ reports, for the main theorems `single_crossing`, `smaller_index_wins`,
 
 ## Relation to the board
 
-Board subgoal #1 (`gamma_i_unique`) is formally derived above, as a
-note-only supplement; whether it counts toward the board is the maintainers'
-call. Board subgoals #2–#4 (antitonicity, convergence to 0, unimodality)
-remain open and unclaimed; the bracket D/U < g* < 2D/(L+U) gives a rigorous
-a priori interval for each gamma_i, and `gamma`/`gamma_spec` give the
-threshold function as a starting point for that work. The smaller-index-wins
-characterization is the comparison rule behind the monotonicity claims in #2.
+Board subgoals #1 (`gamma_i_unique`) and #3 (`gamma_i_tendsto_zero`) are
+formally derived above, as note-only supplements; whether they count toward
+the board is the maintainers' call. Board subgoal #2 (antitonicity) remains
+open and unclaimed, as does #4 (unimodality); the bracket D/U < g* < 2D/(L+U)
+gives a rigorous a priori interval for each gamma_i, and `gamma`/`gamma_spec`
+give the threshold function as a starting point for that work. The
+smaller-index-wins characterization is the comparison rule behind the
+monotonicity claims in #2.
 
 The formalization builds on desk notes #9481 and #9507 (see the `Builds-on`
 line of the pull request): those notes state the crossing theorem
-analytically; this note machine-checks it.
-
-```leanimport Mathlib
+analytically; this note machine-checks it.```lean
+import Mathlib
 
 set_option autoImplicit false
 
@@ -894,5 +925,281 @@ theorem gamma_spec (i : ℕ) :
 
 end Board
 
+section Tendsto
+
+/-! ### gamma_i_tendsto_zero: the threshold gamma_i converges to 0.
+
+    Strategy: gamma_i is below the upper bracket 2*D/(L+U) of the
+    consecutive pair (i+1, i+2) by single_crossing plus uniqueness. With
+    F(x) = x * log(1 + 1/x) we have D = log(F(m+1)/F(m)), and the mean
+    value theorem gives F(m+1) - F(m) <= 1/(m*(m+1)) together with
+    F(m) >= m/(m+1), hence D <= 1/m^2. Also L + U >= 2/(m+2), so the
+    bracket is at most (m+2)/m^2 <= 3/m. Squeezing 0 <= gamma_i <= 3/(i+1)
+    gives the limit. -/
+
+/-- F(x) = x * log(1 + 1/x): the continuous version of m * aVal m. -/
+def Fnval (x : ℝ) : ℝ := x * log (1 + 1 / x)
+
+/-- The derivative of Fnval at a positive point: log(1 + 1/x) - 1/(x+1). -/
+theorem hasDerivAt_Fnval (x : ℝ) (hx : 0 < x) :
+    HasDerivAt Fnval (log (1 + 1 / x) - 1 / (x + 1)) x := by
+  have hx0 : x ≠ 0 := ne_of_gt hx
+  have hx1 : x + 1 ≠ 0 := by linarith
+  have h1x : 1 + x⁻¹ ≠ 0 := by positivity
+  have h1 : HasDerivAt (fun t : ℝ => (1:ℝ) + t⁻¹) (-(x^2)⁻¹) x :=
+    (hasDerivAt_inv hx0).const_add (1:ℝ)
+  have h2 : HasDerivAt (fun t : ℝ => log (1 + t⁻¹)) (-(x^2)⁻¹ / (1 + x⁻¹)) x :=
+    h1.log h1x
+  have h3 : HasDerivAt (fun t : ℝ => t * log (1 + t⁻¹))
+      (1 * log (1 + x⁻¹) + x * (-(x^2)⁻¹ / (1 + x⁻¹))) x :=
+    (hasDerivAt_id x).mul h2
+  have h4 : (fun t : ℝ => t * log (1 + t⁻¹)) = Fnval := by
+    ext t
+    simp [Fnval, one_div]
+  have h5 : (1:ℝ) * log (1 + x⁻¹) + x * (-(x^2)⁻¹ / (1 + x⁻¹))
+      = log (1 + 1 / x) - 1 / (x + 1) := by
+    field_simp
+    ring
+  rw [h4, h5] at h3
+  exact h3
+
+/-- The derivative of Fnval is antitone on the positive reals:
+    log(1+1/x) - 1/(x+1) <= log(1+1/y) - 1/(y+1) whenever 0 < y <= x. -/
+theorem Fnval_deriv_antitone {x y : ℝ} (hy : 0 < y) (hxy : y ≤ x) :
+    log (1 + 1 / x) - 1 / (x + 1) ≤ log (1 + 1 / y) - 1 / (y + 1) := by
+  have hx : 0 < x := lt_of_lt_of_le hy hxy
+  have hx0 : x ≠ 0 := ne_of_gt hx
+  have hy0 : y ≠ 0 := ne_of_gt hy
+  have hx1 : x + 1 ≠ 0 := by linarith
+  have hy1 : y + 1 ≠ 0 := by linarith
+  have hxyp : x * (y + 1) ≠ 0 := mul_ne_zero hx0 hy1
+  have hkey : (1:ℝ) + 1 / x = (1 + 1 / y) * (1 - (x - y) / (x * (y + 1))) := by
+    field_simp
+    ring
+  have hpos : (0:ℝ) < x * (y + 1) := by positivity
+  have hlt : (x - y) / (x * (y + 1)) < 1 := by
+    rw [div_lt_one hpos]
+    nlinarith
+  have hlog1 : log (1 + 1 / x) = log (1 + 1 / y) + log (1 - (x - y) / (x * (y + 1))) := by
+    rw [hkey, log_mul (by positivity : (1:ℝ) + 1 / y ≠ 0)
+      (by linarith : (1:ℝ) - (x - y) / (x * (y + 1)) ≠ 0)]
+  have hlog2 : log (1 - (x - y) / (x * (y + 1)))
+      ≤ -((x - y) / (x * (y + 1))) := by
+    have := log_le_sub_one_of_pos (show (0:ℝ) < 1 - (x - y) / (x * (y + 1)) by linarith)
+    linarith
+  have hstep : -((x - y) / (x * (y + 1))) ≤ 1 / (x + 1) - 1 / (y + 1) := by
+    have hsub : (x - y) / (x * (y + 1)) - (x - y) / ((x + 1) * (y + 1))
+        = (x - y) / (x * (x + 1) * (y + 1)) := by
+      field_simp
+      ring
+    have hnonneg : (0:ℝ) ≤ (x - y) / (x * (x + 1) * (y + 1)) :=
+      div_nonneg (by linarith) (by positivity)
+    have hgoal : (1:ℝ) / (x + 1) - 1 / (y + 1) = -((x - y) / ((x + 1) * (y + 1))) := by
+      field_simp
+      ring
+    linarith
+  linarith
+/-- One-step difference of Fnval: F(m+1) - F(m) <= 1/(m*(m+1)) for m > 0,
+    via the mean value theorem and antitonicity of the derivative. -/
+theorem Fnval_delta (m : ℝ) (hm : 0 < m) : Fnval (m + 1) - Fnval m ≤ 1 / (m * (m + 1)) := by
+  have hm1 : m < m + 1 := by linarith
+  have hdiff : DifferentiableOn ℝ Fnval (Icc m (m + 1)) := by
+    intro x hx
+    have hx0 : (0:ℝ) < x := by linarith [hx.1]
+    exact (hasDerivAt_Fnval x hx0).differentiableAt.differentiableWithinAt
+  obtain ⟨ξ, hξ, hξeq⟩ :=
+    exists_deriv_eq_slope (f := Fnval) hm1 hdiff.continuousOn (hdiff.mono Set.Ioo_subset_Icc_self)
+  have hξ0 : (0:ℝ) < ξ := by linarith [hξ.1]
+  have hderiv : deriv Fnval ξ = log (1 + 1 / ξ) - 1 / (ξ + 1) :=
+    (hasDerivAt_Fnval ξ hξ0).deriv
+  have hne : (m + 1 - m : ℝ) ≠ 0 := by linarith
+  have hslope : Fnval (m + 1) - Fnval m = deriv Fnval ξ * (m + 1 - m) :=
+    (div_eq_iff hne).mp hξeq.symm
+  have hmmm : m + 1 - m = (1:ℝ) := by ring
+  rw [hslope, hderiv, hmmm, mul_one]
+  have hanti := Fnval_deriv_antitone (x := ξ) (y := m) hm (by linarith [hξ.1])
+  have hupper : log (1 + 1 / m) - 1 / (m + 1) ≤ 1 / (m * (m + 1)) := by
+    have h1 : log (1 + 1 / m) ≤ 1 / m := by
+      have := log_le_sub_one_of_pos (show (0:ℝ) < 1 + 1 / m by positivity)
+      linarith
+    have h2 : (1:ℝ) / m - 1 / (m + 1) = 1 / (m * (m + 1)) := by
+      have hm0 : m ≠ 0 := ne_of_gt hm
+      field_simp
+      ring
+    linarith
+  linarith
+
+/-- Lower bound on log: log(1 + 1/t) >= 1/(t+1) for t > 0. -/
+theorem log_lower_bound (t : ℝ) (ht : 0 < t) : 1 / (t + 1) ≤ log (1 + 1 / t) := by
+  have ht0 : t ≠ 0 := ne_of_gt ht
+  have ht1 : t + 1 ≠ 0 := by linarith
+  have hpos : (0:ℝ) < t / (t + 1) := by positivity
+  have h2 := log_le_sub_one_of_pos hpos
+  have h3 : log (t / (t + 1)) = -log (1 + 1 / t) := by
+    have h4 : (t:ℝ) / (t + 1) = (1 + 1 / t)⁻¹ := by
+      field_simp
+    rw [h4, log_inv]
+  have h5 : (t:ℝ) / (t + 1) - 1 = -(1 / (t + 1)) := by
+    field_simp
+    ring
+  rw [h3, h5] at h2
+  linarith
+
+/-- Fnval m >= m/(m+1) for m > 0. -/
+theorem Fnval_lower (m : ℝ) (hm : 0 < m) : m / (m + 1) ≤ Fnval m := by
+  have h1 := log_lower_bound m hm
+  calc m / (m + 1) = m * (1 / (m + 1)) := by ring
+    _ ≤ m * log (1 + 1 / m) := mul_le_mul_of_nonneg_left h1 (by linarith)
+    _ = Fnval m := rfl
+
+/-- The cross-difference DVal m (m+1) = log(F(m+1)/F(m)) is at most 1/m^2
+    for m >= 1. -/
+theorem DVal_consec_le (m : ℝ) (hm : 1 ≤ m) : DVal m (m + 1) ≤ 1 / m ^ 2 := by
+  have hm0 : (0:ℝ) < m := by linarith
+  have hm0n : m ≠ 0 := ne_of_gt hm0
+  have hm1n : m + 1 ≠ 0 := by linarith
+  have hD : DVal m (m + 1) = log (Fnval (m + 1) / Fnval m) := by
+    simp only [DVal, aVal, bVal, Fnval]
+  rw [hD]
+  have hFm : m / (m + 1) ≤ Fnval m := Fnval_lower m hm0
+  have hFm0 : (0:ℝ) < Fnval m := by
+    have h : (0:ℝ) < m / (m + 1) := by positivity
+    linarith
+  have hFm0n : Fnval m ≠ 0 := ne_of_gt hFm0
+  have hdelta := Fnval_delta m hm0
+  have h1 : Fnval (m + 1) / Fnval m = 1 + (Fnval (m + 1) - Fnval m) / Fnval m := by
+    field_simp
+    ring
+  have h2 : (Fnval (m + 1) - Fnval m) / Fnval m ≤ 1 / m ^ 2 := by
+    rw [div_le_div_iff₀ hFm0 (by positivity : (0:ℝ) < m ^ 2)]
+    have hA : (Fnval (m + 1) - Fnval m) * m ^ 2 ≤ (1 / (m * (m + 1))) * m ^ 2 :=
+      mul_le_mul_of_nonneg_right hdelta (by positivity)
+    have hB : (1 / (m * (m + 1))) * m ^ 2 = m / (m + 1) := by
+      field_simp
+    have h3 : (m:ℝ) / (m + 1) ≤ Fnval m := Fnval_lower m hm0
+    linarith
+  have h3 : Fnval (m + 1) / Fnval m ≤ 1 + 1 / m ^ 2 := by linarith
+  have h4 : (0:ℝ) < Fnval (m + 1) / Fnval m := by
+    have h5 : (0:ℝ) < Fnval (m + 1) := by
+      have h6 : (m + 1) / (m + 2) ≤ Fnval (m + 1) := by
+        have e : (m:ℝ) + 2 = (m + 1) + 1 := by ring
+        rw [e]
+        exact Fnval_lower (m + 1) (by linarith)
+      have h7 : (0:ℝ) < (m + 1) / (m + 2) := by positivity
+      linarith
+    exact div_pos h5 hFm0
+  have hlog1 : log (Fnval (m + 1) / Fnval m) ≤ log (1 + 1 / m ^ 2) :=
+    log_le_log h4 h3
+  have hlog2 : log (1 + 1 / m ^ 2) ≤ 1 / m ^ 2 := by
+    have := log_le_sub_one_of_pos (show (0:ℝ) < 1 + 1 / m ^ 2 by positivity)
+    linarith
+  linarith
+/-- The two log-terms of a consecutive pair sum to at least 2/(m+2). -/
+theorem aVal_bVal_lower (m : ℝ) (hm : 0 < m) :
+    2 / (m + 2) ≤ aVal m + bVal (m + 1) := by
+  have h1 := log_lower_bound m hm
+  have h2 := log_lower_bound (m + 1) (by linarith)
+  have e2 : (m:ℝ) + 1 + 1 = m + 2 := by ring
+  rw [e2] at h2
+  have h4 : (1:ℝ) / (m + 2) ≤ 1 / (m + 1) :=
+    one_div_le_one_div_of_le (by linarith) (by linarith)
+  have h3 : (2:ℝ) / (m + 2) ≤ 1 / (m + 1) + 1 / (m + 2) := by
+    have e : (2:ℝ) / (m + 2) = 1 / (m + 2) + 1 / (m + 2) := by
+      rw [← add_div]
+      norm_num
+    rw [e]
+    linarith
+  have h5 : aVal m + bVal (m + 1) = log (1 + 1 / m) + log (1 + 1 / (m + 1)) := by
+    simp only [aVal, bVal]
+  rw [h5]
+  linarith
+
+/-- The upper bracket of the consecutive pair (i+1, i+2) is at most 3/(i+1). -/
+theorem upper_consec (i : ℕ) :
+    2 * DVal ((i:ℝ) + 1) ((i:ℝ) + 2)
+      / (LVal ((i:ℝ) + 1) ((i:ℝ) + 2) + UVal ((i:ℝ) + 1) ((i:ℝ) + 2)) ≤ 3 / ((i:ℝ) + 1) := by
+  have hm1 : (1:ℝ) ≤ (i:ℝ) + 1 := by
+    have h0 : (0:ℝ) ≤ (i:ℝ) := Nat.cast_nonneg i
+    linarith
+  have hm0 : (0:ℝ) < (i:ℝ) + 1 := by linarith
+  have him3n : ((i:ℝ) + 3) ≠ 0 := by positivity
+  have him2n : (((i:ℝ) + 1) + 1) ≠ 0 := by positivity
+  have h2 : (i:ℝ) + 2 = ((i:ℝ) + 1) + 1 := by ring
+  have hD : DVal ((i:ℝ) + 1) ((i:ℝ) + 2) ≤ 1 / ((i:ℝ) + 1) ^ 2 := by
+    rw [h2]
+    exact DVal_consec_le ((i:ℝ) + 1) hm1
+  have h2D0 : (0:ℝ) ≤ 2 * (1 / ((i:ℝ) + 1) ^ 2) := by positivity
+  have hLU : LVal ((i:ℝ) + 1) ((i:ℝ) + 2) + UVal ((i:ℝ) + 1) ((i:ℝ) + 2)
+      = aVal ((i:ℝ) + 1) + bVal ((i:ℝ) + 2) := by
+    simp only [LVal, UVal, aVal, bVal]
+    have e1 : (((i:ℝ) + 2) + 1) / (((i:ℝ) + 1) + 1) = 1 + 1 / ((i:ℝ) + 2) := by
+      field_simp
+      ring
+    have e2 : ((i:ℝ) + 2) / ((i:ℝ) + 1) = 1 + 1 / ((i:ℝ) + 1) := by
+      field_simp
+      ring
+    rw [e1, e2]
+    exact add_comm _ _
+  have hlower : 2 / (((i:ℝ) + 1) + 2)
+      ≤ LVal ((i:ℝ) + 1) ((i:ℝ) + 2) + UVal ((i:ℝ) + 1) ((i:ℝ) + 2) := by
+    rw [hLU]
+    have h3 := aVal_bVal_lower ((i:ℝ) + 1) (by linarith)
+    have e : (((i:ℝ) + 1) + 1) = (i:ℝ) + 2 := by ring
+    rw [e] at h3
+    exact h3
+  have hSpos : (0:ℝ) < LVal ((i:ℝ) + 1) ((i:ℝ) + 2) + UVal ((i:ℝ) + 1) ((i:ℝ) + 2) := by
+    have h : (0:ℝ) < 2 / (((i:ℝ) + 1) + 2) := by positivity
+    linarith
+  have hlow2 : (0:ℝ) < 2 / (((i:ℝ) + 1) + 2) := by positivity
+  calc 2 * DVal ((i:ℝ) + 1) ((i:ℝ) + 2)
+        / (LVal ((i:ℝ) + 1) ((i:ℝ) + 2) + UVal ((i:ℝ) + 1) ((i:ℝ) + 2))
+      ≤ 2 * (1 / ((i:ℝ) + 1) ^ 2)
+        / (LVal ((i:ℝ) + 1) ((i:ℝ) + 2) + UVal ((i:ℝ) + 1) ((i:ℝ) + 2)) := by
+        rw [div_le_div_iff₀ hSpos hSpos]
+        nlinarith
+      _ ≤ 2 * (1 / ((i:ℝ) + 1) ^ 2) / (2 / (((i:ℝ) + 1) + 2)) := by
+        rw [div_le_div_iff₀ hSpos hlow2]
+        nlinarith
+      _ = ((i:ℝ) + 3) / ((i:ℝ) + 1) ^ 2 := by
+        have e : (((i:ℝ) + 1) + 2) = (i:ℝ) + 3 := by ring
+        rw [e]
+        field_simp
+      _ ≤ 3 / ((i:ℝ) + 1) := by
+        rw [div_le_div_iff₀ (by positivity : (0:ℝ) < ((i:ℝ) + 1) ^ 2) hm0]
+        have hkey : (3:ℝ) * ((i:ℝ) + 1) ^ 2 - ((i:ℝ) + 3) * ((i:ℝ) + 1)
+            = 2 * (i:ℝ) * ((i:ℝ) + 1) := by ring
+        have hnonneg : (0:ℝ) ≤ 2 * (i:ℝ) * ((i:ℝ) + 1) := by positivity
+        linarith
+
+/-- The bridge: gamma_i is the unique threshold gstar of single_crossing at
+    the pair (i+1, i+2), hence at most 3/(i+1). -/
+theorem gamma_le_three (i : ℕ) : gamma i ≤ 3 / ((i:ℝ) + 1) := by
+  have hm : (0:ℝ) < (i:ℝ) + 1 := by positivity
+  have hn : (i:ℝ) + 1 < (i:ℝ) + 2 := by linarith
+  obtain ⟨gstar, hgstar, hcross, _, _, hbr⟩ := single_crossing hm hn
+  have hbridge : gstar = gamma i :=
+    (Classical.choose_spec (gamma_i_unique i)).2 gstar ⟨hgstar.1, hcross⟩
+  rw [hbridge] at hbr
+  have hupper := upper_consec i
+  linarith
+
+/-- The threshold sequence gamma_i tends to 0. -/
+theorem gamma_i_tendsto_zero : Filter.Tendsto gamma Filter.atTop (𝓝 0) := by
+  have hup : Filter.Tendsto (fun i : ℕ => (3:ℝ) / ((i:ℝ) + 1)) Filter.atTop (𝓝 0) := by
+    have h1 : Filter.Tendsto (fun i : ℕ => ((i + 1 : ℕ) : ℝ)) Filter.atTop Filter.atTop :=
+      tendsto_natCast_atTop_atTop.comp (Filter.tendsto_add_atTop_nat 1)
+    have h2 : Filter.Tendsto (fun i : ℕ => (3:ℝ) / ((i + 1 : ℕ) : ℝ)) Filter.atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop h1
+    have h3 : (fun i : ℕ => (3:ℝ) / ((i + 1 : ℕ) : ℝ))
+        = (fun i : ℕ => (3:ℝ) / ((i:ℝ) + 1)) := by
+      ext i
+      rw [Nat.cast_add, Nat.cast_one]
+    rw [h3] at h2
+    exact h2
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup
+    (Filter.Eventually.of_forall (fun i => (gamma_spec i).1.le))
+    (Filter.Eventually.of_forall (fun i => gamma_le_three i))
+
+end Tendsto
 end LuriaCrossExt
 ```
