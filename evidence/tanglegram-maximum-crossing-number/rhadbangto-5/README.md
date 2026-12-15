@@ -1,7 +1,7 @@
 # Certified crt of a size-23 tanglegram (gamma(23) >= 62)
 
-This submission certifies a first baseline for `n = 23`: an explicit size-23 tanglegram with
-crossing number 62.
+This submission certifies the crossing number of one explicit size-23 tanglegram with
+crossing number 62, giving `gamma(23) >= 62`.
 
 ## Construction
 
@@ -24,4 +24,7 @@ Every operation is exact integer arithmetic: no floating point, no rounding, no 
 The printed value `62` is the exact minimum, so `gamma(23) >= 62`. Runtime is about five minutes
 on one core, within the ten-minute sandbox budget.
 
-No published value for `n = 23` exists; this is the first certified baseline for this `n`.
+No published value for `n = 23` exists. Within this repository an earlier submission already
+records a higher value: #135 reports an explicit size-23 tanglegram with crt 100. This
+submission is a valid explicit lower bound, but it does not improve the best recorded bound for
+`n = 23`, and it makes no claim of a maximum over all pairs.

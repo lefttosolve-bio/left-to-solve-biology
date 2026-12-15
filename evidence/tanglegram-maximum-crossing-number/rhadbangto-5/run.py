@@ -1,7 +1,7 @@
-"""Certified crt value for an explicit size-23 tanglegram (gamma(23) >= 49).
+"""Certified crt value for an explicit size-23 tanglegram (gamma(23) >= 62).
 
-Deterministic search (seed 999, 60 random pairs of rooted binary trees on leaves
-0..18 with a random perfect matching); the best trial is kept and its crt is
+Deterministic search (seed 999, 3 random pairs of rooted binary trees on leaves
+0..22 with a random perfect matching); the best trial is kept and its crt is
 recomputed exactly by minimising over all 2^22 layouts of the left tree.
 Integer arithmetic only. Prints [crt, crt] on the last line.
 """
