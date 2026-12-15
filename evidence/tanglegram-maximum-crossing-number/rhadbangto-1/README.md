@@ -24,4 +24,6 @@ Every operation is exact integer arithmetic: no floating point, no rounding, no 
 The value printed, `32`, is the exact minimum, so the tanglegram has crossing number exactly 32
 and `gamma(17) >= 32`. Runtime is about one second, well within the sandbox budget.
 
-This is the first certified baseline for `n = 17`; no published value for this `n` exists.
+No published value for `n = 17` exists. An earlier submission (#119) already records an explicit
+size-17 tanglegram with crt 51; this submission is a valid explicit lower bound but does not
+improve the best recorded bound for `n = 17`.
