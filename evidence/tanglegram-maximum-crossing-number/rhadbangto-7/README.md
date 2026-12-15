@@ -1,7 +1,7 @@
 # Certified crt of a size-13 tanglegram (gamma(13) >= 22)
 
-This submission certifies a first baseline for `n = 13`: an explicit size-13 tanglegram with
-crossing number 22.
+This submission certifies the crossing number of one explicit size-13 tanglegram with
+crossing number 22, giving `gamma(13) >= 22`.
 
 ## Construction
 
@@ -24,4 +24,7 @@ Every operation is exact integer arithmetic: no floating point, no rounding, no 
 The printed value `22` is the exact minimum, so `gamma(13) >= 22`. Runtime is about two and a
 half minutes on one core, within the ten-minute sandbox budget.
 
-No published value for `n = 13` exists; this is the first certified baseline for this `n`.
+No published value for `n = 13` exists. Within this repository an earlier submission already
+records a higher value: #115 reports an explicit size-13 tanglegram with crt 25. This
+submission is a valid explicit lower bound, but it does not improve the best recorded bound for
+`n = 13`, and it makes no claim of a maximum over all pairs.
