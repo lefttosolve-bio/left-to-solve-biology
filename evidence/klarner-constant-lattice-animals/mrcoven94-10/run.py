@@ -1,0 +1,2726 @@
+"""Exact transfer and gap insertion bounds for the square lattice."""
+
+import gc
+import json
+import os
+import resource
+import sys
+import time
+from collections import Counter
+from fractions import Fraction as F
+from math import prod
+
+if not __debug__:
+    raise SystemExit(1)
+
+for var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ[var] = "1"
+
+_trim = lambda: None
+
+start_ns = time.monotonic_ns()
+import numpy as np
+
+
+def log(*args):
+    ru = resource.getrusage(0)
+    print(
+        (time.monotonic_ns() - start_ns) // 10**6,
+        "ms",
+        ru.ru_maxrss,
+        "peak",
+        *args,
+        file=sys.stderr,
+        flush=True,
+    )
+
+
+C = F("4.00253176")
+L = F("4.00253180107")
+R = F("3.91975")
+
+
+def row_graph(w):
+    # Newest at low end, labels = 1-based index of newest representative.
+    unit = (16**w - 1) // 15
+    mask = 16**w - 1
+    boundary = np.unique(np.fromiter(initial(w), np.uint64))
+    assert 2 <= w <= 14
+    base = boundary.copy()
+    for j in range(2, w):
+        base += _same(boundary, _U(j))
+    base += _same(boundary, _U(1)) * ((boundary & 15) == 0)
+    base.sort()
+    start = base[base & 1 != 0]
+    assert (
+        np.searchsorted(start, unit) < len(start)
+        and start[np.searchsorted(start, unit)] == unit
+    )
+
+    def rank(a, keys):
+        r = np.searchsorted(a, keys)
+        assert np.all(a[r] == keys) and len(a) < 2**30
+        return r.astype(np.int32)
+
+    starts = [start]
+    skips = []
+
+    def slide(x):
+        return ((x + (_LOW & ~_same(x, _U(0)))) << 4) & mask
+
+    for _ in range(1, w):
+        x = starts[-1]
+        good = x >> (4 * w - 4) != w
+        nxt, ind = np.unique(slide(x[good]), return_inverse=True)
+        ix = np.full(len(x), -1, np.int32)
+        ix[good] = ind
+        skips.append(ix)
+        starts.append(nxt)
+    layers = []
+    state = start
+    for k in range(w, -1, -1):
+        m = 16 ** (w - k) - 1
+        active = (state & m) != 0
+        below = state >> (4 * w - 4)
+        left = state & (m & 15)
+        keep = below != w
+        no = slide(state)
+        bind = _same(state, left) & ((left != 0).astype(_U) * unit)
+        if k:
+            bind |= _same(state, below) & ((below != 0).astype(_U) * unit)
+        change = (bind << 4) & mask
+        yes = (no & ~(change * 15)) | change | 1
+        if k > 1:
+            nxt = np.unique(np.concatenate([no[active & keep], yes, starts[w - k + 1]]))
+        else:
+            nxt = base
+
+        def dest(x, valid):
+            y = np.full(len(x), -1, np.int32)
+            y[valid] = rank(nxt, x[valid])
+            return y
+
+        a0 = dest(no, active & keep)
+        a1 = dest(yes, keep | (k > 0))
+        valid = left != 0
+        for j in range(w - k, w):
+            valid &= ((state >> (4 * j)) & 15) != j + 1
+        pos = np.flatnonzero(valid)
+        ends = rank(start, state[pos] & m)
+        init = rank(state, starts[w - k]) if k else None
+        layers.append((a0, a1, pos, ends, init))
+        state = nxt
+    log("rows", w, [len(i[0]) for i in layers])
+    return layers, skips, int(np.searchsorted(start, unit))
+
+
+def core_bound():
+    w, p, q, steps = 14, R.numerator, R.denominator, 45
+    layers, skips, root = row_graph(w)
+    last = np.zeros(len(layers[-1][0]) + 1, np.int64)
+    totals = np.zeros(len(layers[0][0]) + 1, np.int64)
+
+    def update(last, totals, fee):
+        vec = last
+        nxt = None
+        for n, (a0, a1, pos, ends, init) in enumerate(reversed(layers)):
+            high = int(vec.max())
+            assert high * q + p < 2**63 and 2 * high + int(totals.max()) < 2**63
+            y = np.zeros(len(a0) + 1, np.int64)
+            y[:-1] = vec[a0] + (vec[a1] * q + p - 1) // p
+            y[pos] += totals[ends]
+            vec = y
+            if not n:
+                out = y
+            else:
+                nxt0 = np.zeros(len(init) + 1, np.int64)
+                assert (
+                    high >= 0
+                    and int(y.max()) + fee + (int(nxt.max()) if n > 1 else 0) < 2**63
+                )
+                nxt0[:-1] = y[init] + fee
+                if n > 1:
+                    nxt0[:-1] += nxt[skips[w - n]]
+                nxt = nxt0
+        return out, nxt
+
+    last[:-1] = 10**10
+    totals[:-1] = 10**10
+    fee = 10**7
+    for _ in range(steps):
+        last, totals = update(last, totals, fee)
+    a0, a1 = update(last, totals, fee)
+    assert (a0 <= last).all() and (a1 <= totals).all()
+    M = ceilrat(F(int(totals[root]), fee))
+    log("row certificate", fee, M)
+    return M
+
+
+def bridges(H=9):
+    S = 1 << 47
+    assert H == 9 and L <= F("4.00254")
+    layers = []
+    first = None
+    for j, (old, new, arcs) in enumerate(geometry(H)):
+        if j == 0:
+            first = old
+        rows = [0, 1] if j == 0 else [H - 2, H - 1] if j == H - 3 else [j + 1]
+        opts = []
+        for o, arc in enumerate(arcs):
+            bits = sum(1 << r for r in rows if o & (2 if r in (1, H - 2) else 1))
+            opts.append((bits, arc))
+        layers.append((len(new), opts))
+
+    def val(x, y, interior):
+        shift = (H - 1 - y) // 2
+        a = np.zeros(len(first) + 2, np.int64)
+        a[0] = S
+        for i in range(x + 1):
+            yes = 1 << shift if i == 0 else (1 << (shift + y) if i == x else 0)
+            free = sum(1 << r for r in range(H) if (i, r - shift) in interior)
+            for n, opts in layers:
+                out = np.zeros(n + 2, np.int64)
+                mask = 0
+                for bits, arc in opts:
+                    mask |= bits
+                assert int(a.max()) < 2**53
+                assert sum(map(int, [len(a), int((a >> 16).sum())])) < 2**44
+                for bits, arc in opts:
+                    if bits & ~(yes | free) or (yes & mask) & ~bits:
+                        continue
+                    b0 = a[:-2]
+                    for _ in range((bits & ~(yes if not i else 0)).bit_count()):
+                        b0 = (b0 // 200127) * 50000 + (b0 % 200127) * 50000 // 200127
+                    np.add.at(out, arc, b0)
+                out[-2:] = 0
+                a = out
+        ok = (_same(first, (first >> (4 * (shift + y))) & 15) | _same(first, _U(0))) & (
+            (16**H - 1) // 15
+        )
+        return F(sum(map(int, a[:-2][ok == (16**H - 1) // 15])), S)
+
+    return val
+
+
+def lenses():
+    # (horizontal length, vertical magnitude, offset budget)
+    table = [
+        (1, 0, 34), (0, 1, 54), (0, 2, 29), (1, 1, 31), (1, 2, 25),
+        (0, 3, 23), (2, 0, 24), (2, 1, 23), (3, 0, 22), (2, 2, 22),
+        (3, 1, 21), (1, 3, 22), (2, 3, 20), (0, 4, 19), (4, 0, 19),
+        (3, 2, 19), (1, 4, 17), (2, 4, 17), (3, 3, 18), (3, 4, 16),
+        (4, 1, 18), (4, 2, 17), (5, 0, 17), (4, 3, 15), (4, 4, 14),
+        (5, 1, 15), (5, 2, 14), (6, 0, 14), (6, 1, 13), (7, 0, 12),
+        (5, 3, 13), (5, 4, 12), (6, 2, 12), (6, 3, 11), (7, 1, 11),
+        (8, 0, 10), (6, 4, 10), (7, 2, 10), (7, 3, 9), (8, 1, 9),
+        (9, 0, 8), (7, 4, 8), (8, 2, 8), (9, 1, 7), (8, 3, 7),
+        (10, 0, 6), (9, 2, 6), (10, 1, 5), (8, 4, 6), (11, 0, 4),
+        (9, 3, 5), (10, 2, 4), (11, 1, 3), (12, 0, 2), (12, 1, 1),
+        (13, 0, 0),
+    ]
+    order = [(x,y) for x,y,_ in table]
+    cap = {(x,y):m for x,y,m in table}
+    assert all((d, 0) in cap for d in range(1,14))
+    assert len(set(order)) == len(order)
+    fill = bridges()
+    regions, values = {}, {}
+    for x, y in order:
+        assert 0 <= x <= 13 and 0 <= y <= 4 and x + y
+        height = (8 - y) // 2
+        interior = {
+            (i, j)
+            for i, j in regions
+            if (x - i, y - j) in regions and -height <= j <= 8 - height
+            and cap[x,y] + abs(y-j) <= cap[i,abs(j)]
+            and cap[x,y] + abs(j) <= cap[x-i,abs(y-j)]
+        }
+        if not x:
+            assert interior == {(0, t0) for t0 in range(1, y)}
+        value = fill(x, y, interior) if x else F(50000, 200127) ** y
+        for sign in {1, -1}:
+            key = (x, sign * y)
+            regions[key] = {(i, sign * j) for i, j in interior}
+            values[key] = value
+    bounds = {(x, 0): (0, 0) for x in range(1, 14)}
+    for x, y in reversed(regions):
+        if (x, y) not in bounds:
+            continue
+        lo, hi = bounds[x, y]
+        for i, j in regions[x, y]:
+            for key, shift in [((i, j), 0), ((x - i, y - j), i + 27 * j)]:
+                left, right = bounds.get(key, (lo - shift, hi - shift))
+                bounds[key] = min(left, lo - shift), max(right, hi - shift)
+    radius = max(max(-l, r) for l, r in bounds.values())
+    spans = {k: r - l + 1 for k, (l, r) in bounds.items()}
+    log("lenses", len(regions), len(spans), radius, max(spans.values()))
+    return spans, values, radius
+
+
+def lower_bound():
+    M = core_bound()
+    z0 = 1 / R
+
+    def row(k):
+        return (
+            z0
+            + z0 * z0 * sum((1 + z0) ** j for j in range(k + 1))
+            + z0 * z0 * (1 + z0) ** k * z0 / (1 - z0)
+        )
+
+    assert all(row(k) == z0 * (1 + z0)**k / (1 - z0) for k in range(51))
+    chunk = row(50) + row(37)**2 * M
+    def edge(d):
+        return (1 + z0)**(-min(25, d - 1))
+
+    follow = sum(edge(gap) for gap in range(1, 28))
+    assert 1 < R < C < L
+    spans, values, radius = lenses()
+    base = F(501, 500)
+
+    scale0 = 10**20
+    powers = [scale0]
+    for _ in range(103000):
+        powers.append(powers[-1] * 501 // 500)
+
+    def power(x):
+        from bisect import bisect_left
+        return bisect_left(powers, ceilrat(scale0 * x))
+
+    # Encode the known first short gap before arbitrary interior bits.
+    # For each type, cost bounds B0 times the window sum divided
+    # by its share of the code space.
+    norm = sum(1 / values[k] for k in spans)
+    costs = {}
+    for k, n in spans.items():
+        x = max(1, k[0])
+        weight = sum(edge(d) * (edge(d) if d >= n else follow * z0 * (1 + z0)**(n - 1 - d))
+                     for d in range(x, 14))
+        need = chunk * weight * norm * values[k]
+        costs[k] = power(need)
+        assert F(powers[costs[k]], scale0) >= need
+    T = sum(costs[k] / values[k] for k in spans)
+    log("costs", min(costs.values()), max(costs.values()), "ceiling", ceilrat(T))
+    # Successive starts are separated by both the window length and
+    # the first gap, which is at least the type's horizontal component.
+    rate = max(ceilrat(F(costs[k], max(k[0], n))) for k, n in spans.items())
+    budget = 2 * (229 + radius) * rate + max(costs.values())
+    log("rate", rate, "budget", budget, "ratio", T//budget)
+    assert budget * 780 < T
+    N = ceilrat(T * F(780, 779)) + max(costs.values()) + 1
+    log("N", N)
+    assert F(1, N - max(costs.values())) < F(779, 780) / T
+    assert R**1000 * base**10460 < C**1000
+    assert (L / C) ** 1000 < (1 + F(1, N)) ** 10460
+    assert L > F("4.00253179834")
+
+
+# Packed geometry adapted from TheBeems (#400) and mrcoven94-2 (#478).
+_U = np.uint64
+_LOW = _U(0x1111111111111111)
+_REJECT = _U(2**64 - 1)
+_END = _U(2**64 - 2)
+_CHUNK = 131072
+_FIRST = np.zeros(67, dtype=np.uint64)
+_residues = [pow(16, row, 67) for row in range(16)]
+if len(set(_residues)) != 16 or 0 in _residues:
+    raise ArithmeticError("ambiguous first-row lookup")
+_FIRST[_residues] = np.arange(16, dtype=np.uint64)
+
+
+def _same(words, label):
+    difference = words ^ (_LOW * label)
+    pairs = difference | (difference >> _U(1))
+    return _LOW & ~(pairs | (pairs >> _U(2)))
+
+
+def _forget(rest, label, continued=False):
+    matches = _same(rest, label)
+    first = np.maximum(_U(1), _FIRST[(matches & (_U(0) - matches)) % _U(67)])
+    relabeled = rest ^ (matches * (label ^ first))
+    closed = np.where((rest != 0) | continued, _REJECT, _END)
+    return np.where(label == 0, rest, np.where(matches == 0, closed, relabeled))
+
+
+def _cell(words, row, occupied):
+    shift = _U(4 * row)
+    field = _U(15) << shift
+    left = (words >> shift) & _U(15)
+    if not occupied:
+        return _forget(words & ~field, left)
+    below = (words >> _U(4 * (row - 1))) & _U(15)
+    small = np.minimum(left, below)
+    large = np.maximum(left, below)
+    merged = words ^ (_same(words, large) * (large ^ small))
+    joined = np.where(small != 0, merged, words)
+    label = np.where(small != 0, small, np.where(large != 0, large, _U(row)))
+    return (joined & ~field) | (label << shift)
+
+
+def _update(words, width, layer, choice):
+    if layer == 0:
+        pair = _U((choice & 1) | ((choice & 2) << 3))
+        old_pair = words & _U(255)
+        removed = (old_pair != 0) & ((old_pair & pair) == 0)
+        result = _forget(words & ~_U(255), removed.astype(np.uint64), pair != 0)
+        return np.where(result < _END, result | pair, result)
+    if layer < width - 3:
+        return _cell(words, layer + 1, choice != 0)
+
+    middle = _cell(words, width - 2, (choice & 2) != 0)
+    result = _cell(middle, width - 1, (choice & 1) != 0)
+    result[middle == _REJECT] = _REJECT
+    result[middle == _END] = _REJECT if choice & 1 else _END
+    if choice == 0:
+        result[words == 0] = _REJECT
+    return result
+
+
+def _partitions(run_count):
+    def visit(prefix, exposed):
+        if len(prefix) == run_count:
+            yield prefix
+            return
+        fresh = len(prefix)
+        yield from visit(prefix + (fresh,), exposed + (fresh,))
+        for i, first_run in enumerate(exposed):
+            yield from visit(prefix + (first_run,), exposed[: i + 1])
+
+    return np.array(list(visit((), ())), dtype=np.intp)
+
+
+def _initial(width):
+    groups = [[] for _ in range((width + 1) // 2 + 1)]
+    for occupancy in range(1, 1 << width):
+        starts = []
+        fields = []
+        while occupancy:
+            row = (occupancy & -occupancy).bit_length() - 1
+            tail = occupancy >> row
+            length = ((tail + 1) & ~tail).bit_length() - 1
+            starts.append(max(1, row))
+            fields.append(((1 << (4 * length)) - 1) // 15 << (4 * row))
+            occupancy ^= ((1 << length) - 1) << row
+        groups[len(starts)].append((starts, fields))
+
+    sections = [np.zeros(1, dtype=np.uint64)]
+    for run_count, group in enumerate(groups[1:], 1):
+        packed = np.asarray(group, dtype=np.uint64)
+        starts, fields = packed[:, 0], packed[:, 1]
+        blocks = _partitions(run_count)
+        words = np.zeros((len(group), len(blocks)), dtype=np.uint64)
+        for run in range(run_count):
+            words |= starts[:, blocks[:, run]] * fields[:, run, None]
+        sections.append(words.ravel())
+    initial = np.concatenate(sections)
+    initial.sort()
+    return initial
+
+
+def _image_set(images):
+    words = images.flatten()
+    words.sort()
+    words = words[: np.searchsorted(words, _END)]
+    distinct = np.ones(len(words), dtype=np.bool_)
+    distinct[1:] = words[1:] != words[:-1]
+    return words[distinct]
+
+
+def _indices(images, new):
+    indices = np.full(len(images), -2, dtype=np.int32)
+    for start in range(0, len(images), _CHUNK):
+        words = images[start : start + _CHUNK]
+        active = words < _END
+        keys = words[active]
+        targets = np.searchsorted(new, keys)
+        if np.any(targets >= len(new)) or np.any(new[targets] != keys):
+            raise ValueError(f"unlisted frontier in source chunk starting at {start}")
+        chunk = indices[start : start + _CHUNK]
+        chunk[active] = targets
+        chunk[words == _END] = -1
+    return indices
+
+
+def geometry(W):
+    if not 4 <= W <= 16:
+        raise ValueError("the packed strip width must be between 4 and 16")
+    initial_w = old = _initial(W)
+    for layer in range(W - 2):
+        if layer == W - 3:
+            buf = np.empty(len(old), dtype=np.uint64)
+            arcs = []
+            for choice in range(4):
+                for start in range(0, len(old), _CHUNK):
+                    stop = start + _CHUNK
+                    buf[start:stop] = _update(old[start:stop], W, layer, choice)
+                arcs.append(_indices(buf, initial_w))
+            del buf
+            yield old, initial_w, arcs
+            old = initial_w
+            continue
+        n_ch = 4 if layer == 0 else 2
+        buf = np.empty(len(old), dtype=np.uint64)
+        uniq_parts = []
+        for choice in range(n_ch):
+            for start in range(0, len(old), _CHUNK):
+                stop = start + _CHUNK
+                buf[start:stop] = _update(old[start:stop], W, layer, choice)
+            buf.sort()
+            u_c = buf[: np.searchsorted(buf, _END)]
+            if len(u_c):
+                d = np.ones(len(u_c), dtype=np.bool_)
+                d[1:] = u_c[1:] != u_c[:-1]
+                uniq_parts.append(u_c[d].copy())
+            del u_c
+        new = _image_set(np.concatenate(uniq_parts))
+        del uniq_parts
+        if len(new) > np.iinfo(np.int32).max:
+            raise OverflowError("frontier count exceeds signed index range")
+        arcs = []
+        for choice in range(n_ch):
+            for start in range(0, len(old), _CHUNK):
+                stop = start + _CHUNK
+                buf[start:stop] = _update(old[start:stop], W, layer, choice)
+            arcs.append(_indices(buf, new))
+        del buf
+        yield old, new, arcs
+        old = new
+
+
+W = 16
+D = W - 1
+
+
+def units(*values):
+    return [F(k, 10**7) for k in values]
+
+
+a, g, e, b = units(13000243, 3491063, 4111809, 2911540)
+pr = units(
+    10000000, 7720000, 7820000, 8860000, 9509493, 8554179, 7790000, 4740000, 7930000
+)
+discount = F(9296457, 10**7)
+t = F(782, 1000)
+zhalf = units(2672568, 2427533, 2374036, 2345332, 2329495, 2320700, 2319210)
+hhalf = units(8930000, 9690000, 10040000, 10220000, 10310000, 10360000, 10380000)
+vhalf = units(9490000, 10050000, 10360000, 10520000, 10610000, 10650000, 10670000)
+z = [F(1), *zhalf, *reversed(zhalf)]
+h = [F(1), *hhalf, *reversed(hhalf)]
+v = [F(1), t, *vhalf, *reversed(vhalf[:-1]), t]
+pr[7] = F(476, 1000)
+for k, scale in ((1, F(10012, 10000)), (2, F(10022, 10000))):
+    pr[k] *= scale
+    pr[4+2*k] /= scale
+c1, c2 = pr[7] / pr[1], pr[7] / pr[2]
+
+
+def allows(i, u):
+    if i >= 6:
+        return u not in (1, 2)
+    if i in (1, 2):
+        return u == 0 or (u > 2 and not (i & (u - 2)))
+    return i == 0 or u not in (1, 2) or not ((i - 2) & u)
+
+
+def partitions(n, prefix=(), exposed=()):
+    if len(prefix) == n:
+        yield prefix
+        return
+    fresh = len(prefix)
+    yield from partitions(n, prefix + (fresh,), exposed + (fresh,))
+    for i, r in enumerate(exposed):
+        yield from partitions(n, prefix + (r,), exposed[: i + 1])
+
+
+def initial(width):
+    yield 0
+    for mask in range(1, 1 << width):
+        runs = []
+        while mask:
+            r = (mask & -mask).bit_length() - 1
+            m = mask >> r
+            size = ((m + 1) & ~m).bit_length() - 1
+            runs.append((max(1, r), ((16**size - 1) // 15) << (4 * r)))
+            mask ^= (2**size - 1) << r
+        for part in partitions(len(runs)):
+            yield sum(runs[k][0] * field for k, (_, field) in zip(part, runs))
+
+
+def groups(words, j):
+    assert len(words) < 2**26
+
+    def occ(r):
+        return ((words >> (4 * r) & 15) != 0).astype(np.int8)
+
+    status = 2 * occ(0) + occ(D)
+    if j == 0:
+        sub = occ(1)
+    elif j == D - 2:
+        sub = 2 * occ(D - 2) + occ(D - 1)
+    else:
+        sub = 2 * occ(j) + occ(j + 1)
+    key = 4 * status + sub
+    order = key.argsort(kind="stable").astype(np.int32)
+    edges = np.r_[0, np.bincount(key, minlength=16).cumsum()]
+    rank = np.empty(len(words), np.int32)
+    sizes = []
+    for k in range(4):
+        n = int(edges[4 * k + 4] - edges[4 * k])
+        rank[order[edges[4 * k] : edges[4 * k + 4]]] = np.arange(n, dtype=np.int32)
+        sizes.append(n)
+    assert rank[0] == 0 and words[0] == 0 and len(words) < 2**26
+    return sizes, rank, order, edges, status
+
+
+def flags(occupied):
+    return (3, 4) if occupied else (0, 1, 2)
+
+
+def sizes_of(counts):
+    return {
+        (u, w): n
+        for s, n in enumerate(counts)
+        for u in flags(s // 2)
+        for w in flags(s % 2)
+    }
+
+
+def graph():
+    layers = []
+    src = initial_dst = None
+    for j, (old, new, arcs) in enumerate(geometry(W)):
+        if not j:
+            g0 = groups(old, 0)
+            initial_dst = (g0[0], g0[1], g0[4])
+            src = (g0[0], g0[2], g0[3])
+            del g0
+        if j == D - 2:
+            m, rank, status = initial_dst
+            next_src = None
+        else:
+            gd = groups(new, j + 1)
+            m, rank, status = gd[0], gd[1], gd[4]
+            next_src = (gd[0], gd[2], gd[3])
+            del gd
+        n, order, edges = src
+        pieces = []
+        n_opts = len(arcs)
+        for o in range(n_opts):
+            arc = arcs[o]
+            arcs[o] = None
+            for s in range(4):
+                offset = edges[4 * s]
+                dest = (
+                    2 * (o % 2) + s % 2
+                    if not j
+                    else s // 2 * 2 + o % 2
+                    if j == D - 2
+                    else s
+                )
+                for r in range(4):
+                    i = 4 * s + r
+                    if edges[i] == edges[i + 1]:
+                        continue
+                    sl = slice(int(edges[i] - offset), int(edges[i + 1] - offset))
+                    ix = order[edges[i] : edges[i + 1]]
+                    raw = arc[ix]
+                    assert np.all((raw < 0) | (status[raw] == dest))
+                    links = rank[raw]
+                    links[raw < 0] = m[dest] - 1 - raw[raw < 0]
+                    assert links.min() >= 0 and links.max() <= m[dest] + 1
+                    pieces.append((s, r, sl, o, links))
+            del arc
+        del rank, status, order, edges, old, new, arcs
+        # Restore canonical piece order (s, r, o) so o=0 precedes o=1 for every (s, r).
+        pieces.sort(key=lambda p: (p[0], p[1], p[3]))
+        layers.append((j, sizes_of(n), sizes_of(m), pieces))
+        src = next_src
+    del src, initial_dst
+    gc.collect()
+    log("graph", [sum(p[1].values()) for p in layers])
+    return layers
+
+
+def common(o, r):
+    return z[o // 2] * (h[1] if (o // 2 and r % 2) else 1) * (t if o == 3 else 1)
+
+
+def ordinary(old, o, r):
+    if not o % 2:
+        mask = r % 2 + 2 * (o // 2)
+        yield (
+            (0, pr[mask + 2] ** 2 if mask else 1)
+            if old == 2
+            else ((0, 2, 0, 1, 1)[old], 1)
+        )
+    elif old == 4:
+        yield 4, e
+    elif old < 3:
+        fee = a * (pr[old] * pr[4 + 2 * old] if old else 1)
+        yield 3, fee * ((discount**2 if old else 1) - g / e)
+        yield 4, fee * g / e
+
+
+def weights(j, r, o, u, w):
+    if j == 0:
+        for k, f in ordinary(u, o, r):
+            yield (k, w), common(o, r) * f
+    elif j == D - 2:
+        for k, f in ordinary(w, o, r):
+            yield (u, k), common(o, r) * (v[D - 1] if o // 2 and r // 2 else 1) * f
+    else:
+        yield (
+            (u, w),
+            z[j + 1] * (h[j + 1] if r % 2 else 1) * (v[j + 1] if r // 2 else 1)
+            if o
+            else F(1),
+        )
+
+
+BITS = 21
+ONE = 1 << BITS
+CHUNK = 32768
+CHUNK64 = 8192
+CHUNK32 = 4096
+FUNIT = 1 << 39
+GUNIT = 1 << 29
+GUNIT_U32_CODE = (4 << 26) | (1 << 25)  # exact decode: (1 << 25) << 4 == 1 << 29 == GUNIT
+
+
+def ceilrat(r):
+    return -(-r.numerator // r.denominator)
+
+
+def coef(r):
+    assert isinstance(r, F) and 0 <= r <= 2
+    return ceilrat(ONE * r)
+
+
+def times(x, k, temporary=False):
+    assert 0 <= k <= 2 * ONE
+    if k == ONE:
+        return x
+    if int(x.max(initial=0)) * k < 2**64 - ONE:
+        val = x.view(np.uint64)
+        if temporary:
+            val *= k
+        else:
+            val = val * k
+        val += ONE - 1
+        val >>= BITS
+        return val.view(np.int64)
+    return (x >> BITS) * k + (((x & (ONE - 1)) * k + (ONE - 1)) >> BITS)
+
+
+def prepare(layer, only=None):
+    j, n, m, pieces = layer
+    entries = []
+    for s, r, sl, o, links in pieces:
+        for u in flags(s // 2):
+            if only is not None and u != only:
+                continue
+            for w in flags(s % 2):
+                for key, price in weights(j, r, o, u, w):
+                    entries.append(((u, w), sl, key, links, coef(price)))
+    if only is not None:
+        n = {k: i for k, i in n.items() if k[0] == only}
+        m = {k: i for k, i in m.items() if k[0] == only}
+    return n, m, entries
+
+
+def blank(n):
+    return {k: np.zeros(size + 2, np.int64) for k, size in n.items()}
+
+
+def safe(x, forward=False):
+    assert all(len(a0) < 2**27 for a0 in x.values())
+    assert all(a0.dtype == np.int64 for a0 in x.values())
+    mx = max(int(a0.view(np.uint64).max()) for a0 in x.values())
+    assert mx < 2**58
+    if forward:
+        scale_sum = sum(len(a0) + int((a0 >> 24).sum()) for a0 in x.values())
+        assert scale_sum < 2**35
+        return scale_sum << 24
+    return mx
+
+
+def apply(op, x, forward, unit, consume=False, budget=None):
+    n, m, entries = op
+    assert unit in (FUNIT, GUNIT)
+    if budget is None:
+        safe(x if forward else {k: x[k] for k in {e0[2] for e0 in entries}}, forward)
+    else:
+        cap = 2**59 if forward else 2**58
+        if not budget or budget[0] >= cap:
+            budget[:] = [safe(x, forward)]
+        by_source = Counter()
+        for key, sl, dest, links, k in entries:
+            by_source[key, sl.start, sl.stop] += k
+        bound = max(by_source.values())
+        assert budget[0] < cap
+        if forward:
+            budget[0] = (budget[0] * bound // ONE) + 6 * sum(map(len, x.values()))
+        else:
+            budget[0] = (max(unit, budget[0]) * bound // ONE) + 6
+        assert budget[0] < 2**63
+    if not forward:
+        for a0 in x.values():
+            a0[-2:] = (unit, 0)
+    y = {} if consume else blank(m if forward else n)
+    if consume:
+        entries = sorted(entries, key=lambda op0: (op0[0][1], op0[0][0]))
+        assert not forward
+        remaining = Counter(entry[2] for entry in entries)
+    for key, sl, dest, links, k in entries:
+        assert 0 <= k <= 2 * ONE
+        if forward:
+            val = x[key][sl]
+            if k != ONE:
+                val = times(val, k)
+            np.add.at(y[dest], links, val)
+        else:
+            val = np.take(x[dest], links, mode="clip")
+            if k != ONE:
+                val = times(val, k, temporary=True)
+            if consume:
+                if key not in y:
+                    y[key] = np.zeros(n[key] + 2, np.int64)
+                remaining[dest] -= 1
+                if not remaining[dest]:
+                    del x[dest]
+            y[key][sl] += val
+    if consume:
+        assert y.keys() == n.keys()
+    for a0 in y.values():
+        a0[-2:] = 0
+    return y
+
+
+# Precompiled single-u backward engines (uint32 warmup + exact int64 GUNIT=2^29)
+# and L2-chunked int64 forward engine. Zero floats; mathematically asserted overflow bounds.
+KEYS_BY_S = tuple(
+    tuple((u, w) for u in flags(s // 2) for w in flags(s % 2)) for s in range(4)
+)
+COL_OF = {k: (s, c) for s, ks in enumerate(KEYS_BY_S) for c, k in enumerate(ks)}
+
+
+def encode_u32_mant26(arr_i64):
+    """Exact pure-integer 32-bit upper-bound encoding: 26-bit ceil mantissa + 6-bit shift (< 0.03 ppm)."""
+    out = np.empty(arr_i64.shape, np.uint32)
+    flat_in = arr_i64.reshape(-1)
+    flat_out = out.reshape(-1)
+    n_v = len(flat_in)
+    for off in range(0, n_v, 65536):
+        v = flat_in[off : off + 65536]
+        assert v.min() >= 0 and v.max() < 2**58
+        tmp = v >> 26
+        sh = np.zeros(len(v), np.uint8)
+        for bit in (16, 8, 4, 2, 1):
+            ge = tmp >= (1 << bit)
+            sh[ge] += bit
+            tmp[ge] >>= bit
+        sh[tmp != 0] += 1
+        sh64 = sh.astype(np.int64)
+        m = (v + ((np.int64(1) << sh64) - 1)) >> sh64
+        ov = m >= (1 << 26)
+        m[ov] >>= 1
+        sh[ov] += 1
+        assert int(m.max(initial=0)) < (1 << 26) and int(sh.max(initial=0)) <= 40
+        assert ((m << sh.astype(np.int64)) >= v).all()
+        flat_out[off : off + len(v)] = (sh.astype(np.uint32) << 26) | m.astype(np.uint32)
+    return out
+
+
+def build_engines(layers, path):
+    buf1d = np.empty(CHUNK, np.int64)
+    buf1d_lo = np.empty(CHUNK, np.int64)
+    buf2d_64 = [np.empty((CHUNK64, len(ks)), np.int64) for ks in KEYS_BY_S]
+    buf2d_3 = np.empty((CHUNK64, 3), np.int64)
+    buf2d_2 = np.empty((CHUNK64, 2), np.int64)
+
+    max_n_int_s = tuple(
+        max(layers[j][1][KEYS_BY_S[s][0]] for j in range(1, D - 1)) for s in range(4)
+    )
+    # Full-s pool for dominate_bwd (Order B has NO A in RAM -> 37.5 MiB each, 4x fewer links reads!)
+    max_s_elems_full = max(
+        (max_n_int_s[s] + 2) * len(KEYS_BY_S[s]) for s in range(4)
+    )
+    # Single-u 2D pool for marked/tail (<= 18.75 MiB each -> 37.5 MiB total, full 2D speed!)
+    max_s_elems_rev = max(
+        (max_n_int_s[0] + 2) * 3,
+        (max_n_int_s[1] + 2) * 2,
+        (max_n_int_s[2] + 2) * 3,
+        (max_n_int_s[3] + 2) * 2,
+    )
+    max_1d_fwd = max(
+        max(layers[j][2][ks[0]] for j in range(D - 1)) for ks in KEYS_BY_S
+    ) + 2
+
+    pools = {"bwd_ping": None, "bwd_pong": None, "fwd_ping": None, "fwd_pong": None}
+
+    def init_bwd_pool(full=True):
+        sz = max_s_elems_full if full else max_s_elems_rev
+        pools["bwd_ping"] = np.empty(sz, np.int64)
+        pools["bwd_pong"] = np.empty(sz, np.int64)
+
+    def free_bwd_pool():
+        pools["bwd_ping"] = None
+        pools["bwd_pong"] = None
+
+    def init_fwd_pool():
+        pools["fwd_ping"] = np.empty(max_1d_fwd, np.int64)
+        pools["fwd_pong"] = np.empty(max_1d_fwd, np.int64)
+
+    def free_fwd_pool():
+        pools["fwd_ping"] = None
+        pools["fwd_pong"] = None
+
+    def get_bwd_pools():
+        return pools["bwd_ping"], pools["bwd_pong"]
+
+    def compile_seam_bwd(j):
+        _, n_j, _, pieces_j = layers[j]
+        n_geom = tuple(n_j[ks[0]] for ks in KEYS_BY_S)
+        ops_by_s = [[], [], [], []]
+        max_k = 0
+        for s_src, r0, sl, o, links in pieces_j:
+            s_dst = (2 * (o % 2) + s_src % 2) if j == 0 else ((s_src // 2) * 2 + o % 2)
+            by_cd = {}
+            for u in flags(s_src // 2):
+                for w in flags(s_src % 2):
+                    cs = COL_OF[u, w][1]
+                    for key_dst, price in weights(j, r0, o, u, w):
+                        sd, cd = COL_OF[key_dst]
+                        assert sd == s_dst
+                        kv = coef(price)
+                        if kv > max_k:
+                            max_k = kv
+                        by_cd.setdefault(cd, []).append((cs, kv))
+            if by_cd:
+                ops_by_s[s_src].append(
+                    (sl, s_dst, links, tuple((cd, tuple(lst)) for cd, lst in by_cd.items()))
+                )
+        return n_geom, tuple(tuple(lst) for lst in ops_by_s), max_k
+
+    def compile_seam13_u(s_base):
+        _, n_j, _, pieces_j = layers[D - 2]
+        n_geom = (n_j[KEYS_BY_S[s_base][0]], n_j[KEYS_BY_S[s_base + 1][0]])
+        u_rep = 0 if s_base == 0 else 3
+        ops_by_ls = ([], [])
+        max_k = 0
+        for s_src, r0, sl, o, links in pieces_j:
+            if s_src // 2 != s_base // 2:
+                continue
+            ls_src = s_src & 1
+            ls_dst = o % 2
+            by_cd = {}
+            for w_idx, w in enumerate(flags(ls_src)):
+                for key_dst, price in weights(D - 2, r0, o, u_rep, w):
+                    assert key_dst[0] == u_rep
+                    w_dst = key_dst[1]
+                    cd = w_dst if ls_dst == 0 else w_dst - 3
+                    kv = coef(price)
+                    if kv > max_k:
+                        max_k = kv
+                    by_cd.setdefault(cd, []).append((w_idx, kv))
+            if by_cd:
+                ops_by_ls[ls_src].append(
+                    (sl, ls_dst, links, tuple((cd, tuple(lst)) for cd, lst in by_cd.items()))
+                )
+        return n_geom, (tuple(ops_by_ls[0]), tuple(ops_by_ls[1])), max_k
+
+    seam0_bwd = compile_seam_bwd(0)
+    seam13_bwd = compile_seam_bwd(D - 2)
+    seam13_u = (compile_seam13_u(0), compile_seam13_u(2))
+
+    int_bwd = {}
+    for j in range(1, D - 2):
+        _, n_j, _, pieces_j = layers[j]
+        n_geom = tuple(n_j[ks[0]] for ks in KEYS_BY_S)
+        by_s = [[] for _ in range(4)]
+        max_k = 0
+        for s, r0, sl, o, links in pieces_j:
+            price = (
+                z[j + 1] * (h[j + 1] if r0 % 2 else 1) * (v[j + 1] if r0 // 2 else 1)
+                if o
+                else F(1)
+            )
+            kv = coef(price)
+            if kv > max_k:
+                max_k = kv
+            by_s[s].append((sl, links, kv))
+        int_bwd[j] = (n_geom, tuple(tuple(lst) for lst in by_s), max_k)
+
+    # Precompile L2-chunked forward engine (with verified injective direct assigns + O(1) key lookup).
+    fwd_ops = []
+    for j, op in enumerate(path):
+        n_j, m_j, entries = op
+        max_k = max(e0[4] for e0 in entries)
+        if 1 <= j <= D - 2 - 1:
+            _, _, _, pieces_j = layers[j]
+            inj_map = {}
+            for s in range(4):
+                m_g = m_j[KEYS_BY_S[s][0]]
+                seen = np.zeros(m_g + 2, dtype=np.bool_)
+                for s0, r0, sl, o0, links in pieces_j:
+                    if s0 == s and o0 == 0 and r0 in (0, 2):
+                        act = links < m_g
+                        if act.all():
+                            before = int(seen.sum())
+                            seen[links] = True
+                            if int(seen.sum()) == before + len(links):
+                                inj_map[s, sl.start, sl.stop, o0] = True
+            by_k = {}
+            for key, sl, dest, links, k in entries:
+                assert key == dest
+                assert k == ONE or 10*k <= 3*ONE
+                s = COL_OF[key][0]
+                is_direct = (k == ONE) and inj_map.get((s, sl.start, sl.stop, 0), False)
+                by_k.setdefault(key, []).append((sl, links, k, is_direct))
+            by_key = {}
+            for key, ops_k in by_k.items():
+                directs = tuple(x for x in ops_k if x[3])
+                others = tuple(x for x in ops_k if not x[3])
+                by_key[key] = (directs, others)
+            fwd_ops.append(("int", n_j, m_j, by_key, max_k))
+        else:
+            by_grp = {}
+            for e0 in entries:
+                grp = e0[0][1] if j == 0 else e0[0][0]
+                assert (e0[2][1] if j == 0 else e0[2][0]) == grp
+                by_grp.setdefault(grp, []).append(e0)
+            grouped = tuple((grp, tuple(lst)) for grp, lst in sorted(by_grp.items()))
+            fwd_ops.append(("seam", n_j, m_j, grouped, max_k))
+
+    # --- Full-s 2D int64 backward primitives (4 calls/pass -> 3x faster dominate_bwd!) ---
+    def bwd_seam0_s(X_in, s_src, unit):
+        """Seam 0 for a single s_src in {0, 1, 2, 3} (reads only X_in[s_src&1] and X_in[2+(s_src&1)]!)."""
+        n_geom, ops_by_s, max_k = seam0_bwd
+        ls = s_src & 1
+        s_a, s_b = ls, 2 + ls
+        mx = max(unit, int(X_in[s_a].view(np.uint64).max()), int(X_in[s_b].view(np.uint64).max()))
+        assert mx < 2**58 and mx * max_k < 2**64 - ONE
+        X_in[s_a][-2] = unit
+        X_in[s_a][-1] = 0
+        X_in[s_b][-2] = unit
+        X_in[s_b][-1] = 0
+        ys_f = np.zeros((n_geom[s_src] + 2, len(KEYS_BY_S[s_src])), np.int64)
+        for sl, s_dst, links, by_cd in ops_by_s[s_src]:
+            xs_f = X_in[s_dst]
+            n_el = len(links)
+            for off in range(0, n_el, CHUNK64):
+                end = min(n_el, off + CHUNK64)
+                ys_s = ys_f[sl.start + off : sl.start + end]
+                b = buf2d_64[s_dst][: end - off]
+                np.take(xs_f, links[off:end], axis=0, mode="clip", out=b)
+                for cd, cs_ks in by_cd:
+                    col = b[:, cd]
+                    for cs, kv in cs_ks:
+                        if kv == ONE:
+                            ys_s[:, cs] += col
+                        else:
+                            t0 = buf1d[: end - off]
+                            tu = t0.view(np.uint64)
+                            np.multiply(col.view(np.uint64), kv, out=tu)
+                            tu += ONE - 1
+                            tu >>= BITS
+                            ys_s[:, cs] += t0
+        ys_f[-2:] = 0
+        return ys_f
+
+    def bwd_seam13_s(X1, s_src, out_buf, unit):
+        n_geom, ops_by_s, max_k = seam13_bwd
+        s_a, s_b = (s_src & ~1), (s_src | 1)
+        mx = max(unit, int(X1[s_a].view(np.uint64).max()), int(X1[s_b].view(np.uint64).max()))
+        assert mx < 2**58 and mx * max_k < 2**64 - ONE
+        X1[s_a][-2] = unit
+        X1[s_a][-1] = 0
+        X1[s_b][-2] = unit
+        X1[s_b][-1] = 0
+        mc = len(KEYS_BY_S[s_src])
+        ys_f = out_buf[: (n_geom[s_src] + 2) * mc].reshape(n_geom[s_src] + 2, mc)
+        ys_f.fill(0)
+        for sl, s_dst, links, by_cd in ops_by_s[s_src]:
+            xs_f = X1[s_dst]
+            n_el = len(links)
+            for off in range(0, n_el, CHUNK64):
+                end = min(n_el, off + CHUNK64)
+                ys_s = ys_f[sl.start + off : sl.start + end]
+                b = buf2d_64[s_dst][: end - off]
+                np.take(xs_f, links[off:end], axis=0, mode="clip", out=b)
+                for cd, cs_ks in by_cd:
+                    col = b[:, cd]
+                    for cs, kv in cs_ks:
+                        if kv == ONE:
+                            ys_s[:, cs] += col
+                        else:
+                            t0 = buf1d[: end - off]
+                            tu = t0.view(np.uint64)
+                            np.multiply(col.view(np.uint64), kv, out=tu)
+                            tu += ONE - 1
+                            tu >>= BITS
+                            ys_s[:, cs] += t0
+        ys_f[-2:] = 0
+        return ys_f
+
+    def bwd_seam13_u64(X1_u, s_base, ls_src, out_buf, unit):
+        n_geom13, ops_by_ls, max_k = seam13_u[s_base // 2]
+        mx = max(unit, int(X1_u[0].view(np.uint64).max()), int(X1_u[1].view(np.uint64).max()))
+        assert mx < 2**58 and mx * max_k < 2**64 - ONE
+        X1_u[0][-2] = unit
+        X1_u[0][-1] = 0
+        X1_u[1][-2] = unit
+        X1_u[1][-1] = 0
+        mc = 3 if ls_src == 0 else 2
+        ys_f = out_buf[: (n_geom13[ls_src] + 2) * mc].reshape(n_geom13[ls_src] + 2, mc)
+        ys_f.fill(0)
+        b_pair = (buf2d_3, buf2d_2)
+        for sl, ls_dst, links, by_cd in ops_by_ls[ls_src]:
+            xs_f = X1_u[ls_dst]
+            n_el = len(links)
+            for off in range(0, n_el, CHUNK64):
+                end = min(n_el, off + CHUNK64)
+                ys_s = ys_f[sl.start + off : sl.start + end]
+                b = b_pair[ls_dst][: end - off]
+                np.take(xs_f, links[off:end], axis=0, mode="clip", out=b)
+                for cd, cs_ks in by_cd:
+                    col = b[:, cd]
+                    for cs, kv in cs_ks:
+                        if kv == ONE:
+                            ys_s[:, cs] += col
+                        else:
+                            t0 = buf1d[: end - off]
+                            tu = t0.view(np.uint64)
+                            np.multiply(col.view(np.uint64), kv, out=tu)
+                            tu += ONE - 1
+                            tu >>= BITS
+                            ys_s[:, cs] += t0
+        ys_f[-2:] = 0
+        return ys_f
+
+    def bwd_int_u64(xs, cur_buf, alt_buf, s, unit):
+        mc = xs.shape[1]
+        if mc == len(KEYS_BY_S[s]):
+            b = buf2d_64[s]
+        elif mc == 3:
+            b = buf2d_3
+        else:
+            b = buf2d_2
+        for j in range(D - 3, 0, -1):
+            n_geom, by_s, max_k = int_bwd[j]
+            mx = max(unit, int(xs.view(np.uint64).max()))
+            assert mx < 2**58 and mx * max_k < 2**64 - ONE
+            xs[-2] = unit
+            xs[-1] = 0
+            ys = alt_buf[: (n_geom[s] + 2) * mc].reshape(n_geom[s] + 2, mc)
+            done = set()
+            for sl, links, kv in by_s[s]:
+                tag = (sl.start, sl.stop)
+                if tag not in done:
+                    assert kv == ONE
+                    done.add(tag)
+                    np.take(xs, links, axis=0, mode="clip", out=ys[sl])
+                else:
+                    n_el = len(links)
+                    for off in range(0, n_el, CHUNK64):
+                        end = min(n_el, off + CHUNK64)
+                        sub = b[: end - off]
+                        np.take(xs, links[off:end], axis=0, mode="clip", out=sub)
+                        u0 = sub.view(np.uint64)
+                        u0 *= kv
+                        u0 += ONE - 1
+                        u0 >>= BITS
+                        ys[sl.start + off : sl.start + end] += sub
+            ys[-2:] = 0
+            xs = ys
+            cur_buf, alt_buf = alt_buf, cur_buf
+        return xs, cur_buf, alt_buf
+
+    def bwd_pass_u64(X, unit, on_done):
+        """Full-s 2D int64 backward pass (4 interior passes, interleaved flush -> -31 MiB peak!)."""
+        ping, pong = pools["bwd_ping"], pools["bwd_pong"]
+        # Half 1: u_occ = 1 (s = 2, 3); keep Y_hi2 (31.7 MiB) and res3 in ping/pong!
+        X1_hi = [None, None, bwd_seam0_s(X, 2, unit), bwd_seam0_s(X, 3, unit)]
+        xs2 = bwd_seam13_s(X1_hi, 2, ping, unit)
+        res2, _, _ = bwd_int_u64(xs2, ping, pong, 2, unit)
+        Y_hi2 = res2.copy()
+        xs3 = bwd_seam13_s(X1_hi, 3, ping, unit)
+        del X1_hi
+        res3, _, _ = bwd_int_u64(xs3, ping, pong, 3, unit)
+        # Half 2: compute X1_0 (reads X[0], X[2] ONLY), IMMEDIATELY flush Y_hi2 (-31.7 MiB!)
+        # BEFORE allocating X1_1 (reads X[1], X[3] ONLY)!
+        X1_0 = bwd_seam0_s(X, 0, unit)
+        X[0][-2:] = 0
+        X[2][-2:] = 0
+        on_done(2, Y_hi2)
+        del Y_hi2
+        X1_1 = bwd_seam0_s(X, 1, unit)
+        X[1][-2:] = 0
+        X[3][-2:] = 0
+        on_done(3, res3)
+        # Now both ping and pong are 100% free for s = 1 and s = 0!
+        X1_lo = [X1_0, X1_1, None, None]
+        del X1_0, X1_1
+        xs1 = bwd_seam13_s(X1_lo, 1, ping, unit)
+        res1, _, _ = bwd_int_u64(xs1, ping, pong, 1, unit)
+        on_done(1, res1)
+        xs0 = bwd_seam13_s(X1_lo, 0, ping, unit)
+        del X1_lo
+        res0, _, _ = bwd_int_u64(xs0, ping, pong, 0, unit)
+        on_done(0, res0)
+
+    def bwd_rev_u64(X2, s_base, unit):
+        """Full 2D ping-pong layers D-2..1: compute both seam13 into ping/pong and free X2 FIRST (-16.4 MiB!)."""
+        ping, pong = pools["bwd_ping"], pools["bwd_pong"]
+        xs0 = bwd_seam13_u64(X2, s_base, 0, ping, unit)
+        xs1 = bwd_seam13_u64(X2, s_base, 1, pong, unit)
+        X2[0] = X2[1] = None
+        save1 = xs1.copy()
+        res0, _, _ = bwd_int_u64(xs0, ping, pong, s_base, unit)
+        out0 = res0.copy()
+        xs1_p = ping[: save1.size].reshape(save1.shape)
+        np.copyto(xs1_p, save1)
+        del save1
+        res1, _, _ = bwd_int_u64(xs1_p, ping, pong, s_base + 1, unit)
+        return [out0, res1.copy()]
+
+    def mul_add_at_chunked(dst_arr, x_sl, links, kv, use_u64):
+        n_el = len(links)
+        if use_u64:
+            for off in range(0, n_el, CHUNK):
+                end = min(n_el, off + CHUNK)
+                t0 = buf1d[: end - off]
+                tu = t0.view(np.uint64)
+                np.multiply(x_sl[off:end].view(np.uint64), kv, out=tu)
+                tu += ONE - 1
+                tu >>= BITS
+                np.add.at(dst_arr, links[off:end], t0)
+        else:
+            mask_lo = ONE - 1
+            for off in range(0, n_el, CHUNK):
+                end = min(n_el, off + CHUNK)
+                xc = x_sl[off:end]
+                t0 = buf1d[: end - off]
+                t1 = buf1d_lo[: end - off]
+                np.right_shift(xc, BITS, out=t0)
+                t0 *= kv
+                np.bitwise_and(xc, mask_lo, out=t1)
+                t1 *= kv
+                t1 += mask_lo
+                t1 >>= BITS
+                t0 += t1
+                np.add.at(dst_arr, links[off:end], t0)
+
+    def fwd_int_chain(x_dict, unit):
+        """Run interior layers 1..D-3 key-by-key using 2 reusable 9.4 MiB ping-pong buffers (ZERO mmap faults!)."""
+        ping, pong = pools["fwd_ping"], pools["fwd_pong"]
+        out = {}
+        for key in list(x_dict):
+            cur = x_dict.pop(key)
+            # Bound the scatter mass even in the two discarded slots.
+            assert len(cur) < 2**27 and int(cur.view(np.uint64).max()) < 2**58
+            mass = (len(cur) + int((cur >> 24).sum())) << 24
+            cur_buf, alt_buf = None, ping
+            for idx in range(1, D - 2):
+                _, _, m_j, by_key, _ = fwd_ops[idx]
+                mx = int(cur.view(np.uint64).max())
+                assert mx < 2**58
+                yk = alt_buf[: m_j[key] + 2]
+                yk.fill(0)
+                directs, others = by_key[key]
+                # Each alternative adds at most one rounding unit per source.
+                if mass >= 2**62:
+                    mass = (len(cur) + int((cur >> 24).sum())) << 24
+                mass = (mass * 13 + 9) // 10 + 2 * len(cur)
+                assert mass < 2**63
+                for sl, links, kv, _ in directs:
+                    yk[links] = cur[sl]
+                for sl, links, kv, _ in others:
+                    if kv == ONE:
+                        np.add.at(yk, links, cur[sl])
+                    else:
+                        mul_add_at_chunked(yk, cur[sl], links, kv, mx * kv < 2**64 - ONE)
+                yk[-2:] = 0
+                cur = yk
+                if cur_buf is None:
+                    cur_buf, alt_buf = ping, pong
+                else:
+                    cur_buf, alt_buf = alt_buf, cur_buf
+            out[key] = cur.copy()
+        return out
+
+    def fwd_seam_layer(idx, x, unit, consume=False, live_keys=None, on_done_u=None):
+        _, n_j, m_j, data, _ = fwd_ops[idx]
+        safe(x, forward=True)
+        mx = max(int(a0.view(np.uint64).max()) for a0 in x.values())
+        assert mx < 2**58
+        y = {} if on_done_u is None else None
+        for grp, grp_entries in data:
+            out_keys = (
+                [k0 for k0 in m_j if (k0[1] if idx == 0 else k0[0]) == grp]
+                if live_keys is None
+                else [k0 for k0 in live_keys if (k0[1] if idx == 0 else k0[0]) == grp]
+            )
+            if not out_keys:
+                if consume:
+                    for k0 in [k0 for k0 in list(x) if (k0[1] if idx == 0 else k0[0]) == grp]:
+                        del x[k0]
+                continue
+            y_grp = {k0: np.zeros(m_j[k0] + 2, np.int64) for k0 in out_keys}
+            for key, sl, dest, links, kv in grp_entries:
+                if key not in x or dest not in y_grp:
+                    continue
+                x_sl = x[key][sl]
+                if kv == ONE:
+                    np.add.at(y_grp[dest], links, x_sl)
+                else:
+                    mul_add_at_chunked(y_grp[dest], x_sl, links, kv, mx * kv < 2**64 - ONE)
+            if consume:
+                for k0 in [k0 for k0 in list(x) if (k0[1] if idx == 0 else k0[0]) == grp]:
+                    del x[k0]
+            for a0 in y_grp.values():
+                a0[-2:] = 0
+            if on_done_u is not None:
+                on_done_u(grp, y_grp)
+            else:
+                y.update(y_grp)
+        return y
+
+    def fwd_pass(x_in, unit, on_done_u):
+        """Single-u forward pass in exact cycle-breaking order 1->4->3->2->0 with zero-mmap interior chain!"""
+        safe(x_in, forward=True)
+        m0 = fwd_ops[0][2]
+        m_last = fwd_ops[D - 2][2]
+
+        def run_u_after_0(xu, u_out):
+            xu = fwd_int_chain(xu, unit)
+            lk_out = {k0 for k0 in m_last if k0[0] == u_out}
+            return fwd_seam_layer(D - 2, xu, unit, consume=True, live_keys=lk_out)
+
+        lk1 = {k0 for k0 in m0 if k0[0] == 1}
+        y1 = run_u_after_0(fwd_seam_layer(0, x_in, unit, consume=False, live_keys=lk1), 1)
+
+        lk4 = {k0 for k0 in m0 if k0[0] == 4}
+        on_done_u(4, run_u_after_0(fwd_seam_layer(0, x_in, unit, consume=False, live_keys=lk4), 4))
+
+        lk3 = {k0 for k0 in m0 if k0[0] == 3}
+        on_done_u(3, run_u_after_0(fwd_seam_layer(0, x_in, unit, consume=False, live_keys=lk3), 3))
+
+        lk2 = {k0 for k0 in m0 if k0[0] == 2}
+        x2 = fwd_seam_layer(0, x_in, unit, consume=False, live_keys=lk2)
+        on_done_u(1, y1)
+        del y1
+        y2 = run_u_after_0(x2, 2)
+
+        lk0 = {k0 for k0 in m0 if k0[0] == 0}
+        x0 = fwd_seam_layer(0, x_in, unit, consume=False, live_keys=lk0)
+        on_done_u(2, y2)
+        del y2
+        on_done_u(0, run_u_after_0(x0, 0))
+
+    return (
+        bwd_pass_u64,
+        bwd_rev_u64,
+        fwd_pass,
+        fwd_int_chain,
+        fwd_seam_layer,
+        init_bwd_pool,
+        free_bwd_pool,
+        init_fwd_pool,
+        free_fwd_pool,
+        get_bwd_pools,
+    )
+
+
+# Exact integer 1-step Richardson weights over W_DEN = 100000.
+W_DEN = 100000
+
+
+def dominate_fwd(sizes_f, checked_pass, init_fwd_pool, warm):
+    fwd_pass = warm[2]
+    warm[7]()
+    x = blank(sizes_f)
+
+    def write_plain(u_grp, y_grp):
+        for k, arr in y_grp.items():
+            n_r = len(arr) - 2
+            dst = x[k]
+            for off in range(0, n_r, 65536):
+                end = min(n_r, off + 65536)
+                ak = arr[off:end]
+                dst[off:end] = ak + (ak * 7 + 199999) // 200000 + 165
+            if k == (0, 0):
+                dst[0] += FUNIT
+            dst[-2:] = 0
+
+    for step in range(8):
+        fwd_pass(x, FUNIT, on_done_u=write_plain)
+        if step in (3, 7):
+            log("iterate", True, step + 1)
+
+    def rich64(wn):
+        def fn(u_grp, y_grp):
+            for k, arr in y_grp.items():
+                n_r = len(arr) - 2
+                dst = x[k]
+                for off in range(0, n_r, 65536):
+                    end = min(n_r, off + 65536)
+                    ak = arr[off:end]
+                    yk = ak + (ak * 7 + 199999) // 200000 + 165
+                    if k == (0, 0) and off == 0:
+                        yk[0] += FUNIT
+                    xk = dst[off:end]
+                    diff = yk - xk
+                    val = xk + (diff // W_DEN) * wn + ((diff % W_DEN) * wn) // W_DEN
+                    np.maximum(val, 0, out=val)
+                    dst[off:end] = val
+                dst[-2:] = 0
+        return fn
+
+    for wn in (720996, 235938, 235938, 166667, 81967):
+        fwd_pass(x, FUNIT, on_done_u=rich64(wn))
+
+    for _ in range(2):
+        fwd_pass(x, FUNIT, on_done_u=write_plain)
+
+    warm[8]()
+    init_fwd_pool()
+    fwd_pass = checked_pass
+    for _ in range(3):
+        fwd_pass(x, FUNIT, on_done_u=write_plain)
+    safe(x, forward=True)
+    slack_box = [None]
+
+    def check_u(u_grp, y_grp):
+        for k, arr in y_grp.items():
+            if k == (0, 0):
+                arr[0] += FUNIT
+            sl_k = int((x[k][:-2] - arr[:-2]).min())
+            if slack_box[0] is None or sl_k < slack_box[0]:
+                slack_box[0] = sl_k
+
+    fwd_pass(x, FUNIT, on_done_u=check_u)
+    slack = slack_box[0]
+    log("checked", True, slack, max(int(arr.max()) for arr in x.values()))
+    assert slack >= 0
+    return x
+
+
+def dominate_bwd(sizes_b, checked_pass, init_bwd_pool, warm):
+    bwd_pass_u64 = warm[0]
+    warm[5](full=True)
+    X = [np.zeros((sizes_b[ks[0]] + 2, len(ks)), np.int64) for ks in KEYS_BY_S]
+
+    def write_plain64_s(s, ys):
+        dst = X[s]
+        n_r = len(ys) - 2
+        for off in range(0, n_r, 65536):
+            end = min(n_r, off + 65536)
+            yk = ys[off:end]
+            dst[off:end] = yk + (yk * 7 + 199999) // 200000 + 22
+        dst[-2:] = 0
+
+    for step in range(6):
+        bwd_pass_u64(X, GUNIT, on_done=write_plain64_s)
+        if step in (3, 5):
+            log("iterate", False, step + 1)
+
+    def rich64_s(wn):
+        def fn(s, ys):
+            dst = X[s]
+            n_r = len(ys) - 2
+            for off in range(0, n_r, 65536):
+                end = min(n_r, off + 65536)
+                yk = ys[off:end]
+                yk = yk + (yk * 7 + 199999) // 200000 + 22
+                xk = dst[off:end]
+                diff = yk - xk
+                val = xk + (diff // W_DEN) * wn + ((diff % W_DEN) * wn) // W_DEN
+                np.maximum(val, 0, out=val)
+                dst[off:end] = val
+            dst[-2:] = 0
+        return fn
+
+    for wn in (721142, 235471, 235471, 166667, 81967):
+        bwd_pass_u64(X, GUNIT, on_done=rich64_s(wn))
+
+    for _ in range(2):
+        bwd_pass_u64(X, GUNIT, on_done=write_plain64_s)
+
+    warm[6]()
+    init_bwd_pool(full=True)
+    bwd_pass_u64 = checked_pass
+    for _ in range(3):
+        bwd_pass_u64(X, GUNIT, on_done=write_plain64_s)
+    assert max(int(xs.view(np.uint64).max()) for xs in X) < 2**58
+    slack_box = [None]
+
+    def check_s(s, ys):
+        dst = X[s]
+        n_r = len(ys) - 2
+        for off in range(0, n_r, 65536):
+            end = min(n_r, off + 65536)
+            sl_s = int((dst[off:end] - ys[off:end]).min())
+            if slack_box[0] is None or sl_s < slack_box[0]:
+                slack_box[0] = sl_s
+
+    bwd_pass_u64(X, GUNIT, on_done=check_s)
+    slack = slack_box[0]
+    log("checked", False, slack, max(int(xs.max()) for xs in X))
+    assert slack >= 0
+    return X
+
+
+def restrict(n, u):
+    return {key: m for key, m in n.items() if key[0] == u}
+
+
+def bottom(layer, kind, i=0, j=0):
+    _, n, m, pieces = layer
+    entries = []
+    if kind == "start":
+        m = restrict(m, 3)
+    if kind == "more":
+        n, m = restrict(n, 3), restrict(m, 3)
+    if kind == "end":
+        n = restrict(n, i or 3)
+    for s, r, sl, o, links in pieces:
+        for u in flags(s // 2):
+            if kind == "start":
+                if u != i or not o % 2:
+                    continue
+                if j == 7 and o // 2:
+                    continue
+                adjustment = c2 if j == 3 else 1
+                moves = [(3, pr[i] * adjustment)]
+            if kind == "more":
+                if u != 3 or not o % 2:
+                    continue
+                moves = [(3, b / e)]
+            if kind == "end":
+                if u != (i or 3):
+                    continue
+                if o % 2:
+                    if not i or not allows(j, i):
+                        continue
+                    moves = [
+                        (3, a * (pr[7] if j == 3 else pr[i]) * (discount**2 - g / e)),
+                        (4, a * (pr[7] if j == 3 else pr[i]) * g / e),
+                    ]
+                else:
+                    mask = r + 2 * (o // 2)
+                    if i == 2 and not allows(j, 2 + mask if mask else 0):
+                        continue
+                    if j == 7 and i < 2 and o // 2:
+                        continue
+                    factor = (
+                        (c1 if o // 2 or r else 1) * (t if o // 2 else 1)
+                        if j == 6 and i == 1
+                        else t
+                        if j == 8 and i == 2 and o // 2
+                        else c2
+                        if j == 8 and i == 1 and o // 2
+                        else 1
+                    )
+                    moves = [((i + 1) % 3, factor)]
+            for w in flags(s % 2):
+                for d0, f in moves:
+                    entries.append(((u, w), sl, (d0, w), links, coef(f * common(o, r))))
+    return n, m, entries
+
+
+def compact(x):
+    return np.concatenate([x[k][:-2] for k in sorted(x)])
+
+
+def starts(layer, fwd_int_chain, fwd_seam_layer, x):
+    def start(y, i=0, j=0):
+        res = apply(bottom(layer, "start", i, j), y, True, FUNIT)
+        keys = sorted(res)
+        total_len = sum(len(res[k]) - 2 for k in keys)
+        out = np.empty(total_len, np.int64)
+        pos = 0
+        for k in keys:
+            arr = res.pop(k)
+            ln = len(arr) - 2
+            out[pos : pos + ln] = arr[:-2]
+            pos += ln
+        return out
+
+    ans_lo = [None] * 9
+    ans_hi = [None] * 9
+
+    def save(i, values):
+        assert values.min() >= 0 and int(values.max()) < 2**43
+        ans_lo[i] = (values & ((1 << 27) - 1)).astype(np.uint32)
+        ans_hi[i] = (values >> 27).astype(np.uint16)
+
+    _, n, m, pieces = layer
+
+    def vac(y, bits, rebate=None, keep_u=None, consume_in=False, drop_ge3=False):
+        filtered = [p for p in pieces if p[3] in bits]
+        n0, m0, ops = prepare((0, n, m, filtered))
+        if rebate:
+            ops = []
+            for piece in filtered:
+                if rebate == "edge":
+                    factor = t if piece[3] == 2 else 1
+                elif rebate == "either":
+                    factor = c1 if piece[1] or piece[3] else 1
+                else:
+                    assert rebate == "second"
+                    factor = c2 if piece[3] == 2 else 1
+                for key, sl, dst, links, k in prepare((0, n, m, [piece]))[2]:
+                    ops.append((key, sl, dst, links, ceilrat(k * factor)))
+        live0 = [
+            move
+            for move in ops
+            if move[0] in y and (keep_u is None or move[2][0] in keep_u)
+        ]
+        targets0 = {move[2]: m0[move[2]] for move in live0}
+        y0 = apply((n0, targets0, live0), y, True, FUNIT)
+        if consume_in:
+            y.clear()
+        elif drop_ge3:
+            for k0 in [k0 for k0 in list(y) if k0[0] >= 3]:
+                del y[k0]
+        y0 = fwd_int_chain(y0, FUNIT)
+        live_u = {k0[0] for k0 in y0}
+        live_out = {k0 for k0 in m if k0[0] in live_u}
+        y_out = fwd_seam_layer(D - 2, y0, FUNIT, consume=True, live_keys=live_out)
+        if (0, 0) in y_out:
+            y_out[0, 0][0] += FUNIT
+        return y_out
+
+    both = (0, 2)
+    # Run save(6) FIRST so drop_ge3 immediately frees u >= 3 (-45 MiB!) before allocating A!
+    tmp = vac(x, both, keep_u=(0, 1, 2), drop_ge3=True)
+    tmp2 = vac(tmp, both, "edge", keep_u=(0, 2), consume_in=True)
+    del tmp
+    save(6, start(vac(tmp2, both, "either", keep_u=(0,), consume_in=True)))
+    del tmp2
+
+    wide = start(x, 0)
+    n_wide = len(wide)
+    save(5, wide)
+    s23 = start(x, 2, 3)
+    s23 += wide
+    save(3, s23)
+    del s23
+    wide += start(x, 1)
+    save(4, wide)
+    wide += start(x, 2)
+    save(0, wide)
+    del wide
+
+    tmp = vac(x, (0,), keep_u=(0, 2))
+    save(7, start(vac(tmp, (0,), keep_u=(0,)), 0, 7))
+    tmp2 = vac(tmp, both, keep_u=(0,), consume_in=True)
+    del tmp
+    save(1, start(tmp2))
+    save(2, start(vac(tmp2, both, keep_u=(0,), consume_in=True)))
+    del tmp2
+
+    tmp = vac(x, both, "edge", keep_u=(0, 2), consume_in=True)
+    del x
+    tmp2 = vac(tmp, both, "second", keep_u=(0,), consume_in=True)
+    del tmp
+    save(8, start(vac(tmp2, both, keep_u=(0,), consume_in=True)))
+    del tmp2
+    gc.collect()
+    log("starts", (len(ans_lo), n_wide))
+    return ans_lo, ans_hi
+
+
+def compile_end_seam0(layer0, i, j):
+    _, n_j, _, pieces_j = layer0
+    u_src = i or 3
+    sb_src = 0 if u_src < 3 else 2
+    n_geom = (n_j[u_src, 0], n_j[u_src, 3])
+    ops = []
+    max_k = 0
+    for s, r0, sl, o, links in pieces_j:
+        if s // 2 != sb_src // 2:
+            continue
+        ls = s & 1
+        if o % 2:
+            if not i or not allows(j, i):
+                continue
+            moves = [
+                (0, a * (pr[7] if j == 3 else pr[i]) * (discount**2 - g / e)),
+                (1, a * (pr[7] if j == 3 else pr[i]) * g / e),
+            ]
+            src_kind = 1
+        else:
+            mask = r0 + 2 * (o // 2)
+            if i == 2 and not allows(j, 2 + mask if mask else 0):
+                continue
+            if j == 7 and i < 2 and o // 2:
+                continue
+            factor = (
+                (c1 if o // 2 or r0 else 1) * (t if o // 2 else 1)
+                if j == 6 and i == 1
+                else t
+                if j == 8 and i == 2 and o // 2
+                else c2
+                if j == 8 and i == 1 and o // 2
+                else 1
+            )
+            moves = [(0, factor)]
+            src_kind = 0
+        m_ks = []
+        for u_off, f_val in moves:
+            kv = coef(f_val * common(o, r0))
+            if kv > max_k:
+                max_k = kv
+            m_ks.append((u_off, kv))
+        ops.append((ls, sl, src_kind, links, tuple(m_ks)))
+    return n_geom, tuple(ops), max_k
+
+
+M26 = (1 << 26) - 1
+
+
+def apply_end_seam0_u64(
+    layer0, i, j, right_u32, right_max, prev_u2d, buf_u32, buf_i64, unit, out_pools=None
+):
+    """Apply seam 0 for ending(j) in exact int64, decoding uint32-packed right_u32 on the fly."""
+    n_geom, ops, max_k = compile_end_seam0(layer0, i, j)
+    mx = max(unit, right_max)
+    if prev_u2d is not None:
+        mx = max(mx, int(prev_u2d[0].view(np.uint64).max()), int(prev_u2d[1].view(np.uint64).max()))
+    assert mx < 2**58 and mx * max_k < 2**64 - ONE
+    for xs in right_u32:
+        if xs is not None:
+            xs[-2] = GUNIT_U32_CODE
+            xs[-1] = 0
+    if prev_u2d is not None:
+        prev_u2d[0][-2] = unit
+        prev_u2d[0][-1] = 0
+        prev_u2d[1][-2] = unit
+        prev_u2d[1][-1] = 0
+    if out_pools is not None:
+        p0, p1_b = out_pools
+        Y = [
+            p0[: (n_geom[0] + 2) * 3].reshape(n_geom[0] + 2, 3),
+            p1_b[: (n_geom[1] + 2) * 2].reshape(n_geom[1] + 2, 2),
+        ]
+        Y[0].fill(0)
+        Y[1].fill(0)
+    else:
+        Y = [
+            np.zeros((n_geom[0] + 2, 3), np.int64),
+            np.zeros((n_geom[1] + 2, 2), np.int64),
+        ]
+    for ls, sl, src_kind, links, m_ks in ops:
+        w_cnt = 3 if ls == 0 else 2
+        ys_f = Y[ls]
+        n_el = len(links)
+        if src_kind == 1:
+            xs_u32 = right_u32[2 + ls]
+            for off in range(0, n_el, CHUNK64):
+                end = min(n_el, off + CHUNK64)
+                ml = end - off
+                raw = buf_u32[2 + ls][:ml]
+                np.take(xs_u32, links[off:end], axis=0, mode="clip", out=raw)
+                sub = (raw & M26).astype(np.int64) << (raw >> 26).astype(np.int64)
+                ys_s = ys_f[sl.start + off : sl.start + end]
+                for u_off, kv in m_ks:
+                    src_cols = sub[:, u_off * w_cnt : (u_off + 1) * w_cnt]
+                    if kv == ONE:
+                        ys_s += src_cols
+                    else:
+                        t2 = buf_i64[ls][:ml]
+                        tu = t2.view(np.uint64)
+                        np.multiply(src_cols.view(np.uint64), kv, out=tu)
+                        tu += ONE - 1
+                        tu >>= BITS
+                        ys_s += t2
+        else:
+            kv = m_ks[0][1]
+            if prev_u2d is not None:
+                xs_f = prev_u2d[ls]
+                for off in range(0, n_el, CHUNK64):
+                    end = min(n_el, off + CHUNK64)
+                    ml = end - off
+                    sub = buf_i64[ls][:ml]
+                    np.take(xs_f, links[off:end], axis=0, mode="clip", out=sub)
+                    ys_s = ys_f[sl.start + off : sl.start + end]
+                    if kv == ONE:
+                        ys_s += sub
+                    else:
+                        tu = sub.view(np.uint64)
+                        tu *= kv
+                        tu += ONE - 1
+                        tu >>= BITS
+                        ys_s += sub
+            else:
+                xs_u32 = right_u32[ls]
+                for off in range(0, n_el, CHUNK64):
+                    end = min(n_el, off + CHUNK64)
+                    ml = end - off
+                    raw = buf_u32[ls][:ml]
+                    np.take(xs_u32, links[off:end], axis=0, mode="clip", out=raw)
+                    sub = (raw[:, :w_cnt] & M26).astype(np.int64) << (raw[:, :w_cnt] >> 26).astype(np.int64)
+                    ys_s = ys_f[sl.start + off : sl.start + end]
+                    if kv == ONE:
+                        ys_s += sub
+                    else:
+                        tu = sub.view(np.uint64)
+                        tu *= kv
+                        tu += ONE - 1
+                        tu >>= BITS
+                        ys_s += sub
+    Y[0][-2:] = 0
+    Y[1][-2:] = 0
+    return Y
+
+
+def compute_y28_u64(layer0, bwd_rev_u64, right_u32, right_max, buf_u32):
+    _, n_j, _, pieces_j = layer0
+    n_geom = (n_j[0, 0], n_j[0, 3])
+    ops = []
+    max_k = 0
+    for s, r0, sl, o, links in pieces_j:
+        if s // 2 != 0 or o % 2 != 0:
+            continue
+        ls = s & 1
+        kv = coef(common(o, r0))
+        if kv > max_k:
+            max_k = kv
+        ops.append((ls, sl, links, kv))
+    assert right_max < 2**58 and right_max * max_k < 2**64 - ONE
+    right_u32[0][-2] = GUNIT_U32_CODE
+    right_u32[0][-1] = 0
+    right_u32[1][-2] = GUNIT_U32_CODE
+    right_u32[1][-1] = 0
+    Y28 = [np.zeros((n_geom[0] + 2, 3), np.int64), np.zeros((n_geom[1] + 2, 2), np.int64)]
+    for ls, sl, links, kv in ops:
+        w_cnt = 3 if ls == 0 else 2
+        xs_u32 = right_u32[ls]
+        ys_f = Y28[ls]
+        n_el = len(links)
+        for off in range(0, n_el, CHUNK64):
+            end = min(n_el, off + CHUNK64)
+            ml = end - off
+            raw = buf_u32[ls][:ml]
+            np.take(xs_u32, links[off:end], axis=0, mode="clip", out=raw)
+            sub = (raw[:, :w_cnt] & M26).astype(np.int64) << (raw[:, :w_cnt] >> 26).astype(np.int64)
+            ys_s = ys_f[sl.start + off : sl.start + end]
+            if kv == ONE:
+                ys_s += sub
+            else:
+                tu = sub.view(np.uint64)
+                tu *= kv
+                tu += ONE - 1
+                tu >>= BITS
+                ys_s += sub
+    Y28[0][-2:] = 0
+    Y28[1][-2:] = 0
+    return bwd_rev_u64(Y28, 0, GUNIT)
+
+
+def ending_one_u64(
+    layers, bwd_rev_u64, right_u32, right_max, j, buf_u32, buf_i64, get_bwd_pools, y28=None
+):
+    layer0 = layers[0]
+    pools_pair = get_bwd_pools()
+    Y2_p = apply_end_seam0_u64(
+        layer0, 2, j, right_u32, right_max, y28, buf_u32, buf_i64, GUNIT, out_pools=pools_pair
+    )
+    if y28 is not None:
+        y28[0] = y28[1] = None
+    Y2 = [Y2_p[0].copy(), Y2_p[1].copy()]
+    p2 = bwd_rev_u64(Y2, 0, GUNIT)
+    Y1_p = apply_end_seam0_u64(
+        layer0, 1, j, right_u32, right_max, p2, buf_u32, buf_i64, GUNIT, out_pools=pools_pair
+    )
+    del p2
+    Y1 = [Y1_p[0].copy(), Y1_p[1].copy()]
+    p1 = bwd_rev_u64(Y1, 0, GUNIT)
+    Y0_p = apply_end_seam0_u64(
+        layer0, 0, j, right_u32, right_max, p1, buf_u32, buf_i64, GUNIT, out_pools=pools_pair
+    )
+    del p1
+    Y0 = [Y0_p[0].copy(), Y0_p[1].copy()]
+    X_res = bwd_rev_u64(Y0, 2, GUNIT)
+    if j == 7:
+        for s, r0, sl, o, _ in layers[1][3]:
+            if s // 2 and r0 // 2:
+                X_res[s & 1][sl] = 0
+    return X_res
+
+
+BLOCK = 8192
+
+
+def dots_vec_i64_2d(packed, X2, d_lo, d_hi, row_list=None):
+    """Zero-copy in-place exact dot product of split A with 5-column (s=2, s=3) pair X2."""
+    ans_lo, ans_hi = packed
+    n_rows = len(ans_lo)
+    n_len = len(ans_lo[0])
+    x_s2, x_s3 = X2
+    cols = (x_s2[:-2, 0], x_s2[:-2, 1], x_s2[:-2, 2], x_s3[:-2, 0], x_s3[:-2, 1])
+    assert sum(len(c) for c in cols) == n_len and n_len < 2**23
+    my = max(int(x_s2[:-2].max(initial=0)), int(x_s3[:-2].max(initial=0)))
+    assert x_s2[:-2].min(initial=0) >= 0 and x_s3[:-2].min(initial=0) >= 0 and my < 2**58
+    r_list = tuple(range(n_rows)) if row_list is None else tuple(row_list)
+    k_rows = len(r_list)
+    M20 = (1 << 20) - 1
+    shifts = (0, 20) if my < 2**40 else (0, 20, 40)
+    sums = [0] * n_rows
+    base_off = 0
+    for col in cols:
+        c_len = len(col)
+        for loc in range(0, c_len, BLOCK):
+            loc_end = min(c_len, loc + BLOCK)
+            m_len = loc_end - loc
+            a_start = base_off + loc
+            a_end = a_start + m_len
+            dl = d_lo[:k_rows, :m_len]
+            dh = d_hi[:k_rows, :m_len]
+            for pi, r in enumerate(r_list):
+                np.copyto(dh[pi], ans_hi[r][a_start:a_end])
+                np.copyto(dl[pi], ans_lo[r][a_start:a_end])
+            ysl = col[loc:loc_end]
+            for sh in shifts:
+                dig = (ysl >> sh) & M20
+                for r, t0, t1 in zip(r_list, dl @ dig, dh @ dig):
+                    sums[r] += (int(t0) << sh) + (int(t1) << (sh + 27))
+        base_off += c_len
+    return sums
+
+
+def compile_more_seam0(layer0):
+    _, n_j, _, pieces_j = layer0
+    n_geom = (n_j[3, 0], n_j[3, 3])
+    ops = ([], [])
+    max_k = 0
+    for s, r0, sl, o, links in pieces_j:
+        if s // 2 != 1 or not o % 2:
+            continue
+        ls = s & 1
+        kv = coef((b / e) * common(o, r0))
+        if kv > max_k:
+            max_k = kv
+        ops[ls].append((sl, links, kv))
+    return n_geom, (tuple(ops[0]), tuple(ops[1])), max_k
+
+
+a_seed, g_seed, d_seed = a, g, discount
+discount *= F(10015, 10000)
+a *= F(991, 1000)
+g *= F(1000, 991)
+
+
+def compute(layers):
+    global a, g, discount
+    target = a, g, discount
+    a, g, discount = a_seed, g_seed, d_seed
+    warm = build_engines(layers, [prepare(layer) for layer in layers])
+    a, g, discount = target
+    path = [prepare(layer) for layer in layers]
+    (
+        bwd_pass_u64,
+        bwd_rev_u64,
+        fwd_pass,
+        fwd_int_chain,
+        fwd_seam_layer,
+        init_bwd_pool,
+        free_bwd_pool,
+        init_fwd_pool,
+        free_fwd_pool,
+        get_bwd_pools,
+    ) = build_engines(layers, path)
+
+    # Order B: full-s dominate_bwd FIRST (no A in RAM -> ~665 MiB, 4x fewer links reads!),
+    # compress right_i64 -> right_u32 (63 MiB!), free full bwd pool, run ping-pong single-u
+    # dominate_fwd + starts (~645 MiB!), free fwd pool, then 2D single-u marked/tail (~675 MiB!)
+    right_i64 = dominate_bwd(path[0][1], bwd_pass_u64, init_bwd_pool, warm)
+    free_bwd_pool()
+    right_max = max(GUNIT, max(int(xs.max()) for xs in right_i64)) * 2
+    right_u32 = [None] * 4
+    for s in range(4):
+        right_u32[s] = encode_u32_mant26(right_i64[s])
+        right_i64[s] = None
+    del right_i64
+    gc.collect()
+    _trim()
+
+    x_fwd = dominate_fwd(path[0][0], fwd_pass, init_fwd_pool, warm)
+    A = starts(layers[0], fwd_int_chain, fwd_seam_layer, x_fwd)
+    del x_fwd
+    free_fwd_pool()
+    gc.collect()
+    _trim()
+    init_bwd_pool(full=False)
+
+    more_s0 = compile_more_seam0(layers[0])
+    buf_u32 = [np.empty((CHUNK64, c), np.uint32) for c in (9, 6, 6, 4)]
+    buf_i64 = [np.empty((CHUNK64, 3), np.int64), np.empty((CHUNK64, 2), np.int64)]
+    d_lo = np.empty((9, BLOCK), np.int64)
+    d_hi = np.empty((9, BLOCK), np.int64)
+
+    def apply_more_u64(X2, consume=True):
+        n_geom, ops_by_ls, max_k = more_s0
+        mx = max(GUNIT, int(X2[0].view(np.uint64).max()), int(X2[1].view(np.uint64).max()))
+        assert mx < 2**58 and mx * max_k < 2**64 - ONE
+        Y = [None, None]
+        ping_y0 = None
+        for ls in (0, 1):
+            xs = X2[ls]
+            xs[-2] = GUNIT
+            xs[-1] = 0
+            if ls == 0 and consume:
+                # Build Y[0] in idle bwd_ping so X2[0] frees BEFORE Y[1] allocates (-16.4 MiB peak!)
+                ys = get_bwd_pools()[0][: (n_geom[0] + 2) * 3].reshape(n_geom[0] + 2, 3)
+                ys.fill(0)
+                ping_y0 = ys
+            else:
+                ys = np.zeros((n_geom[ls] + 2, 3 if ls == 0 else 2), np.int64)
+            b_arr = buf_i64[ls]
+            for sl, links, kv in ops_by_ls[ls]:
+                n_el = len(links)
+                for off in range(0, n_el, CHUNK64):
+                    end = min(n_el, off + CHUNK64)
+                    sub = b_arr[: end - off]
+                    np.take(xs, links[off:end], axis=0, mode="clip", out=sub)
+                    if kv != ONE:
+                        u0 = sub.view(np.uint64)
+                        u0 *= kv
+                        u0 += ONE - 1
+                        u0 >>= BITS
+                    ys[sl.start + off : sl.start + end] += sub
+            ys[-2:] = 0
+            Y[ls] = ys
+            del xs, ys
+            if consume:
+                X2[ls] = None
+        if ping_y0 is not None:
+            Y[0] = ping_y0.copy()
+            del ping_y0
+        return bwd_rev_u64(Y, 2, GUNIT)
+
+    rows_by_j = {
+        j: (0, 3, 4, 5, 6, 8)
+        if j in (1, 2, 7)
+        else (0, 1, 2, 3, 4, 5, 7)
+        if j in (6, 8)
+        else tuple(range(9))
+        for j in range(9)
+    }
+    records = [None] * 9
+    env_u32 = None
+    # Run j=2 FIRST (before env_u32 allocates -> -17.6 MiB!) and j=8 LAST (frees right_u32[0,1] right after y28 -> -23.2 MiB!)
+    for j in (2, 0, 1, 3, 4, 5, 6, 7, 8):
+        y28 = (
+            compute_y28_u64(layers[0], bwd_rev_u64, right_u32, right_max, buf_u32)
+            if j in (2, 8)
+            else None
+        )
+        if j == 8:
+            right_u32[0] = right_u32[1] = None
+        X_cur = ending_one_u64(
+            layers, bwd_rev_u64, right_u32, right_max, j, buf_u32, buf_i64, get_bwd_pools, y28=y28
+        )
+        del y28
+        if j == 8:
+            del right_u32, buf_u32
+            gc.collect()
+
+        rows_j = []
+        r_list = rows_by_j[j]
+        for _length in range(1, 7):
+            rows_j.append(dots_vec_i64_2d(A, X_cur, d_lo, d_hi, r_list))
+            X_cur = apply_more_u64(X_cur)
+        records[j] = rows_j
+
+        scale = 2 if j == 7 else 1
+        price = coef(1 / (scale * pr[j])) if j != 0 else ONE
+        if env_u32 is None:
+            env_u32 = [
+                np.zeros(X_cur[0].shape, np.uint32),
+                np.zeros(X_cur[1].shape, np.uint32),
+            ]
+        for idx_e in (0, 1):
+            n_r = len(X_cur[idx_e])
+            for off in range(0, n_r, 65536):
+                end = min(n_r, off + 65536)
+                sl_x = X_cur[idx_e][off:end]
+                cand = times(sl_x, price) * scale if j != 0 else sl_x
+                c = (cand + 255) >> 8
+                assert int(c.max(initial=0)) < 2**32
+                np.maximum(
+                    env_u32[idx_e][off:end],
+                    c.astype(np.uint32),
+                    out=env_u32[idx_e][off:end],
+                )
+        del X_cur
+        log("marked", j)
+
+    X_tail = [e.astype(np.int64) << 8 for e in env_u32]
+    del env_u32
+    for length in range(7, 32):
+        totals = dots_vec_i64_2d(A, X_tail, d_lo, d_hi)
+        for j, row in enumerate(records):
+            row.append([pr[j] * q for q in totals])
+        Y_tail = apply_more_u64(X_tail, consume=False)
+        if length >= 12 and (Y_tail[0][:-2] <= X_tail[0][:-2]).all() and (
+            Y_tail[1][:-2] <= X_tail[1][:-2]
+        ).all():
+            free_bwd_pool()
+            del X_tail, Y_tail, A, d_lo, d_hi, buf_i64
+            gc.collect()
+            log("tail", length)
+            return records
+        X_tail = Y_tail
+    raise ArithmeticError("no tail")
+
+
+def exact_dot_vec(x, y):
+    """Choose limb width from the sum of the left vector."""
+    a0, b0 = x[:-2], y[:-2]
+    assert a0.size < 2**18 and 0 <= a0.min() and int(a0.max()) < 2**54
+    assert 0 <= b0.min() and int(b0.max()) < 2**54
+    total = int((a0 >> 12).sum()) + a0.size
+    bits = 63 - (total << 12).bit_length()
+    assert bits >= 1
+    mask = (1 << bits) - 1
+    return sum(int(a0 @ ((b0 >> s) & mask)) << s
+               for s in range(0, int(b0.max()).bit_length(), bits))
+
+
+def reflection_gain(
+    H, span, cache, rebate, raw, singleton, revised=None, avoided=None, beta=None, both=0
+):
+    RBITS = 24
+    RONE = 1 << RBITS
+    scale = 1 << 36
+    # Share immutable geometry and both free exterior vectors.
+    exterior = avoided.get(("exterior", H, span))
+    if exterior is not None:
+        layers, first, left, right = exterior
+    else:
+        layers = []
+        for j, (old, new, arcs) in enumerate(geometry(H)):
+            if j == 0:
+                first = old
+            rows = [0, 1] if j == 0 else [H - 2, H - 1] if j == H - 3 else [j + 1]
+            parts = []
+            for o, arc in enumerate(arcs):
+                factor = np.full(len(old), RONE, np.int64)
+                below = ((old >> (4 * max(0, rows[0] - 1))) & 15 != 0) if j else False
+                for r0 in rows:
+                    bit = o & (2 if r0 in (1, H - 2) else 1)
+                    if bit and r0:
+                        factor = factor * int(RONE * z[r0]) >> RBITS
+                        left0 = ((old >> (4 * r0)) & 15) != 0
+                        factor[left0] = factor[left0] * int(RONE * h[r0]) >> RBITS
+                        if isinstance(below, np.ndarray):
+                            factor[below] = factor[below] * int(RONE * v[r0]) >> RBITS
+                        elif below:
+                            factor = factor * int(RONE * v[r0]) >> RBITS
+                    below = bit
+                assert 0 <= factor.min() and factor.max() <= RONE
+                parts.append((o, arc, factor))
+            layers.append((len(old), len(new), parts))
+
+    def step(vec, seam, bit=None, forward=False, finish=False, above=None):
+        for j in range(H - 2) if forward else reversed(range(H - 2)):
+            n, m, links = layers[j]
+            out = np.zeros((m if forward else n) + 2, np.int64)
+            vmax = int(vec.max())
+            assert 0 <= vec.min() and vmax < 2**47
+            if forward:
+                assert int((vec >> 16).sum()) + len(vec) < 2**44
+            else:
+                vec[-2:] = 0, scale if finish else 0
+                if finish and scale > vmax:
+                    vmax = scale
+            fast_u64 = vmax * RONE < 2**64
+            for o, arc, k in links:
+                if j == 0 and (o % 2 != seam or (bit is not None and o // 2 != bit)):
+                    continue
+                if j == 1 and above is not None and o != above:
+                    continue
+                x = vec[:-2] if forward else vec[arc]
+                # No above-seam cells are charged for these choices.
+                if o == 0 or (j == 0 and o == 1):
+                    y = x
+                elif fast_u64:
+                    y = ((x.view(np.uint64) * k.view(np.uint64)) >> RBITS).view(np.int64)
+                else:
+                    y = (x >> RBITS) * k + (((x & (RONE - 1)) * k) >> RBITS)
+                if forward:
+                    np.add.at(out, arc, y)
+                else:
+                    out[:-2] += y
+            out[-2:] = 0
+            vec = out
+        return vec
+
+    if exterior is None:
+        right = np.zeros(len(first) + 2, np.int64)
+        left = right.copy()
+        left[0] = scale
+        for _ in range(span):
+            right = step(right, 0, finish=True)
+            left = step(left, 0, forward=True)
+            left[0] += scale
+        avoided["exterior", H, span] = layers, first, left, right
+    zero = np.zeros_like(left)
+
+    def add(x, y, f=1):
+        k = int(RONE * f)
+        assert 0 <= k <= 2 * RONE and 0 <= x.min() and x.max() < 2**52
+        assert 0 <= y.min() and y.max() < 2**52
+        if k == RONE:
+            return x + y
+        if int(y.max()) * k < 2**64:
+            return x + ((y.view(np.uint64) * k) >> RBITS).view(np.int64)
+        return x + (y >> RBITS) * k + (((y & (RONE - 1)) * k) >> RBITS)
+
+    def vacant(j, r0):
+        return (j == 1 and r0 == 2) or (j == 2 and r0 == 3) or (j == 7 and r0 <= 2)
+
+    def fee(j, r0):
+        if j == 6 and r0 == 2 or j == 8 and r0 == 3:
+            return t
+        if j == 8 and r0 == 2:
+            return c2
+        return 1
+
+    def gap_step(x, j, r0, forward=False, bit=None):
+        f = fee(j, r0)
+        if vacant(j, r0):
+            return zero if bit else step(x, 0, 0, forward)
+        if f == 1 or bit == 0:
+            return step(x, 0, bit, forward)
+        return add(zero if bit else step(x, 0, 0, forward), step(x, 0, 1, forward), f)
+
+    if revised is None:
+        vacant_side = step(
+            step(step(right, 0, finish=True), 0, finish=True), 0, finish=True
+        )
+        # Build the common right part, including the returning mark.
+        suffix = {}
+        for m in range(1, 12):
+            vacant_side = step(vacant_side, 1)
+            suffix[m] = vacant_side
+
+        def forbidden(patterns):
+            # Patterns read rightwards, from the farthest tested column.
+            total = zero
+            for pattern in patterns:
+                y = left
+                started = False
+                for bit, above in pattern:
+                    y = step(y, 0, bit, True, above=above)
+                    started |= bit == 1 or above == 1
+                    if not started:
+                        y[0] += scale
+                assert started
+                total = add(total, y)
+            return {m: F(exact_dot_vec(total, end), scale**2)
+                    for m, end in suffix.items()}
+
+        anybit = (None, None)
+        yes, no = (1, None), (0, None)
+        for r in (2, 3):
+            # I_r is already absent. If the near end was touched,
+            # also exclude I_(r+1), the next row at r, and I_(r-1).
+            near = forbidden([
+                [yes, no] + [anybit] * (r - 1),
+                [no, (0, 1)] + [anybit] * (r - 1),
+                [no, (0, 0), yes] + [anybit] * (r - 2),
+            ])
+            # Length >= 3 or length two with the far end touched.
+            far_end = forbidden([
+                [yes, anybit, no] + [anybit] * (r - 1),
+                [no, yes, no] + [anybit] * (r - 1),
+            ])
+            for m in suffix:
+                avoided[m, r - 1, 1] = near[m]
+                avoided[m, r - 1, 0] = min(near[m], far_end[m])
+        # After the same two test columns, recycle the forward vector
+        # across distances, extending the vacant seam one step at a time.
+        first_yes = step(step(left, 0, 1, True), 0, forward=True)
+        first_no = step(left, 0, 0, True)
+        first_no[0] += scale
+        pair = add(first_yes, step(first_no, 0, 1, True))
+        for r in range(2, 11):
+            pair = step(pair, 0, forward=True)
+            if r >= 4:
+                for m, end in suffix.items():
+                    avoided[m, r] = F(exact_dot_vec(pair, end), scale**2)
+    if both == 1:
+        # A second ordinary run before the mark. Retain a common
+        # lower price for its outer wide end.
+        outer = min(pr[k] for k in (0, 3, 4, 5))
+        x = left
+        full = disc = zero
+        for m in range(1, 12):
+            x = step(x, 1, forward=True)
+            cost = outer * (a if m == 1 else a * g * e ** (m - 2))
+            full = add(full, x, cost)
+            disc = add(disc, x, cost * (discount if m == 1 else 1))
+        remote = zero
+        for _ in range(span):
+            remote = add(full, step(remote, 0, forward=True))
+        for i in range(9):
+            x = add(zero, step(remote, 0, forward=True) if i in (2, 8) else remote, outer)
+            for r0 in (3, 2, 1):
+                if r0 <= 2 and allows(i, r0):
+                    x = add(x, disc, pr[7 if i == 3 else r0])
+                x = gap_step(x, i, r0, True)
+            for l in range(1, 12):
+                x = step(x, 1, 0 if i == 7 and l == 1 else None, True)
+                cache[l, i] = x
+    if both == 2:
+        # An extra ordinary run beyond the first, across a wide gap.
+        outer = min(pr[k] for k in (0, 3, 4, 5))
+        x = right
+        full = zero
+        for m in range(1, 12):
+            x = step(x, 1)
+            cost = outer**2 * (a if m == 1 else a * g * e ** (m - 2))
+            full = add(full, x, cost)
+        right = zero
+        for _ in range(span):
+            right = add(full, step(right, 0))
+    if both == 3:
+        # A short gap between ordinary runs. The nearer call prices
+        # the trigger. Include the farther singleton discount here.
+        outer = min(pr[k] for k in (0, 3, 4, 5))
+        x = right
+        extra_end = zero
+        for m in range(1, 12):
+            x = step(x, 1)
+            cost = outer * (a * discount if m == 1 else a * g * e ** (m - 2))
+            extra_end = add(extra_end, x, cost)
+    marks = cache
+    if not marks:
+        for i in range(9):
+            x = left
+            for r0 in (3, 2, 1):
+                x = gap_step(x, i, r0, True)
+                x[0] += scale
+            for l in range(1, 12):
+                x = step(x, 1, 0 if i == 7 and l == 1 else None, True)
+                marks[l, i] = x
+
+    def price(mask):
+        return pr[2 + mask] if mask else F(1)
+
+    short = {k: zero for k in (1, 2, 7)}
+    wide = [[zero] * 4 for _ in range(11)]
+    blocked = zero
+    long = {k: zero for k in (1, 2)}
+    solo = {k: zero for k in (1, 2)}
+    touched = {k: zero for k in (1, 2)}
+    trigger = zero
+    impossible = [zero] * 4
+    for side in range(2 if both == 3 else 8 if revised else 4):
+        if both == 3:
+            adjacent = 0
+            j0 = 6 + 2 * side
+            x = add(zero, extra_end, pr[1 + side])
+            for _ in range(1 + side):
+                x = step(x, 0)
+            penalty = t * (c1 if side == 0 else c2)
+        else:
+            penalty = F(1)
+            mask = side % 4
+            adjacent = side // 4 if revised else None
+            x = step(right, 0, mask // 2, finish=both != 2)
+            x = step(x, 0, mask % 2, finish=not mask and both != 2)
+            x = step(x, 0, adjacent, finish=not mask and both != 2)
+            j0 = 2 + mask if mask else 0
+        for m in range(1, 12):
+            x = step(x, 1)
+            out = pr[j0] * (discount if both == 3 and m == 1 else 1)
+            fee0 = a if m == 1 else a * g * e ** (m - 2)
+            for k in (1, 2, 7):
+                u = discount * out if m == 1 else out
+                rem = 1 - (
+                    revised[m, k, j0, adjacent, 0] if revised else rebate[m, k, j0]
+                )
+                loss = (0 if both else (1 - u) ** 2 / 2) + u * (1 - rem)
+                if revised and k != 7:
+                    rem2 = 1 - revised[m, k, j0, adjacent, 1]
+                    for only, table, remaining in ((1, solo, rem), (0, long, rem2), (1, touched, rem2)):
+                        saved = (
+                            avoided[m, k, only] * penalty
+                            * beta ** (m - 1)
+                            * singleton
+                            / (fee0 * pr[k] * u)
+                        )
+                        improved = max(
+                            1 - remaining,
+                            1 - revised[m, k, j0, adjacent, int(table is not solo), 2] + saved,
+                        )
+                        if table is solo:
+                            solo_rebate = improved
+                        assert improved <= 1
+                        table[k] = add(
+                            table[k], x, fee0 * ((0 if both else (1 - u) ** 2 / 2) + u * improved)
+                        )
+
+                short[k] = add(short[k], x, fee0 * loss)
+                if k == 1:
+                    if revised and not both:
+                        # Additional reduction beyond the solo bound on
+                        # a touched singleton when its supplier has I_1.
+                        residual = 1 - revised[m, 7, j0, adjacent, 0]
+                        stronger = max(0, 1 - solo_rebate - c1 * residual)
+                        trigger = add(trigger, x, fee0 * pr[1] * u * stronger)
+                    if not revised:
+                        saved = rem - c1 * (1 - rebate[m, 7, j0])
+                        trigger = add(trigger, x, fee0 * pr[1] * u * max(0, saved))
+                    cap = singleton / (pr[1] * fee0) if m == 1 else F(0)
+                    blocked = add(blocked, x, fee0 * max(loss, (u if both else (1 + u * u) / 2) - cap))
+            for inward in range(4):
+                i0 = 2 + inward if inward else 0
+                u = price(inward)
+                base = (
+                    u
+                    * out
+                    * (
+                        1
+                        - (
+                            revised[m, i0, j0, adjacent, 0]
+                            if revised
+                            else rebate[m, i0, j0]
+                        )
+                    )
+                )
+                for code in range(11 if revised else 4):
+                    pay = base
+                    if code >= 4:
+                        # Unclipped revised bound minus the disjoint leaves.
+                        saved = avoided[m, code] * penalty * beta ** (m - 1) * singleton / fee0
+                        pay = min(pay, u * out * revised[m, i0, j0, adjacent, 0, 2] - saved)
+                        assert pay >= 0
+                    if code in (1, 2):
+                        pay = min(
+                            pay,
+                            pr[code]
+                            * out
+                            * (discount if m == 1 else 1)
+                            * (raw[m, code, j0, adjacent] if revised else raw[m, code, j0]),
+                        )
+                    if code == 1 and revised:
+                        # If the neighboring run continues, the restart is
+                        # impossible. Otherwise it is touched at its only site.
+                        pay = min(pay, pr[1] * out * (discount if m == 1 else 1)
+                                  * raw[m, 1, j0, adjacent]
+                                  - avoided[m, 1, 1] * penalty * beta ** (m - 1) * singleton / fee0)
+                        assert pay >= 0
+                    if code == 3 and m == 1:
+                        pay = min(pay, singleton / fee0)
+                    if code == 1:
+                        impossible[inward] = add(impossible[inward], x, fee0 * pay)
+                    loss = (u * out if both else (u * u + out * out) / 2) - pay
+                    assert loss >= 0
+                    wide[code][inward] = add(wide[code][inward], x, fee0 * loss)
+
+    # The near three seam vacancies have fixed interior bits at
+    # distances two and three from the restart. Read each mask once.
+    mask_vectors = {}
+    def merge(code, j=0, d=7):
+        if code not in mask_vectors:
+            src = impossible if code == -1 else wide[code]
+            mask_vectors[code] = [
+                step(step(step(x, 0), 0, mask % 2), 0, mask // 2)
+                for mask, x in enumerate(src)
+            ]
+        combined = zero
+        for mask, x in enumerate(mask_vectors[code]):
+            factor = F(1)
+            for shift in (2, 3):
+                if mask & (1 << (shift - 2)):
+                    r0 = d - shift
+                    if vacant(j, r0):
+                        factor = F(0)
+                    else:
+                        factor *= fee(j, r0)
+            if factor:
+                combined = add(combined, x, factor)
+        return combined
+
+    merged = merge(0)
+    far = zero
+    for r in reversed(range(7, 7 + span)):
+        here = merge(r) if revised and r <= 10 else merged
+        far = add(here, step(far, 0))
+
+    gain = {}
+    log("reflection vectors", revised is not None)
+    for j in range(9):
+        total = zero
+        longer = zero
+        single = zero
+        near2 = zero
+        if revised and j == 0 and not both:
+            singleton_trigger = gap_step(trigger, 0, 1)
+        for d in range(2, 8):
+            special = None
+            special1 = near = None
+            if d <= 3:
+                if not allows(j, d - 1):
+                    continue
+                k = 7 if j == 3 else d - 1
+                x = add(zero, blocked if j == 4 and d == 2 else short[k], pr[k])
+                if revised and j == 0:
+                    special = add(zero, long[k], pr[k])
+                    near = add(zero, touched[k], pr[k])
+                    special1 = add(zero, solo[k], pr[k])
+                if not revised and j == 0 and d == 2:
+                    special = trigger
+                rmax = d - 1
+            elif d == 7:
+                x, rmax = far, 3
+            else:
+                if d == 4 and j in (2, 8):
+                    continue
+                x = zero
+                offset = {1: 2, 6: 2, 2: 3, 8: 3}.get(j)
+                code = 0
+                if offset and d - offset in (2, 3):
+                    code = d - offset - 1
+                if j in (4, 5) and d == 4:
+                    code = 3
+                if j in ((1, 2, 6, 8) if revised else (1, 2)) and code == 1:
+                    special = merge(-1, j, d)
+                if revised and not code:
+                    code = d
+                x = merge(code, j, d)
+                rmax = d - 4
+            for r0 in range(rmax, 0, -1):
+                x = gap_step(x, j, r0)
+                if special is not None:
+                    special = gap_step(special, j, r0)
+                if special1 is not None:
+                    near = gap_step(near, j, r0)
+                    special1 = gap_step(special1, j, r0)
+            total = add(total, x)
+            if revised and j == 0:
+                near2 = add(near2, x if near is None else near)
+                single = add(single, x if special1 is None else special1)
+            if special is not None:
+                longer = add(longer, special)
+            elif revised and j == 0:
+                longer = add(longer, x)
+        if j == 7:
+            total[:-2][(first & 240) != 0] = 0
+        if revised and j in (6, 8) and not both:
+            trigger_leaf = zero
+            for mask in range(16):
+                bits = [mask >> k & 1 for k in range(4)]
+                trigger_here = (bits[0] or bits[1]) if j == 6 else bits[1]
+                extra_edge = bits[2 if j == 6 else 3]
+                touch = j == 8 and bits[2] and not trigger_here
+                if not (trigger_here or extra_edge or touch):
+                    continue
+                wgt = (c1 if j == 6 else c2) if trigger_here else F(1)
+                wgt *= t ** bits[1 if j == 6 else 2]
+                part = right
+                for idx in range(3, -1, -1):
+                    part = step(part, 0, bits[idx], finish=not any(bits[idx:]))
+                if trigger_here or touch:
+                    trigger_leaf = add(
+                        trigger_leaf,
+                        part,
+                        wgt
+                        * (
+                            1
+                            - singleton
+                            / (
+                                a
+                                * (pr[2] if touch else pr[7])
+                                * discount
+                                * min(pr[k] for k in [0, 3, 4, 5, 6, 8])
+                                * discount
+                            )
+                        ),
+                    )
+                if extra_edge:
+                    longer = add(longer, part, wgt * (1 - t))
+        for (l, i), x in marks.items():
+            pay = c1 ** ((i == 6) + (j == 6))
+
+            def dot(y):
+                return pay * F(exact_dot_vec(x, y), scale**2)
+
+            gain[l, i, j] = dot(
+                (longer if l >= 2 else single) if revised and j == 0 else total
+            )
+            if not revised:
+                gain[l, i, j, 1] = dot(longer)
+            elif j in (6, 8) and not both:
+                gain[l, i, j] += min(dot(longer), dot(trigger_leaf))
+            elif j in (1, 2):
+                gain[l, i, j, 1] = dot(longer)
+            elif j == 0:
+                if l == 1 and not both:
+                    gain[l, i, j, 1] = dot(singleton_trigger)
+                gain[l, i, j, 2] = dot(near2) - dot(longer)
+    return gain
+
+
+upper = F("4.1564932")
+
+
+def upper_bound():
+    assert all(r > 0 for r in [a, g, e, b, discount, *pr, *z, *v, *h])
+    assert z[1:] == z[:0:-1] and h[1:] == h[:0:-1] and v[1:] == v[:0:-1]
+    assert t <= 1 and 0 < c1 <= 1 and 0 < c2 <= 1 and g / e < discount**2 <= 1
+    records = compute(graph())
+    stop = len(records[0])
+    assert len(records) == 9 and all(len(row) == stop for row in records)
+    assert stop >= 12
+    left = (0, 1, 2, 3, 4, 5, 7)
+    right = (0, 3, 4, 5, 6, 8)
+    beta = F("0.291154")
+
+    def ratio(l, i, j, gain, adj=0, extended=0):
+        u, w = records[i][l - 1][j], records[j][l - 1][i]
+        X = (a if l == 1 else a * g * e ** (l - 2)) * pr[i] * pr[j]
+        if l == 1:
+            X *= discount ** (int(i in (1, 2, 7)) + int(j in (6, 8)))
+        avg = F(u + w, 2 * FUNIT * GUNIT) * (e / b) ** (l - 1)
+        if i == 7 and l == 1:
+            assert avg >= 1
+            avg = F(1)
+        elif gain and l <= 11:
+            avg -= gain[l, i, j] + gain[l, j, i]
+            if l == 2 and (l, i, j, 2) in gain and (l, j, i, 2) in gain:
+                avg -= max(0, min(gain[l, i, j, 2], gain[l, j, i, 2]))
+            if adj and j == 0:
+                avg -= gain[l, i, j, 1]
+            if extended and i in (1, 2):
+                avg -= gain[l, j, i, 1]
+        assert avg > 0
+        return beta**l * avg / X
+
+    Q = F("1.13119")
+    rebate = {
+        (l, i, j): max(F(0), 1 - ratio(l, i, j, None) / Q)
+        for l in range(1, 12)
+        for i in left
+        for j in right
+    }
+    raw = {
+        (l, i, j): ratio(l, i, j, None) / Q
+        for l in range(1, 12)
+        for i in (1, 2)
+        for j in right
+    }
+    avoided = {}
+    cache = {}
+    coarse = reflection_gain(12, 38, cache, rebate, raw, beta / Q, avoided=avoided)
+    # Only take outward one-child savings for an alternative code.
+    # No neighbor in the supplying piece is assumed on its inward side.
+    alt = {}
+    for m in range(1,12):
+        for code in (1,2):
+            for j0 in right:
+                for adj in range(2):
+                    save = coarse[m, code, j0]
+                    if adj and j0 == 0:
+                        save += coarse[m, code, j0, 1]
+                    X = (a if m == 1 else a*g*e**(m-2))*pr[code]*pr[j0]
+                    if m == 1:
+                        X *= discount**(1 + int(j0 in (6,8)))
+                    alt[m,code,j0,adj] = raw[m,code,j0] - beta**m * save/(Q*X)
+    raw.update(alt)
+    revised = {
+        (l, i, j, adj, extended): max(
+            F(0), 1 - ratio(l, i, j, coarse, adj, extended) / Q
+        )
+        for l in range(1, 12)
+        for i in left
+        for j in right
+        for adj in range(2)
+        for extended in range(2)
+    }
+    revised.update(
+        {
+            (l, i, j, adj, extended, 2): ratio(l, i, j, coarse, adj, extended) / Q
+            for l in range(1, 12)
+            for i in (0, 1, 2, 3, 4, 5)
+            for j in right
+            for adj in range(2)
+            for extended in range(2)
+        }
+    )
+    gain = reflection_gain(12, 38, cache, rebate, raw, beta / Q, revised, avoided, beta)
+    # One on each side, then two on the same side.
+    second = reflection_gain(11, 32, {}, rebate, raw, beta / Q, revised, avoided, beta, 1)
+    near_cache = {}
+    pair = reflection_gain(11, 32, near_cache, rebate, raw, beta / Q, revised, avoided, beta, 3)
+    extra = reflection_gain(11, 32, near_cache, rebate, raw, beta / Q, revised, avoided, beta, 2)
+    for l in range(1, 12):
+        for i in range(9):
+            for j in range(9):
+                gain[l, i, j] += pair[l, i, j] + extra[l, i, j] + max(second[l, i, j], second[l, j, i]) / 2
+    for l in range(1,12):
+        for i in (0,1,2,3,4,5):
+            for j in right:
+                # Avoid any overlap with a pending neighbor correction.
+                if j in (6,8): continue
+
+                for adj in range(2):
+                    for ext in range(2):
+                        newer = ratio(l, i, j, gain, adj if l == 1 else 0, ext) / Q
+                        k = (l,i,j,adj,ext)
+                        revised[k+(2,)] = min(revised[k+(2,)],newer)
+                        revised[k] = max(F(0),1-revised[k+(2,)])
+    gain = reflection_gain(13, 36, {}, rebate, raw, beta / Q, revised, avoided, beta)
+    for l in range(1,12):
+        for i in range(9):
+            for j in range(9):
+                gain[l,i,j] += pair[l,i,j]+extra[l,i,j]+max(second[l,i,j],second[l,j,i])/2
+    prices = []
+    for l in range(1, stop + 1):
+        candidates = [(ratio(l, i, j, gain), i, j) for i in left for j in right]
+        worst, i, j = max(candidates)
+        log(
+            "length",
+            l,
+            "maximizer",
+            i,
+            j,
+            "required Q in 1e-10 units (ceil)",
+            ceilrat(worst * 10**10),
+        )
+        prices.extend(x[0] for x in candidates)
+    assert len(prices) == 42 * stop and all(r <= Q for r in prices)
+
+    assert 0 < beta <= b
+    B = prod(h) * prod(v)
+    J = beta * B * prod(z)
+    K = Q * B
+    assert 0 < K < 1
+    p, q = 71, 45
+    s = F(6180339, 10**7)
+    assert 2 * s >= 1 and s * s <= 1 - s
+    assert upper ** (16 * q) * s ** (10 * q + 11 * p) > 2 ** (6 * q + 5 * p)
+    assert upper ** (4 * D * q) * J ** (4 * q) > K**p
+    assert L < upper < F("4.1566795")
+    log("certified", len(prices), "inequalities and common tail; Q =", Q)
+
+
+if __name__ == "__main__":
+    log("NumPy", np.__version__)
+    lower_bound()
+    upper_bound()
+    result = ["4.00253180107", "4.1564932"]
+    assert list(map(F, result)) == [L, upper]
+    for name in ("memory.peak", "memory.swap.peak"):
+        try:
+            with open("/sys/fs/cgroup/" + name) as stream:
+                log(name, int(stream.read()))
+        except OSError:
+            pass
+    log("cpu_ms", time.process_time_ns() // 10**6)
+    print(json.dumps({"interval": result}))
