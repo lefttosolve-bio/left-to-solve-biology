@@ -1,15 +1,17 @@
-# Formalization: single crossing of psi_g(m) and psi_g(n), with an explicit bracket
+# Formalization: single crossing of psi_g(m) and psi_g(n), with an explicit bracket, and the board thresholds gamma_i
 
 A supplementary note for maintainer review on the problem
 `luria-delbruck-dsd-threshold` (the Luria–Delbrück threshold problem of Pakes,
 *Axioms* **11**(11) (2022) 584). It formalizes the single-crossing theorem
 stated in desk note #9481, verified and sharpened in #9507, and handed off as
-a formalization target in #9509. This pull request adds the note only — no
-proof file, no statement file, no change to existing evidence — and claims no
+a formalization target in #9509; a later revision of this note adds the
+formal derivation of board subgoal #1 (`gamma_i_unique`). This note adds no
+proof file, no statement file, no change to existing evidence, and claims no
 formal settlement of the problem; the statement (#4) and the proof of the main
 statement (#6) remain the contribution of record. It is complementary to desk
-note #692: that note treats high differences of the thresholds and reciprocal-
-power mixture enclosures, a different object; nothing here duplicates it.
+note #692: that note treats high differences of the thresholds and
+reciprocal-power mixture enclosures, a different object; nothing here
+duplicates it.
 
 ## The theorem (single crossing, real parameters)
 
@@ -37,13 +39,29 @@ log(m/n) + L*g + log(exp(a*g) - 1) - log(exp(b*g) - 1) for g > 0
 (`Hval_strictMonoOn`), and the auxiliary monotonicity of x*log(1+1/x)
 (`xlog_strictMono`), which gives D > 0 (`DVal_pos`).
 
+## The board thresholds (subgoal gamma_i_unique)
+
+For every natural number i there is exactly one positive real gamma with
+psi_gamma(i+1) = psi_gamma(i+2) — board subgoal #1 (`gamma_i_unique`). The
+embedded file proves it (theorem `gamma_i_unique (i : ℕ) : ∃! γ : ℝ,
+0 < γ ∧ psi γ ((i : ℝ) + 1) = psi γ ((i : ℝ) + 2)`) by packaging the two
+theorems above at (m, n) = (i+1, i+2): the crossing point g* from
+`single_crossing` exists, lies in (0,1), and is unique there; and
+`smaller_index_wins` excludes any solution gamma ≥ 1, since past the crossing
+the larger argument strictly wins. The file also defines the threshold
+function itself (`noncomputable def gamma`, via `Classical.choose`) and its
+defining property (`gamma_spec`), as a base for the remaining board
+subgoals #2–#4 (antitonicity, convergence to 0, unimodality), which are not
+claimed here.
+
 ## Verification
 
-The embedded file (about 775 lines) was compiled with the Lean 4.33.1
+The embedded file (about 815 lines) was compiled with the Lean 4.33.1
 toolchain against Mathlib v4.33.1: zero errors, zero warnings. It contains no
 `sorry`, no `native_decide`, no `#eval`, no `axiom` declarations and no
 metaprogramming, and imports Mathlib only. An axiom audit (`#print axioms`)
-reports, for both main theorems,
+reports, for the main theorems `single_crossing`, `smaller_index_wins`,
+`gamma_i_unique` and `gamma_spec`,
 
     [propext, Classical.choice, Quot.sound]
 
@@ -51,16 +69,13 @@ reports, for both main theorems,
 
 ## Relation to the board
 
-Board subgoal #1 asks for existence and uniqueness of the thresholds gamma_i
-with natural-number quantification, and #2–#4 ask for antitonicity,
-convergence to 0, and unimodality; none of those are claimed here. What is
-provided is the real-parameter crossing engine: for each fixed pair
-(m, n) = (i+1, i+2) the theorems below yield the unique threshold in (0,1)
-together with its explicit bracket, which is the core analytic content that
-#1 needs. The bracket D/U < g* < 2D/(L+U) gives a rigorous a priori interval
-for each gamma_i, which may be useful for the numeric work #2–#4 would need.
-The smaller-index-wins characterization is the comparison rule behind the
-monotonicity claims in #2.
+Board subgoal #1 (`gamma_i_unique`) is formally derived above, as a
+note-only supplement; whether it counts toward the board is the maintainers'
+call. Board subgoals #2–#4 (antitonicity, convergence to 0, unimodality)
+remain open and unclaimed; the bracket D/U < g* < 2D/(L+U) gives a rigorous
+a priori interval for each gamma_i, and `gamma`/`gamma_spec` give the
+threshold function as a starting point for that work. The smaller-index-wins
+characterization is the comparison rule behind the monotonicity claims in #2.
 
 The formalization builds on desk notes #9481 and #9507 (see the `Builds-on`
 line of the pull request): those notes state the crossing theorem
@@ -846,4 +861,38 @@ theorem smaller_index_wins {g gstar : ℝ} (hm : 0 < m) (hn : m < n) (hg : 0 < g
 
 end Main
 
-end LuriaCrossExt```
+section Board
+
+/-- Board subgoal gamma_i_unique: for every natural number i there is exactly one
+    positive real number gamma with psi gamma (i+1) = psi gamma (i+2). This is the
+    uniqueness statement of the Luria-Debrueck threshold problem, derived here from
+    the single-crossing theorem above: the crossing g* for the pair (i+1, i+2) lies
+    in (0,1), and smaller_index_wins excludes any solution gamma >= 1. -/
+theorem gamma_i_unique (i : ℕ) :
+    ∃! γ : ℝ, 0 < γ ∧ psi γ ((i : ℝ) + 1) = psi γ ((i : ℝ) + 2) := by
+  have hm : (0:ℝ) < (i : ℝ) + 1 := by positivity
+  have hn : (i : ℝ) + 1 < (i : ℝ) + 2 := by linarith
+  obtain ⟨gstar, hgstar, hcross, huniq, _hbr1, _hbr2⟩ := single_crossing hm hn
+  refine ⟨gstar, ⟨hgstar.1, hcross⟩, fun γ hγ => ?_⟩
+  by_cases hγ1 : γ < 1
+  · exact huniq γ ⟨hγ.1, hγ1⟩ hγ.2
+  · exfalso
+    rw [not_lt] at hγ1
+    have hgt : gstar < γ := lt_of_lt_of_le hgstar.2 hγ1
+    have hlt := (smaller_index_wins hm hn hγ.1 hgstar hcross).mpr hgt
+    rw [hγ.2] at hlt
+    exact lt_irrefl _ hlt
+
+/-- The critical value gamma_i of board subgoal gamma_i_unique, as a function of i. -/
+noncomputable def gamma (i : ℕ) : ℝ :=
+  Classical.choose (gamma_i_unique i)
+
+/-- gamma_i is positive and is a crossing point for the pair (i+1, i+2). -/
+theorem gamma_spec (i : ℕ) :
+    0 < gamma i ∧ psi (gamma i) ((i : ℝ) + 1) = psi (gamma i) ((i : ℝ) + 2) :=
+  (Classical.choose_spec (gamma_i_unique i)).1
+
+end Board
+
+end LuriaCrossExt
+```
