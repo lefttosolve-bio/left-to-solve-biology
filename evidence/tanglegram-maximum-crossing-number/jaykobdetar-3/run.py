@@ -77,4 +77,13 @@ if __name__=='__main__':
     original=calc(L,R,20,False)
     reduced=calc(L,R,20,True)
     require(original==reduced==EXPECTED,'dual exact replay')
+    def newick(tree, node):
+        left, right, label = tree[node]
+        if label >= 0:
+            return str(label)
+        return f"({newick(tree, left)},{newick(tree, right)})"
+
+    print("Left tree (Newick):", newick(L, len(L) - 1) + ";")
+    print("Right tree (Newick):", newick(R, len(R) - 1) + ";")
+    print("Matching (left -> right):", ", ".join(f"{i}->{i}" for i in range(20)))
     print(json.dumps({'interval':[str(original),str(original)]}))
