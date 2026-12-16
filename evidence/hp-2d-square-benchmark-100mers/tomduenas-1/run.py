@@ -86,7 +86,7 @@ def verify_walk(seq, steps):
 
 
 # --- mod_disconnected ---
-"""Certified disconnected-core refutation for S100a at p(H) <= 22."""
+"""Certified disconnected-core refutation for S100a at p(H) <= 20 (C >= 51)."""
 
 import os
 

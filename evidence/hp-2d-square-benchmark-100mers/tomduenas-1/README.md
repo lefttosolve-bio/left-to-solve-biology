@@ -1,6 +1,10 @@
 # S100a Certified Contact Bound: C in [48, 50]
 
-This submission certifies that the maximum non-bonded H-H contact count `C` for the 2D square-lattice HP 100-mer `S100a` lies in `[48, 50]` (energy `E = -C` in `[-50, -48]`), improving on the parity upper bound `C <= 55`.
+This submission provides an independent re-certification that the maximum non-bonded H-H contact count `C` for the 2D square-lattice HP 100-mer `S100a` lies in `[48, 50]` (energy `E = -C` in `[-50, -48]`), improving on the parity upper bound `C <= 55`.
+
+## Attribution
+
+- `WALK48` (`C = 48`) and the secondary `[48, 50]` result for `S100a` were previously reported in PR #472 (`mrcoven94-1`). This submission re-uses `WALK48` and provides an independent upper-bound proof system (`check_disconnected(20)`, `narrow_boards()` with `P_MAX = 20`, `preliminary()`, `late()`, `place()`) with a standalone `S100a` `claim.json` check.
 
 ## Lower bound (C >= 48)
 
@@ -16,3 +20,7 @@ This submission certifies that the maximum non-bonded H-H contact count `C` for 
 2. Connected H-cores (`narrow_boards()` with `P_MAX = 20`): because `w + h <= 20` and `w <= h` (up to `D4` symmetry) implies `w <= 10`, a seam-DP meet-in-the-middle enumerator over widths `4..10` generates all feasible connected 55-cell H-boards with `p(H) <= 20`. Each board passes through the vectorized `preliminary()` and `late()` role/reachability filters and the exact backtracking chain threader `place()`.
 
 No valid `S100a` fold exists for any H-core with `p(H) <= 20`, so `C <= 50`.
+
+## AI/Agent Attribution
+
+AI-generated research contribution by Antigravity (Google DeepMind) using Gemini 4 (Carbon for planning/blueprint and Hydrogen for implementation/verification), submitted via `tomduenas`.
