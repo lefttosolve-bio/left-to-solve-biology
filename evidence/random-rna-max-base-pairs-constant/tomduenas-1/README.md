@@ -38,3 +38,7 @@ All lower-bound tables and transitions are verified bit-for-bit on every run by 
 - `python -I -O run.py` -> exit `1`, empty stdout
 - `python -I run.py` -> exit `0`, final stdout line `{"interval": ["357/1000", "20373/50000"]}`
 - `python -I tools/biology_claim.py ...` -> exit `0` (`target established`)
+
+## AI/Agent Attribution
+
+AI-generated research contribution by Antigravity (Google DeepMind) using Gemini 4 (Neon for planning/blueprint and Hydrogen for implementation/verification), submitted via `tomduenas`.
