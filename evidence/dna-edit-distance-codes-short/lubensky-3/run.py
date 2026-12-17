@@ -283,8 +283,8 @@ def largest(graph):
     return size, set(solutions)
 
 
-def extended(core, expected):
-    require(len(core) == 346, "extended core")
+def extended(core, expected, core_size=346, matching=None):
+    require(len(core) == core_size, "extended core")
     keys = {s for w in core for s in signatures(w)}
     free = sorted(w for w in map("".join, product("0123", repeat=7))
                   if keys.isdisjoint(signatures(w)))
@@ -294,8 +294,12 @@ def extended(core, expected):
             graph[i] |= 1 << j
             graph[j] |= 1 << i
     edges = sum(m.bit_count() for m in graph)//2
+    if matching is not None:
+        pairs = {frozenset((free[i], free[j])) for i, mask in enumerate(graph)
+                 for j in bits(mask)}
+        require(pairs == matching and all(m.bit_count() == 1 for m in graph), "matching")
     size, winners = largest(graph)
-    require(size == 27 and all(w.bit_count() == 27 for w in winners), "optimum")
+    require(core_size+size == 373 and all(w.bit_count() == size for w in winners), "optimum")
     for p in permutations("0123"):
         for rev in (False, True):
             g = ("".join(p), rev)
@@ -316,7 +320,7 @@ def extended(core, expected):
             fixed[i] += int(v == w)
     require((len(free), edges, fixed, classes) == expected, "extended counts")
     require(sum(fixed) == 6*classes, "orbit count")
-    print("Core 346, candidates", len(free), "edges", edges, "size", 346+size, "completions", len(winners), "classes", classes, file=sys.stderr)
+    print("Core", core_size, "candidates", len(free), "edges", edges, "size", core_size+size, "completions", len(winners), "classes", classes, file=sys.stderr)
     return len(winners), classes
 
 
@@ -330,6 +334,40 @@ def check_extended(first, second):
     require(overlap == 25 and 2*346-overlap > 373, "cross-family overlap")
     print("Together", n+m, "codes in", i+j, "classes at size 373.", file=sys.stderr)
     return a, b, n+m, i+j
+
+
+REPS_D = """
+0000000
+0011100 0123210 1003001 1012101 1113111 1130311 1220221 1300031
+0000121 0001133 0010210 0011312 0012333 0100302 0101212 0102021
+0102330 0103203 0110001 0111230 0112103 0120023 0120331 0121221
+0121313 0122112 0122233 0130213 0131011 0132301 0133002 0133333
+1000203 1001321 1002022 1003123 1010231 1010322 1011033 1011202
+1013012 1021132 1022212 1022331 1031111 1033332 1100122 1103331
+1111213 1112221 1112332 1120232 1121322 1123021 1131231 1132113
+1133212 1200332 1201131 1201223 1210212 1212031 1213023 1231312
+1303312 1312112
+""".split()
+
+
+def verify_fourth(a, b, c):
+    code = set().union(*(orbit(x) for x in REPS_D))
+    require(len(code) == 373 and len(REPS_D) == 67, "fourth code size")
+    require(all(len(w) == 7 and set(w) <= set("0123") for w in code), "fourth alphabet")
+    hist = Counter(levenshtein(x, y) for x, y in combinations(code, 2))
+    require(hist == {3:7863, 4:18324, 5:25758, 6:14898, 7:2535}, "fourth distances")
+    print("Fourth distance distribution", sorted(hist.items()), file=sys.stderr)
+    small = code - orbit("0000121") - orbit("0121221")
+    pairs = {frozenset((action(x, g), action(y, g))) for g in GROUP
+             for x, y in (("0000121", "0100111"), ("0121221", "0212213"))}
+    extended(small, (24, 12, [4096, 64, 16, 4, 16, 4], 700), 361, pairs)
+    d = small - orbit("0102021") - {"0000000"}
+    n, k = extended(d, (40, 42, [7168, 160, 16, 4, 16, 4], 1228), 354)
+    for other, expected in ((a, 24), (b, 24), (c, 26)):
+        overlap = max(len(d & {action(x, ("".join(p), rev)) for x in other})
+                      for p in permutations("0123") for rev in (False, True))
+        require(overlap == expected and len(d)+len(other)-overlap > 373, "fourth overlap")
+    return code, n, k
 
 
 REPS_C = """
@@ -435,8 +473,9 @@ def enclosure():
     core, *_ = verify_family({word.translate(table) for word in WORDS})
     _, second_core, *_ = verify_second(core)
     a, b, n, k = check_extended(core, second_core)
-    verify_third(a, b, 7)
-    print(8*n+8, 'labeled codes in', k+1, 'classes', file=sys.stderr)
+    c = verify_third(a, b, 7)
+    _, m, j = verify_fourth(a, b, c)
+    print(8*(n+m+1), 'labeled codes in', k+j+1, 'classes', file=sys.stderr)
     print(" ".join(WORDS), file=sys.stderr)
     return size, size
 

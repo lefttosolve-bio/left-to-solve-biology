@@ -1,11 +1,11 @@
-# Quaternary edit codes with 373 words in 2,064 equivalence classes
+# Quaternary edit codes with 373 words in 3,292 equivalence classes
 
 The explicit code in `WORDS` proves **E₄(7,3) ≥ 373**. It consists of 373
 distinct length-seven words over A, C, G, T with minimum unit-cost
 Levenshtein distance three. The interval in `claim.json` is the exact size
-of this code. The unrestricted maximum remains open. Two families and a third isolated example give
-2,064 distinct classes under alphabet permutations and word reversal.
-Their images yield 95,072 labeled codes of the same size.
+of this code. The unrestricted maximum remains open. Three families and an isolated example give
+3,292 distinct classes under alphabet permutations and word reversal.
+Their images yield 152,416 labeled codes of the same size.
 
 The [problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short)
 sets a threshold of 365 for this cell. [Yeung’s table](https://abrahamyeung.com/edit-codes/)
@@ -203,16 +203,40 @@ the gaps. The checker verifies this as follows.
   as soon as the union exceeds seven. This covers any minimal change.
   No nonshrinking change occurs.
 
+## A fourth construction from a three-for-six exchange
+
+A run on 2,048 of the 2,218 permissible orbits (shuffle seed 2412000000,
+trial 3414752127) gave a code of size 370. Exchanging the orbit of
+`1102011` for that of `0102021` replaces three words by six. The result,
+listed as 67 representatives in `REPS_D`, has 7,863, 18,324, 25,758,
+14,898 and 2,535 pairs at distances three through seven.
+
+Removing the two orbits represented by `0000121` and `0121221` leaves
+361 words. The graph on the 24 possible additions consists of twelve
+disjoint edges. These are precisely the H-images of the pairs
+(`0000121`, `0100111`) and (`0121221`, `0212213`). Taking one endpoint
+per edge gives 2¹² = 4,096 largest completions. Their fixed counts in the
+order above are 4,096, 64, 16, 4, 16, 4, giving 700 classes.
+
+Also removing the zero word and the orbit of `0102021` leaves 354 words.
+The new graph has 40 vertices and 42 edges. Its largest independent sets
+have size 19. The checker enumerates **7,168 completions in 1,228 classes**,
+including the 4,096 just described. The fixed counts are 7,168, 160, 16,
+4, 16, 4. Every transformed 354-word core meets either 346-word core in
+at most 24 words and the third code in at most 26 words. Thus none of
+these completions is equivalent to an earlier example.
+
 ## Counting all images of these examples
 
-For each of the two 346-word cores, precisely six transformations preserve
-the core. All other images have too small an intersection to occur in
-a common completion. Taking all 48 transformations thus gives eight
-pairwise disjoint copies of each family. The third code has eight distinct
-images. Each meets either 346-word core in at most 28 words, ruling out
-any overlap with the two families. In total this exhibits
-8 · (8,704 + 3,179) + 8 = **95,072 labeled codes** in
-1,492 + 571 + 1 = **2,064 classes**. These counts apply to the constructions
-and their images. They place no upper bound on the number of other codes.
+For each of the two 346-word cores and the 354-word core, precisely six
+transformations preserve the core. All other images have too small an
+intersection to occur in a common completion. Taking all 48 transformations
+therefore gives eight pairwise disjoint copies of each family. The third
+code has eight distinct images. Each meets either 346-word core in at
+most 28 words, ruling out overlap with the first two families as well.
+In total this exhibits 8 · (8,704 + 3,179 + 7,168 + 1) = **152,416 labeled
+codes** in 1,492 + 571 + 1,228 + 1 = **3,292 classes**. These counts apply
+to the constructions and their images. They place no upper bound on the
+number of other codes.
 
 The search, verification and write-up were developed with OpenAI Codex.
