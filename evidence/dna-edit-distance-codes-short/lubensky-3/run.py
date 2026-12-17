@@ -404,6 +404,62 @@ def verify_fifth(a, b, c, fourth):
     return code, n, k
 
 
+REPS_F = """
+0000000
+0103010 0120210 1001001 1133311 1200021 1231321 1313131 1330331
+0001210 0010122 0011303 0012031 0013113 0013220 0100321 0101102
+0102022 0102231 0110333 0111013 0111222 0112121 0113132 0120302
+0121323 0122112 0123201 0130012 0131031 0131120 0132213 0133003
+0133322 1000102 1000323 1002113 1003022 1003331 1011311 1012023
+1013302 1020011 1021032 1023123 1030121 1031333 1032222 1033112
+1100332 1102212 1103223 1110031 1112313 1113012 1120113 1121122
+1121331 1123021 1132032 1201012 1210213 1211332 1222132 1310123
+1311112 1321223
+""".split()
+
+
+REPS_G = """
+0000000
+0011100 0101010 1001001 1100011 1121211 1132311 1220221 1302031
+1310131 1323231
+0000112 0001032 0010211 0011023 0012222 0012303 0013132 0100121
+0101323 0102202 0103113 0110033 0110312 0111122 0111231 0112011
+0112320 0120002 0121021 0121103 0122132 0123223 0130301 0132333
+0133131 0133322 1000202 1002122 1002211 1003313 1011113 1011221
+1012233 1012312 1013022 1020111 1021132 1022103 1030021 1031333
+1032131 1033223 1103321 1113031 1113213 1120023 1121322 1130132
+1131121 1200113 1202223 1203332 1213323 1222331 1223112 1301012
+1310223
+""".split()
+
+
+def verify_last(a, b, c, fourth, fifth):
+    d = fourth - orbit("0000121") - orbit("0121221") - orbit("0102021") - {"0000000"}
+    removed = "1020011 1023201 1231321 0103120 1003102 1031211 0121202".split()
+    e = fifth - set().union(*(orbit(x) for x in removed))
+    require((len(d), len(e)) == (354, 337), "earlier cores")
+    earlier = [a, b, c, d, e]
+    f, g = (set().union(*(orbit(x) for x in reps)) for reps in (REPS_F, REPS_G))
+    for code, counts in ((f, [7959, 18390, 25716, 15054, 2259]),
+                         (g, [7761, 17658, 25416, 15873, 2670])):
+        require(len(code) == 373 and all(len(w) == 7 and set(w) <= set("0123") for w in code), "last lists")
+        hist = Counter(levenshtein(x, y) for x, y in combinations(code, 2))
+        require(hist == dict(zip(range(3, 8), counts)), "last distances")
+        print("Additional distribution", sorted(hist.items()), file=sys.stderr)
+    last = g - orbit("1213323")
+    n, k = extended(last, (12, 6, [64, 8, 4, 2, 4, 2], 14), 367)
+    for base in (f, last):
+        images = set()
+        for p in permutations("0123"):
+            for rev in (False, True):
+                image = frozenset(action(x, ("".join(p), rev)) for x in base)
+                images.add(image)
+                require(all(len(image & other) <= 25 for other in earlier), "separate families")
+        require(len(images) == 8, "eight distinct images")
+        earlier.append(base)
+    return f, g, n+1, k+1
+
+
 REPS_C = """
 0000000
 0110110 1002001 1021201 1100011 1122211 1203021 1312131 1320231
@@ -509,8 +565,9 @@ def enclosure():
     a, b, n, k = check_extended(core, second_core)
     c = verify_third(a, b, 7)
     fourth, m, j = verify_fourth(a, b, c)
-    _, z, t = verify_fifth(a, b, c, fourth)
-    print(8*(n+m+z+1), 'labeled codes in', k+j+t+1, 'classes', file=sys.stderr)
+    fifth, z, t = verify_fifth(a, b, c, fourth)
+    _, _, h, v = verify_last(a, b, c, fourth, fifth)
+    print(8*(n+m+z+h+1), 'labeled codes in', k+j+t+v+1, 'classes', file=sys.stderr)
     print(" ".join(WORDS), file=sys.stderr)
     return size, size
 

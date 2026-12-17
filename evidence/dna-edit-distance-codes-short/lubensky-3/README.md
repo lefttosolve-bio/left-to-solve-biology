@@ -1,11 +1,11 @@
-# Quaternary edit codes with 373 words in 11,346 equivalence classes
+# Quaternary edit codes with 373 words in 11,361 equivalence classes
 
 The explicit code in `WORDS` proves **E₄(7,3) ≥ 373**. It consists of 373
 distinct length-seven words over A, C, G, T with minimum unit-cost
 Levenshtein distance three. The interval in `claim.json` is the exact size
-of this code. The unrestricted maximum remains open. Four families and an isolated example give
-11,346 distinct classes under alphabet permutations and word reversal.
-Their images yield 536,608 labeled codes of the same size.
+of this code. The unrestricted maximum remains open. Five families and two further examples give
+11,361 distinct classes under alphabet permutations and word reversal.
+Their images yield 537,128 labeled codes of the same size.
 
 The [problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short)
 sets a threshold of 365 for this cell. [Yeung’s table](https://abrahamyeung.com/edit-codes/)
@@ -251,17 +251,32 @@ the two 346-word cores, the third code and the 354-word core under all
 48 transformations are 22, 19, 14 and 16, respectively. All four unions
 therefore have more than 373 words, ruling out cross-family equivalence.
 
+## Two further constructions
+
+The same search settings as for the fifth code also produced `REPS_F`
+and `REPS_G` (trials 3821376989 and 3862380332). Both codes have 373 words.
+The respective counts at distances three through seven are 7,959, 18,390,
+25,716, 15,054, 2,259 and 7,761, 17,658, 25,416, 15,873, 2,670.
+
+The sixth code gives a single class. For the seventh, removing the orbit
+of `1213323` leaves 367 words. The graph of possible additions consists of
+six disjoint edges. Choosing one endpoint per edge gives 64 optimal
+completions. The fixed counts of 64, 8, 4, 2, 4, 2 yield 14 classes. Each
+of these last two bases has eight distinct images. Under any transformation
+the intersection of either base with any earlier core or separate example
+has at most 25 words. That also holds between the two bases.
+
 ## Counting all images of these examples
 
-For each of the four cores, precisely six transformations preserve the
+For each of the five cores, precisely six transformations preserve the
 core. All other images have too small an intersection to occur in a
 common completion. Taking all 48 transformations therefore gives eight
-pairwise disjoint copies of each family. The third code has eight distinct
-images. Each meets either 346-word core in at most 28 words, ruling out
-overlap with the first two families as well. In total this exhibits
-8 · (8,704 + 3,179 + 7,168 + 48,024 + 1) = **536,608 labeled codes**
-in 1,492 + 571 + 1,228 + 8,054 + 1 = **11,346 classes**. These counts
-apply to the constructions and their images. They place no upper bound
-on the number of other codes.
+pairwise disjoint copies of each family. The third and sixth codes each
+have eight distinct images. The third code meets either 346-word core
+in at most 28 words, ruling out overlap with the first two families as well.
+In total this exhibits 8 · (8,704 + 3,179 + 7,168 + 48,024 + 64 + 2)
+= **537,128 labeled codes** in 1,492 + 571 + 1,228 + 8,054 + 14 + 2
+= **11,361 classes**. These counts apply to the constructions and their
+images. They place no upper bound on the number of other codes.
 
 The search, verification and write-up were developed with OpenAI Codex.
