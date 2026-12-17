@@ -1,11 +1,11 @@
-# Quaternary edit codes with 373 words in 3,292 equivalence classes
+# Quaternary edit codes with 373 words in 11,346 equivalence classes
 
 The explicit code in `WORDS` proves **E₄(7,3) ≥ 373**. It consists of 373
 distinct length-seven words over A, C, G, T with minimum unit-cost
 Levenshtein distance three. The interval in `claim.json` is the exact size
-of this code. The unrestricted maximum remains open. Three families and an isolated example give
-3,292 distinct classes under alphabet permutations and word reversal.
-Their images yield 152,416 labeled codes of the same size.
+of this code. The unrestricted maximum remains open. Four families and an isolated example give
+11,346 distinct classes under alphabet permutations and word reversal.
+Their images yield 536,608 labeled codes of the same size.
 
 The [problem](https://lefttosolve.com/biology/p/dna-edit-distance-codes-short)
 sets a threshold of 365 for this cell. [Yeung’s table](https://abrahamyeung.com/edit-codes/)
@@ -226,17 +226,42 @@ including the 4,096 just described. The fixed counts are 7,168, 160, 16,
 at most 24 words and the third code in at most 26 words. Thus none of
 these completions is equivalent to an earlier example.
 
+## A fifth construction with 48,024 optimal completions
+
+The fifth example uses the 67 representatives in `REPS_E`. The search
+used all 2,218 permissible orbits and allowed larger temporary decreases
+in the objective (shuffle seed 2820000000, trial 3820312952). The pair
+counts at distances three through seven are 7,824, 18,297, 25,158,
+15,522 and 2,577.
+
+Remove the orbits of `1020011`, `1023201` and `1231321`. The 361-word
+core leaves 24 candidates and 21 edges. The graph splits into three
+paths on four vertices and two cycles on six vertices. Each path gives
+three choices of two vertices and each cycle gives two choices of three.
+This gives 3³ · 2² = 108 optimal completions, in 33 classes.
+
+Now remove four more six-element orbits, represented by `0103120`,
+`1003102`, `1031211` and `0121202`. The remaining 337 words allow 75
+candidates with 108 edges. The two six-cycles persist. The third component
+has 63 vertices and 96 edges. It admits 12,006 largest independent sets
+of size 30. Thus the largest size with this core is 337 + 6 + 30 = 373.
+The checker enumerates **48,024 completions in 8,054 classes**. The six
+fixed counts are 48,024, 216, 36, 6, 36 and 6. The maximum overlaps with
+the two 346-word cores, the third code and the 354-word core under all
+48 transformations are 22, 19, 14 and 16, respectively. All four unions
+therefore have more than 373 words, ruling out cross-family equivalence.
+
 ## Counting all images of these examples
 
-For each of the two 346-word cores and the 354-word core, precisely six
-transformations preserve the core. All other images have too small an
-intersection to occur in a common completion. Taking all 48 transformations
-therefore gives eight pairwise disjoint copies of each family. The third
-code has eight distinct images. Each meets either 346-word core in at
-most 28 words, ruling out overlap with the first two families as well.
-In total this exhibits 8 · (8,704 + 3,179 + 7,168 + 1) = **152,416 labeled
-codes** in 1,492 + 571 + 1,228 + 1 = **3,292 classes**. These counts apply
-to the constructions and their images. They place no upper bound on the
-number of other codes.
+For each of the four cores, precisely six transformations preserve the
+core. All other images have too small an intersection to occur in a
+common completion. Taking all 48 transformations therefore gives eight
+pairwise disjoint copies of each family. The third code has eight distinct
+images. Each meets either 346-word core in at most 28 words, ruling out
+overlap with the first two families as well. In total this exhibits
+8 · (8,704 + 3,179 + 7,168 + 48,024 + 1) = **536,608 labeled codes**
+in 1,492 + 571 + 1,228 + 8,054 + 1 = **11,346 classes**. These counts
+apply to the constructions and their images. They place no upper bound
+on the number of other codes.
 
 The search, verification and write-up were developed with OpenAI Codex.

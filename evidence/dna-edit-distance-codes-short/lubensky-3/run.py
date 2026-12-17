@@ -370,6 +370,40 @@ def verify_fourth(a, b, c):
     return code, n, k
 
 
+REPS_E = """
+0000000
+0101010 0133310 1023201 1030301 1110111 1222221 1231321 1302031
+0001031 0001222 0010220 0011112 0011233 0012021 0013302 0100022
+0100213 0102221 0103120 0103303 0110133 0111023 0111311 0112203
+0113031 0113212 0120001 0120112 0121202 0130232 0131121 0131333
+0132113 1000332 1001121 1003102 1010123 1012212 1013321 1020011
+1021333 1022022 1022131 1023312 1030233 1031211 1033113 1100323
+1102112 1103131 1103222 1111012 1111231 1113313 1122232 1130013
+1131223 1132021 1133032 1201032 1212323 1213112 1220331 1221213
+1230212 1301312
+""".split()
+
+
+def verify_fifth(a, b, c, fourth):
+    code = set().union(*(orbit(x) for x in REPS_E))
+    require(len(code) == 373 and len(REPS_E) == 67, "fifth code size")
+    require(all(len(w) == 7 and set(w) <= set("0123") for w in code), "fifth alphabet")
+    hist = Counter(levenshtein(x, y) for x, y in combinations(code, 2))
+    require(hist == {3:7824, 4:18297, 5:25158, 6:15522, 7:2577}, "fifth distances")
+    print("Fifth distance distribution", sorted(hist.items()), file=sys.stderr)
+    inner = code - orbit("1020011") - orbit("1023201") - orbit("1231321")
+    extended(inner, (24, 21, [108, 54, 12, 6, 12, 6], 33), 361)
+    e = inner - orbit("0103120") - orbit("1003102") - orbit("1031211") - orbit("0121202")
+    n, k = extended(e, (75, 108, [48024, 216, 36, 6, 36, 6], 8054), 337)
+    d = fourth - orbit("0000121") - orbit("0121221") - orbit("0102021") - {"0000000"}
+    require(len(d) == 354, "fourth core")
+    for other, expected in ((a, 22), (b, 19), (c, 14), (d, 16)):
+        overlap = max(len(e & {action(x, ("".join(p), rev)) for x in other})
+                      for p in permutations("0123") for rev in (False, True))
+        require(overlap == expected and len(e)+len(other)-overlap > 373, "fifth overlap")
+    return code, n, k
+
+
 REPS_C = """
 0000000
 0110110 1002001 1021201 1100011 1122211 1203021 1312131 1320231
@@ -474,8 +508,9 @@ def enclosure():
     _, second_core, *_ = verify_second(core)
     a, b, n, k = check_extended(core, second_core)
     c = verify_third(a, b, 7)
-    _, m, j = verify_fourth(a, b, c)
-    print(8*(n+m+1), 'labeled codes in', k+j+1, 'classes', file=sys.stderr)
+    fourth, m, j = verify_fourth(a, b, c)
+    _, z, t = verify_fifth(a, b, c, fourth)
+    print(8*(n+m+z+1), 'labeled codes in', k+j+t+1, 'classes', file=sys.stderr)
     print(" ".join(WORDS), file=sys.stderr)
     return size, size
 
