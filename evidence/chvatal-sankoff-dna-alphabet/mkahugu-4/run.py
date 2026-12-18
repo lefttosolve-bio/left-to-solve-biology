@@ -1,7 +1,7 @@
 """Integer certificates for the four-symbol Chvatal-Sankoff constant.
 A controlled corner process below and a symmetric profile cover above.
 Adapted from Smart-turtle (#1083, 4b1c3087), based on mrcoven94-4 (#634 at 2e7cd151b147556b85d1e4abd542f1b96f1b981a).
-Rebalanced tie probabilities under the same verification rules.
+Two continuation types for history-dependent tie probabilities.
 See README for proofs and credit.
 """
 
@@ -767,30 +767,74 @@ def check_bias():
                         check((merged&((1<<length_now)-1)).bit_count()==cum)
 
 
-def polish(d,mark,v,price,steps):
-    n = len(d)
-    cap = 2**31
-    check(12*int(price.max())*cap < 2**63)
-    check(v[-1] == 0 and v[:-1].min() > 0)
-    v = v.astype(np.int64) * (1900000000//int(v.max()))
-    for step in range(1,steps+1):
-        check(v.min() == 0 and v.max() <= cap)
-        w = np.zeros_like(v)
-        worst = 0
-        for i in range(0,n,32768):
-            sl = slice(i,min(i+32768,n))
-            total = np.einsum('ij,ij->i',price[mark[sl]],v[d[sl]])
-            w[sl] = total // D
-            if step%4 == 0:
-                worst = max(worst,1+int((total//v[sl]).max()))
-        check(w[:-1].min() > 0 and w.max() <= cap)
-        if step%4 == 0:
-            log('step',step,'strict row cap',worst)
-            if step <= steps-12:
-                w += 2*(w-v)
-        v=w
-    return v
+POLICY = ([499,490,490,490],[499,-490,-490,490])
 
+
+def tables():
+    global BIASES
+    result = []
+    b = [Fraction(i,10**8) for i in base]
+    for BIASES in POLICY:
+        check_bias()
+        exact = [Fraction(0)]*256
+        exact[:5] = b
+        exact[15:20] = [x/2 for x in b]
+        exact[30:55] = [Fraction(339841,100000)*x*y for x in b for y in b]
+        for z,q in enumerate(split_prob()):
+            exact[60+5*z:65+5*z] = [q*x for x in b]
+        p = biased_rates()
+        check(list(map(int,p)) == [-(-x.numerator*D//x.denominator) for x in exact])
+        result.append(p)
+    return result
+
+
+def dual(dest, mark, v, steps=52):
+    n = len(dest)
+    p,q = tables()
+    cap = 2**31
+    check(12*int(max(p.max(),q.max()))*cap < 2**63)
+    check(dest.shape == mark.shape == (n,12))
+    check(0 <= dest.min() and dest.max() <= n)
+    check(v[-1]==0 and v[:-1].min()>0)
+    v = v.astype(np.int64)*(1650000000//int(v.max()))
+    u = v//2
+    w = v-u
+    del v
+    den=D
+    for step in range(steps+1):
+        check(u[-1]==w[-1]==0 and u.min()>=0 and w.min()>=0)
+        check(int(u.max())<=cap and int(w.max())<=cap and (u+w).max()<=cap)
+        a,b = np.zeros_like(u),np.zeros_like(w)
+        ratio=0
+        total=u+w
+        for i in range(0,n,32768):
+            sl=slice(i,min(i+32768,n))
+            j=dest[sl].reshape(-1,4,3)
+            c=mark[sl].reshape(-1,4,3)
+            x,y=j[:,:,:2],c[:,:,:2]
+            if step==steps:
+                check(np.array_equal(j==n,c==255))
+                check(np.all((c[:,:,2]==255)|((c[:,:,2]>=30)&(c[:,:,2]<55))))
+                check(np.all((y==255)|(y<5)|((y>=60)&(y<135))))
+            s=np.einsum('ijk,ijk->i',p[y],u[x])+np.einsum('ijk,ijk->i',q[y],w[x])
+            m=np.einsum('ij,ij->i',p[c[:,:,2]],total[j[:,:,2]])
+            if step==steps:
+                for amounts,vec in ((s,u[sl]),(m,w[sl])):
+                    check(np.all((vec>0)|(amounts==0)))
+                    ratio=max(ratio,1+int((amounts//np.maximum(1,vec)).max()))
+            else:
+                a[sl],b[sl]=(s+den-1)//den,(m+den-1)//den
+        if step==steps:
+            check((u[:-1]+w[:-1]).min()>0)
+            log('row multiplier',ratio)
+            return upper_scalar(ratio,base)
+        if step == 39:
+            den = D*int(a.sum()+b.sum())//int(total.sum())-500
+            log("den",den)
+        if step in (11,15,19,23,27,31):
+            a+=2*(a-u)
+            b+=2*(b-w)
+        u,w=a,b
 
 
 def solve(pair):
@@ -860,52 +904,8 @@ def solve(pair):
     check_bias()
     adjust(pair,c)
     del pair,proj
-    v = polish(d,c,v,biased_rates(),44)
-    return certify(d,c,v,HI)
+    return dual(d,c,v)
 
-
-def certify(dest, mark, vec, hi):
-    """Exact acceptance. No assumptions about the vector iteration."""
-    n = len(dest)
-    check(dest.shape == mark.shape == (n, 12))
-    check(0 <= dest.min() and dest.max() <= n)
-    check(vec.dtype == np.int64 and vec.shape == (n + 1,) and vec[n] == 0)
-    cap = 2**31
-    check(0 < int(vec[:-1].min()) and int(vec.max()) <= cap)
-    price = biased_rates()
-    b = [Fraction(i, 10**8) for i in base]
-    tilt = Fraction(339841, 100000)
-    exact = [Fraction(0)] * 256
-    exact[:5] = b
-    exact[15:20] = [x / 2 for x in b]
-    for z,q in enumerate(split_prob()):
-        exact[60+5*z:65+5*z] = [q*x for x in b]
-    exact[30:55] = [tilt * x * y for x in b for y in b]
-    check(
-        list(map(int, price)) == [-(-x.numerator * D // x.denominator) for x in exact]
-    )
-    check(12 * int(price.max()) * cap < 2**63)
-    ratio = 0
-    slack = 2**63
-    for i in range(0, n, 32768):
-        sl = slice(i, min(i + 32768, n))
-        a = vec[sl]
-        check(np.array_equal(dest[sl] == n, mark[sl] == 255))
-        total = (price[mark[sl]] * vec[dest[sl]]).sum(axis=1, dtype=np.int64)
-        batch = 1 + int((total // a).max())
-        check(batch * cap < 2**63)
-        slack = min(slack, int((batch * a - total).min()))
-        ratio = max(ratio, batch)
-    log("row multiplier", ratio, "minimum batch slack", slack)
-    check(slack > 0)
-    h = Fraction(D, ratio)
-    A = tilt / h
-    c = [h * x for x in b]
-    check(A > 1 and min(c) > 0 and 4 * max(c) <= 1)
-    value = upper_scalar(ratio,base)
-    log('certified upper',str(value))
-    check(LO < value <= hi < Fraction(6728105837,10**10))
-    return value
 
 LO = Fraction(309, 500)
 
