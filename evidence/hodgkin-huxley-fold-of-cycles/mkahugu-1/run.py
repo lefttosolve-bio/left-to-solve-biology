@@ -1,4 +1,4 @@
-"""A posteriori 216-place certificate for the 1952 Hodgkin-Huxley fold of periodic orbits and subcritical Hopf point."""
+"""A posteriori 219-place certificate for the 1952 Hodgkin-Huxley fold of periodic orbits and subcritical Hopf point."""
 
 import json
 from fractions import Fraction as Q
@@ -553,14 +553,18 @@ def enclose_fold(J, curve, ratio):
 
     tail3 = 500 * (100 * rho) ** 3 / (1 - 100 * rho)
     eps = K * (4 * (error(DIGITS_SIDE) + Q(1, 10**194)) + 5 * tail3) / (1 - K * eta)
-    point = K * error(DIGITS_CENTER) / (1 - K * eta)
+    # Only at the center, normalize the integrated field defect before
+    # bounding duration and coefficient rounding. Use a component max norm.
+    check(Q(100 * (10**7 + 3*500 + 500*501//2), 10**10) < 1)
+    center_data = Q(1000003, 10**DIGITS_CENTER)
+    point = K * center_data / (1 - K * eta)
     check(eps < Q(1, 10**177))
     # The shooting solve already returns current. Keep full path radii
     # for the nonlinear term. Node impulse budget includes local growth.
     check(Q(20*990000,19895) < 1000)
     R = 220 * 401 * 1000
     disk_J = R * (4 * error(DIGITS_SIDE) + 5 * tail3 + eta * eps) + 220 * Q(4, 10**194)
-    center_J = R * (error(DIGITS_CENTER) + eta * point)
+    center_J = R * (center_data + eta * point)
     check(0 < center_J <= point <= eps and 0 < disk_J <= eps)
     slope = Q(1, 10**120) + disk_J / rho
     delta = 8 * disk_J / rho**2
@@ -603,7 +607,7 @@ def main():
             }
         )
     )
-    print(json.dumps({"interval": outward(fold, 216)}))
+    print(json.dumps({"interval": outward(fold, 219)}))
 
 
 if __name__ == "__main__":
