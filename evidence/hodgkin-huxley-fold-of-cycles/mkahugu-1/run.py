@@ -1,4 +1,4 @@
-"""A posteriori 209-place certificate for the 1952 Hodgkin-Huxley fold of periodic orbits and subcritical Hopf point."""
+"""A posteriori 216-place certificate for the 1952 Hodgkin-Huxley fold of periodic orbits and subcritical Hopf point."""
 
 import json
 from fractions import Fraction as Q
@@ -555,8 +555,15 @@ def enclose_fold(J, curve, ratio):
     eps = K * (4 * (error(DIGITS_SIDE) + Q(1, 10**194)) + 5 * tail3) / (1 - K * eta)
     point = K * error(DIGITS_CENTER) / (1 - K * eta)
     check(eps < Q(1, 10**177))
-    slope = Q(1, 10**120) + eps / rho
-    delta = 8 * eps / rho**2
+    # The shooting solve already returns current. Keep full path radii
+    # for the nonlinear term. Node impulse budget includes local growth.
+    check(Q(20*990000,19895) < 1000)
+    R = 220 * 401 * 1000
+    disk_J = R * (4 * error(DIGITS_SIDE) + 5 * tail3 + eta * eps) + 220 * Q(4, 10**194)
+    center_J = R * (error(DIGITS_CENTER) + eta * point)
+    check(0 < center_J <= point <= eps and 0 < disk_J <= eps)
+    slope = Q(1, 10**120) + disk_J / rho
+    delta = 8 * disk_J / rho**2
     low, high = Q(8, 100) - delta, Q(10, 100) + delta
     q = max(abs(1 - 10 * low), abs(1 - 10 * high))
     check(low > 0 and 10 * slope + q * rho / 2 < rho / 2)
@@ -565,7 +572,7 @@ def enclose_fold(J, curve, ratio):
     curvature = 2 * interval(curve) + iv.mpf([-1, 1]) * interval(delta)
     quadratic = curvature * ratio / 2
     check(18 < ratio < 20 and quadratic * 10 > 8 and quadratic < 1)
-    return J - point - slope * slope / (2 * low), J + point, period, curvature, ratio, quadratic
+    return J - center_J - slope * slope / (2 * low), J + center_J, period, curvature, ratio, quadratic
 
 
 def decimal(k, d):
@@ -596,7 +603,7 @@ def main():
             }
         )
     )
-    print(json.dumps({"interval": outward(fold, 209)}))
+    print(json.dumps({"interval": outward(fold, 216)}))
 
 
 if __name__ == "__main__":
