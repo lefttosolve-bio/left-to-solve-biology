@@ -1,0 +1,17 @@
+{
+  "id": "good-cover-neural-code-feasible-paths",
+  "title": "Do good-cover neural codes always have feasible paths?",
+  "plain_statement": "In a code of neural activity patterns, join two patterns when one contains the other. If the code comes from a good cover, can every pair be joined so each neuron's appearances along the path form one interval?",
+  "statement": "A family of sets $U_1,\\ldots,U_n\\subseteq\\mathbb R^d$ realizes a neural code $\\mathcal C\\subseteq 2^{[n]}$ if $\\mathcal C$ consists exactly of the sets $\\{i:x\\in U_i\\}$ as $x$ ranges over $\\mathbb R^d$. It is a good-cover code if it has a realization whose sets are all open or all closed, and each nonempty intersection of a nonempty subfamily is contractible. The containment graph has vertex set $\\mathcal C$ and an edge between distinct comparable codewords. Call a path $(v_1,\\ldots,v_k)$ feasible if $v_i\\cap v_j\\subseteq v_m$ whenever $v_i,v_m,v_j$ occur in that order. Must every pair of codewords of every good-cover code be the endpoints of a feasible path?",
+  "why_open": "Jeffs, Lienkaemper, and Youngs pose this in Question 2 of Order-forcing in Neural Codes. Their Lemma 2.6 obtains feasible walks from line segments in a convex realization. A path in a contractible intersection of a good cover can revisit a receptive field after leaving it, so that argument does not give the consecutive-membership condition for a general good cover.",
+  "references": [
+    "https://doi.org/10.1007/s00454-025-00760-3"
+  ],
+  "fields": [
+    "Neuroscience",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Prove the implication for exact membership codes of good covers, or supply an explicit finite code with a certified good-cover realization and a pair of codewords for which every simple containment path violates the intersection condition. Simple paths have at most as many vertices as there are codewords.",
+  "proposer": "Nick-Maro"
+}

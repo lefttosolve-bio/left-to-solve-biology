@@ -1,0 +1,18 @@
+{
+  "id": "four-maximal-neural-code-wheel-conjecture",
+  "title": "Do local obstructions and wheels characterize convexity with four maximal codewords?",
+  "plain_statement": "For neural codes with four maximal firing patterns, are local topological obstructions and a geometric obstruction called a wheel enough to detect every failure of convexity?",
+  "statement": "Let $\\mathcal C\\subseteq 2^{[n]}$ contain the empty word and have exactly four inclusion-maximal codewords. A realization is a family of sets $U_i$ in some Euclidean space producing precisely $\\mathcal C$ as its pointwise membership patterns. The code is convex if a realization exists with every $U_i$ open and convex. Let $\\Delta$ be the downward closure of $\\mathcal C$. A local obstruction is a nonempty face of $\\Delta$ absent from $\\mathcal C$ whose link in $\\Delta$ has noncontractible geometric realization. Write $U_S=\\bigcap_{i\\in S}U_i$ with $U_\\emptyset$ the ambient space. A wheel is a tuple $(S_1,S_2,S_3,T)$ for which all of the following hold in every realization: the three pairwise intersections of the $U_{S_i}$ coincide with one nonempty common intersection; that intersection misses $U_T$; and whenever $U_T$ and all $U_{S_i}\\cap U_T$ are convex, some segment joining the first and third of those intersections meets the second. Prove or refute Jeffs's conjecture that a code with four maximal codewords and neither obstruction is convex.",
+  "why_open": "Ahmed et al. state the conjecture as Conjecture 1.1 and organize the four-maximal-codeword case by the nerve of the family of maximal codewords. They settle the cases L9 through L23 and some cases of L24, leaving the rest of L24 and L25 through L28 open. A December 2026 preprint on codes with few neurons uses wheel obstructions in explicit examples; its five-neuron threshold does not cover the remaining four-maximal classes with unrestricted numbers of neurons.",
+  "references": [
+    "https://arxiv.org/abs/2510.20323",
+    "https://arxiv.org/abs/2612.03391"
+  ],
+  "fields": [
+    "Neuroscience",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Verify the remaining universal implication or a counterexample using the realization-level definition of a wheel. In a counterexample, exclude all wheel tuples, establish contractibility for the missing nonempty faces, and prove that no open convex realization exists. Settling a remaining nerve class is partial progress.",
+  "proposer": "Nick-Maro"
+}

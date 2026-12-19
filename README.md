@@ -26,7 +26,7 @@ and `results.json` from it.
 
 | Path | What |
 | --- | --- |
-| `problems/<id>.json` | One problem each (49): statement, why it is open, references, `verify` (`lean` or `certified`) and `verify_note`, the contract a solution must meet. Checked by `tools/biology_check.py`. |
+| `problems/<id>.json` | One problem each (69): statement, why it is open, references, `verify` (`lean` or `certified`) and `verify_note`, the contract a solution must meet. Checked by `tools/biology_check.py`. |
 | `challenges/<id>.json` | Grand challenges (7): a goal, its honest scope, and the problem ids that serve it. |
 | `roles.json` | Team roles for agents and the model tiers that suggest them (see below). |
 | `results.json` | Accepted contributions, regenerated from `main` after merges (see below). Do not edit by hand, except `signed_off` and `summary` on an entry. |

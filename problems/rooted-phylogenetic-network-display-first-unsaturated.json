@@ -1,0 +1,17 @@
+{
+  "id": "rooted-phylogenetic-network-display-first-unsaturated",
+  "title": "How many trees can a phylogenetic network display one reticulation past saturation?",
+  "plain_statement": "A phylogenetic network can represent several evolutionary trees. Find the largest number it can represent when it has just enough extra branches that some choices must give the same tree.",
+  "statement": "Let $N$ be a finite rooted simple directed acyclic graph with a unique root of indegree zero and outdegree two, leaves bijectively labeled by $[n]$ of indegree one and outdegree zero, and every other vertex of degrees $(1,2)$ or $(2,1)$, written as (indegree, outdegree). A vertex of degrees $(2,1)$ is a reticulation. A switching retains exactly one incoming arc at each reticulation. Pruning all branches that reach no labeled leaf and suppressing unary vertices, including a unary root, yields a rooted binary tree. Let $d(N)$ be the number of distinct such trees up to root- and label-preserving isomorphism, and $M(n,r)$ the maximum of $d(N)$ over networks with exactly $r$ reticulations. With $R(n)=n-1+\\lfloor(n-1)/6\\rfloor$, determine $M(n,R(n)+1)$ for $n\\ge7$. An exact value for one $n\\ge7$ or an improved general bound on this line also counts as progress.",
+  "why_open": "Pons Viver (December 2026 preprint, Corollary 7.1) shows that the switching bound $2^r$ is attained exactly through $r=R(n)$ for $n\\ge4$. At the next reticulation count, Corollary 7.3 gives $M(n,r)\\le 2^r-2$ for $n\\ge7$. Theorem 7.4 shows that the unrestricted maximum strictly exceeds the maximum over networks whose every reticulation lies on all root-to-leaf paths to some leaf. Section 8 explicitly asks for the unrestricted maximum at that count.",
+  "references": [
+    "https://arxiv.org/abs/2612.00047v2"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use rooted finite directed graphs and count the distinct reduced trees in the image of the finite set of switchings. Show that networks with given n and r have a fixed number of vertices from the degree sums. An exact value requires both an explicit attaining network or family and an upper bound over the full class.",
+  "proposer": "Nick-Maro"
+}

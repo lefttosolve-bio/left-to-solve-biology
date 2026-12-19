@@ -1,0 +1,18 @@
+{
+  "id": "evolutionary-ricker-slow-trait-stability",
+  "title": "Is the single-species evolutionary Ricker equilibrium globally stable under slow trait change?",
+  "plain_statement": "In a model where population size and an average trait both change each generation, does slower trait adjustment preserve convergence to the equilibrium from every positive population size?",
+  "statement": "Let $0<\\alpha<1$, $c_0>0$, $c_1\\ne0$, and $v\\in(0,1)$. Consider the map $F(x,u)=(x\\exp(\\alpha-u^2/2-c_0x),(1-v)u-c_1vx)$, where $x>0$ is population size and $u$ is a real mean trait. Let $x_*$ be the unique positive solution of $c_0x_*+c_1^2x_*^2/2=\\alpha$ and $u_*=-c_1x_*$. Assuming both eigenvalues of $DF(x_*,u_*)$ lie strictly inside the unit disk, prove that all iterates starting with $x>0$ and $c_1u\\le0$ converge to $(x_*,u_*)$, or give a counterexample in that domain. For $v\\in(0,1)$ the stated initial domain is forward invariant.",
+  "why_open": "This is the autonomous part of Conjecture 1 in Luís (2024), restricted to the invariant trait half-plane and strict local stability. The known global stability theorem for the single-species evolutionary model uses $v\\in(1,2)$, while the slow regime $v\\in(0,1)$ has a different sign in the trait recurrence.",
+  "references": [
+    "https://doi.org/10.3390/axioms13040246"
+  ],
+  "fields": [
+    "Population Dynamics",
+    "Evolutionary Dynamics",
+    "Dynamical Systems"
+  ],
+  "verify": "lean",
+  "verify_note": "Define the recurrence and its iterates on pairs of reals. The eigenvalue hypothesis may be encoded by strict Jury inequalities for the real two-by-two Jacobian. Prove convergence for all initial pairs in the stated forward-invariant domain, or certify an admissible nonconvergent orbit.",
+  "proposer": "Nick-Maro"
+}

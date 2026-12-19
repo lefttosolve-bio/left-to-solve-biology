@@ -1,0 +1,21 @@
+{
+  "id": "dockery-slowest-disperser-competition",
+  "title": "Does the slowest disperser always win in a spatial competition model?",
+  "plain_statement": "Several populations compete for the same resources in a patchy habitat and differ only in how fast they spread. Will the slowest population present at the start always outlast every faster competitor?",
+  "statement": "Let $\\Omega\\subset\\mathbb R^d$ be a bounded connected domain with smooth boundary, and let $m\\in C^\\alpha(\\overline\\Omega)$, for some $\\alpha\\in(0,1)$, be nonconstant with $\\int_\\Omega m(x)\\,dx\\ge 0$. For $N\\ge 3$ and $0 \\lt D_1 \\lt \\cdots \\lt D_N$, consider $\\partial_tu_i=D_i\\Delta u_i+u_i(m(x)-\\sum_{j=1}^N u_j)$ with homogeneous Neumann boundary conditions and continuous nonnegative initial data that are not all identically zero. Let $k$ be the least index with $u_k(0,\\cdot)\\not\\equiv 0$. Let $\\theta_{D_k}$ be the unique positive solution of $D_k\\Delta\\theta+\\theta(m-\\theta)=0$ with the same boundary condition. Prove or disprove that every such solution converges uniformly to the equilibrium whose $k$th component is $\\theta_{D_k}$ and whose other components are zero. The first unresolved species count, $N=3$ with all three initially present and unrestricted positive diffusion rates, is a concrete partial target.",
+  "why_open": "Dockery, Hutson, Mischaikow and Pernarowski proved competitive exclusion for two competitors. Cantrell and Lam (2021) obtained it on an open family of diffusion-rate sets. Lam and Lou (2024, Conjecture 1 and Theorem 1.9) proved it for arbitrary numbers of competitors when all rates are sufficiently large. He and Zhou (November 2026, Conjecture A) still identify the general stationary-environment problem as open. With three or more populations the comparison argument from the two-species case does not directly apply.",
+  "references": [
+    "https://doi.org/10.1007/s002850050120",
+    "https://doi.org/10.1137/20M1361419",
+    "https://doi.org/10.1090/tran/8975",
+    "https://arxiv.org/abs/2611.40396"
+  ],
+  "fields": [
+    "Ecology",
+    "Population Dynamics",
+    "Dynamical Systems"
+  ],
+  "verify": "lean",
+  "verify_note": "Formalize the Neumann reaction-diffusion system and its positive scalar equilibrium. Prove uniform convergence for all admissible classical solutions in the full model or the three-population case, or verify a counterexample with admissible initial data whose solution fails to converge to the stated equilibrium. Keep the slowest-present index in the statement whenever some initial populations may vanish identically.",
+  "proposer": "Nick-Maro"
+}

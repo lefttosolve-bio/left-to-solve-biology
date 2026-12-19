@@ -1,0 +1,18 @@
+{
+  "id": "phylogenetic-quartet-distance-cubic-correction",
+  "title": "What is the cubic correction to maximum quartet distance?",
+  "plain_statement": "Two evolutionary trees can disagree on about two thirds of all four-species subsets. How many disagreements above that baseline are possible when the number of species is finite?",
+  "statement": "For $n\\ge4$, consider unrooted trees with leaves bijectively labeled by $[n]$ and every internal vertex of degree three. The quartet on a four-element subset of labels is the split into two pairs induced by the internal edge after taking their spanning subtree and suppressing degree-two vertices. Let $M_n$ be the maximum, over pairs of such trees, of the number of four-element subsets on which their quartet splits differ. Determine whether $(M_n-\\tfrac23\\binom n4)/n^3$ converges as $n\\to\\infty$ and, if it does, determine the limit. A strict improvement to the known upper bound $13/9$ on the limit superior also counts as progress.",
+  "why_open": "Pachter's 2026 preprint proves the asymptotic Bandelt–Dress conjecture and gives $0\\le M_n-\\tfrac23\\binom n4\\le(13/9)n^3$ for $n\\ge8$. Chor, Erdős and Komornik give explicit pairs on powers of two exceeding the leading term. These bounds do not determine the sharp cubic coefficient or whether that coefficient has a limit.",
+  "references": [
+    "https://arxiv.org/abs/2608.03542",
+    "https://doi.org/10.1007/s00026-018-0411-3"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Encode the quartet as an unordered partition of the four labels, and take a finite maximum over pairs of trees up to leaf-label-preserving isomorphism. Use real or rational arithmetic for the normalized difference. A proof of nonconvergence must separate subsequential bounds, and a claimed improvement must give a rigorous upper limit strictly below 13/9.",
+  "proposer": "Nick-Maro"
+}
