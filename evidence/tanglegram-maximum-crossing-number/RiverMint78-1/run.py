@@ -158,7 +158,9 @@ def main():
         intervals[n] = [str(lower), str(upper)]
         print(json.dumps({"leaves": n, "witness_crossing_number": lower,
                           "maximum": intervals[n], "elimination_width": width}))
-    print(json.dumps({"interval": intervals[22]}))
+    # The catalogue asks for crt(T) of the submitted witness.
+    crt22 = intervals[22][0]
+    print(json.dumps({"interval": [crt22, crt22]}))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,10 @@
 # Crossing bounds for tanglegrams with 22–25 leaves
 
-Let γ(n) be the largest tanglegram crossing number on n leaves. The certificate
-reports the interval for γ(22) on its last line. The other sizes use the same
-calculation and are reported separately.
+The last line certifies the exact minimum over all layouts of the 22-leaf
+witness in `WITNESSES[22]`, giving crt(T) = 93. This establishes γ(22) ≥ 93,
+where γ(n) is the largest tanglegram crossing number on n leaves. The maximum
+remains open. The preceding lines give the four witness minima and the
+bounds on γ(n) derived here.
 
 | Leaves | Exact crossing number of the witness | Upper bound on γ(n) |
 | ---: | ---: | ---: |
@@ -10,6 +12,13 @@ calculation and are reported separately.
 | 23 | 100 | 112 |
 | 24 | 111 | 124 |
 | 25 | 119 | 134 |
+
+Later submissions reported stronger bounds. [PR #307](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/307)
+gives upper bounds of 99, 109, 121 and 132, respectively.
+[PR #335](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/335) reports
+a 23-leaf witness with 102 crossings, and [PR #256](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/256)
+reports witnesses with 118 and 126 crossings at 24 and 25 leaves. The table
+above records only what this program verifies.
 
 The witnesses extend the 21-leaf example in [t-choudhury’s PR #130](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/130), which in turn builds on [jaykobdetar’s 20-leaf example in PR #52](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/52). I tried grafting the new matched leaf at every pair of vertices and then tested rooted interchanges and label swaps. Remaining pairs were evaluated exactly.
 
