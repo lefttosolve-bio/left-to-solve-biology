@@ -1,26 +1,27 @@
 # A first-letter bound for quaternary edit codes of length six
 
-**Every quaternary code of length six and minimum Levenshtein distance at least three has at most 156 words.** This improves the bound 160 in the earlier version of this note and 170 in [PR #558](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/558). A [120-word construction](https://abrahamyeung.com/edit-codes/) is known. The exact maximum remains open.
+**Every quaternary code of length six and minimum Levenshtein distance at least three has at most 155 words.** This improves the bounds [156](https://github.com/lubensky/left-to-solve-biology/blob/31516befd5b984220a7c0214d5892b013a08788b/notes/dna-edit-distance-codes-short/lubensky-5.md) and 160 in earlier versions of this note and 170 in [PR #558](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/558). A [120-word construction](https://abrahamyeung.com/edit-codes/) is known. The exact maximum remains open.
 
-The proof below reduces the question to three finite exclusions for words of length five. The program performs a deterministic search using integer arithmetic, with no external data, solver or random choices. The note is for human review.
+The proof below reduces the question to four finite exclusions for words of length five. The program performs a deterministic search using integer arithmetic, with no external data, solver or random choices. The note is for human review.
 
 ## Reduction
 
 Write the alphabet as 0,1,2,3. Each insertion, deletion and substitution has cost one. Split a code according to the first letter. Remove the common first letter in each part. An edit script on the tails still works after adjoining the common letter. Hence each part has minimum edit distance at least three. Tails from different parts must have Hamming distance at least two, since otherwise changing the first letter and at most one other would suffice.
 
-Call two codes of length five and minimum edit distance at least three compatible if all their cross Hamming distances are at least two. The verifier establishes three statements.
+Call two codes of length five and minimum edit distance at least three compatible if all their cross Hamming distances are at least two. The verifier establishes four statements.
 
 1. There is no code of size 45.
-2. There is no compatible pair of sizes 43 and 38.
+2. There is no compatible pair of sizes 42 and 38.
 3. There is no compatible pair of sizes 40 and 39.
+4. There are no four pairwise compatible codes of size 39.
 
-Let a ≥ b ≥ c ≥ d be the four part sizes. By the first exclusion, a ≤ 44. If a ≥ 43 then b ≤ 37 by the second exclusion, taking subsets if necessary. If 40 ≤ a ≤ 42 then b ≤ 38 by the third. The possible totals satisfy the following bounds.
+Let a ≥ b ≥ c ≥ d be the four part sizes. By the first exclusion, a ≤ 44. If a ≥ 42 then b ≤ 37 by the second exclusion, taking subsets if necessary. If a is 40 or 41 then b ≤ 38 by the third. For a ≤ 39, a total of 156 would force four parts of size 39, contradicting the last exclusion.
 
 | Largest part | Bound on the total |
 | --- | ---: |
-| 43 or 44 | 44 + 3·37 = 155 |
-| 40 through 42 | 42 + 3·38 = 156 |
-| At most 39 | 4·39 = 156 |
+| 42 through 44 | 44 + 3·37 = 155 |
+| 40 or 41 | 41 + 3·38 = 155 |
+| At most 39 | 3·39 + 38 = 155 |
 
 ## Enumeration
 
@@ -48,7 +49,18 @@ The functions `choices` and `interval` process one cell at a time, trying single
 
 ### The second code
 
-For each representative U the program removes the Hamming balls of radius one around its words from all 1,024 possible words. These balls have size 16 and are disjoint because U has Hamming distance at least three. The program checks that exactly 1,024 − 16n words remain. It then searches for the required second code on the remaining words using the row traversal above, allowing every row up to size 16. There is no further normalization of this second code. Finding any pair reports the words and stops with an error.
+For each representative U the program removes the Hamming balls of radius one around its words from all 1,024 possible words. These balls have size 16 and are disjoint because U has Hamming distance at least three. The program checks that exactly 1,024 − 16n words remain. In the two ordinary pair exclusions the second search allows every row up to size 16. There is no further normalization of this second code. Finding a pair reports the words and stops with an error.
+
+### The case of four parts of size 39
+
+Suppose four pairwise compatible parts exist. For each part choose a map giving the least image defined above, breaking ties arbitrarily. Record whether the map reverses the words. These separate choices are only used to select two parts. When testing them we transform **both parts by the same map**, the one chosen for the first part U.
+
+* If at least two parts have k = 10, choose two of them. Take the part with the smaller first word in its chosen image as U, in either order for a tie. In both parts the four counts at either end are 10, 10, 10 and 9. Use a row cap of 10 for the second part V.
+* Otherwise at least three parts have k ≥ 11. Two chosen maps agree on reversal. Take these two parts, choosing the one with smaller k as U, in either order for a tie. After applying the common map, some initial row of V has size at least k(U). This follows because the chosen direction for V agrees with the one for U, and a relabeling preserves row sizes. The first row filled for V is a largest row. Require its size to be at least k(U), with cap 16.
+
+In each case the selected pair occurs in the search if the four parts exist. The exclusion at this stage concerns four parts. It does not assert that every pair of size-39 parts is impossible.
+
+For k = 10 there is an extra filter. Let m be the first word of the chosen image of U. In either part every word in an initial row of size 10 must have all alphabet images at least m. Otherwise there would be an eligible image with that row first and first word less than m. For the same reason a word whose reversal can be relabeled below m must end in the unique last-letter class of size 9. Such words must all have the same last letter. The filter enforces these necessary conditions when a row is forced to have size 10 or the last letter of the smaller class has been determined. A build with `-DDIRECT155` omits this extra filter. The first eight blocks for k = 10, containing 3,592 initial rows, gave the same 27 first-code classes and the same two check sums with and without the filter.
 
 ## Reproduction
 
@@ -57,40 +69,53 @@ Save the complete source below as `verify.cpp`. With a C++20 compiler supporting
 ```sh
 g++ -std=c++20 -O3 -march=native -fopenmp verify.cpp -o verify
 ./verify 8 45
-./verify 8 43
+./verify 8 42
 ./verify 8 40
+./verify 8 39
 ```
 
 The last stage takes by far the most time. Each block processes a distinct residue class of first-row indices. The thread count changes only the schedule. Diagnostic check values use unsigned 64-bit arithmetic with wraparound and play no role in the exclusions.
 
-| Largest row k | Initial rows modulo permutations fixing 0 | Classes of size 45 | Classes of size 43 | Classes of size 40 |
-| ---: | ---: | ---: | ---: | ---: |
-| 16 | 2 | 0 | 0 | 1,012 |
-| 15 | 32 | 0 | 0 | 48,063 |
-| 14 | 280 | 0 | 0 | 399,656 |
-| 13 | 3,020 | 0 | 577 | 2,878,782 |
-| 12 | 122,941 | 0 | 1,692 | 11,088,772 |
-| 11 | 2,944,980 | — | 200 | 8,310,839 |
-| 10 | 29,378,596 | — | — | 57,398 |
-| **Total classes** | | **0** | **2,469** | **22,784,522** |
+The optional arguments after the stage specify the inclusive range of k. For example, `./verify 8 39 10 10` covers the k = 10 part of stage 39. A partial computation is labeled as such. For an exclusion all k in its range must be covered.
 
-A dash means k is below ⌈n/4⌉. For every representative of size 43 or 40 we completed the partner search. The following counts are visits to completed rows of the second code at successive levels, including visits on different branches that may give the same row.
+| Largest row k | Initial rows modulo permutations fixing 0 | Classes of size 45 | Classes of size 42 | Classes of size 40 | Classes of size 39 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 2 | 0 | 0 | 1,012 | 15,560 |
+| 15 | 32 | 0 | 78 | 48,063 | 593,471 |
+| 14 | 280 | 0 | 567 | 399,656 | 5,327,381 |
+| 13 | 3,020 | 0 | 12,960 | 2,878,782 | 33,336,113 |
+| 12 | 122,941 | 0 | 44,521 | 11,088,772 | 135,218,366 |
+| 11 | 2,944,980 | — | 10,750 | 8,310,839 | 158,929,393 |
+| 10 | 29,378,596 | — | — | 57,398 | 7,515,448 |
+| **Total classes** | | **0** | **68,876** | **22,784,522** | **340,935,732** |
+
+A dash means k is below ⌈n/4⌉. For every representative of size 42, 40 or 39 we completed the appropriate partner search. The following counts are visits to completed rows of the second code at successive levels, including visits on different branches that may give the same row.
 
 | Sizes | First row | Second row | Third row | Fourth row |
 | --- | ---: | ---: | ---: | ---: |
-| 43 and 38 | 83,999 | 0 | 0 | 0 |
+| 42 and 38 | 5,256,248 | 586 | 0 | 0 |
 | 40 and 39 | 2,414,591,670 | 119,839 | 0 | 0 |
+| Four parts of 39, selected pair | 10,681,970,026 | 229,054 | 0 | 0 |
 
-The two additive check values for size 43 are `16403439399307119432` and `17852969013077735310`. For size 40 they are `2388412042534313213` and `11622260469343434551`.
+The two additive check values for size 42 are `15876388003051389166` and `7644172583153361680`. For size 40 they are `2388412042534313213` and `11622260469343434551`. For size 39 they are `17623449463335019877` and `18251137370564797151`.
 
-For my long local run I divided the 40-word calculation into separate jobs with resumable blocks. All 32,449,851 starting rows were processed. I verified the block headers, completeness and checksums, and reran the 45-word and 43-word stages with the standalone program below. The program uses the same search and omits the checkpoint machinery. The 40-word stage used about 20 CPU hours on a laptop. The [previous note for 160](https://github.com/lubensky/left-to-solve-biology/blob/2329c369aad8ec52b75ca13439be65fce760692d/notes/dna-edit-distance-codes-short/lubensky-5.md) gives a shorter calculation.
+I ran the long calculations in separate jobs with resumable blocks. Stages 40 and 39 each process 32,449,851 possible initial rows. The block headers, coverage and checksums were verified. Some blocks were evaluated with a batched implementation. It groups queries with matching compatibility masks, tracks which queries allow each partial assignment, and returns separate counts for every block. On a test set of 17 blocks for k = 11 and 12, all twelve counters per block agreed with the single-query implementation. The standalone program below needs no intermediate files and checks one query at a time. The [previous note for 160](https://github.com/lubensky/left-to-solve-biology/blob/2329c369aad8ec52b75ca13439be65fce760692d/notes/dna-edit-distance-codes-short/lubensky-5.md) gives a shorter calculation.
 
-OpenAI Codex developed the search and prepared this note. All comparisons in the proof are exact. The SHA-256 of the UTF-8 C++ source including its final newline is `c8877784c063a1d1a1ffe40d679c5b6de1dc304e75b255b5334bfb885048e968`.
+OpenAI Codex developed the search and prepared this note. All comparisons in the proof are exact. The SHA-256 of the UTF-8 C++ source including its final newline is `fc36c1721123aaf27eec7a04b02f40a48af13262ab2687ca4a715aec71c85b00`.
 
 ## Complete verifier
 
 ```cpp
-// Exact finite search on words over {0,1,2,3}. C++20 with OpenMP.
+// Necessary condition for four groups of 39 words. C++20 with OpenMP.
+// Pick a canonical orientation for each group separately. Call a group
+// small if the maximum over its first- and last-letter classes is ten.
+// Two small groups must share the cross-Hamming test, with both maxima
+// ten in either direction. Choose the smaller canonical minimum word
+// as the first group. Otherwise at least three groups are large and two
+// of their canonical directions coincide. Take the smaller maximum k
+// first. In that direction the other group has a row of size at least k.
+// Only after choosing the pair, apply ONE common reversal/permutation.
+// Successful termination of stage 39 excludes four size-39 groups.
 // No external data or solver. The final answer is independent of root and row order.
 #include <algorithm>
 #include <array>
@@ -343,7 +368,8 @@ static bool least_image(const uint16_t *u,int n,int k){
     return true;
 }
 static Pool minimum_word[256];
-static unsigned rank_word[1024];
+static unsigned rank_word[1024], rank_end[1024];
+static Pool prefix_ok[256], suffix_ok[256][4];
 static void limits(){
     // For 40 words and largest row 10 at both ends, ALL eight rows
     // have size 10. Every image has a full first row. No individual
@@ -353,11 +379,23 @@ static void limits(){
         for(const auto& a:image)best=min(best,unsigned(a[w]));
         require(best<256,"normalization");
         rank_word[w]=best;
+        unsigned l=1024,r=1024;
+        for(int p=0;p<48;p+=2){
+            l=min(l,unsigned(image[p][w]));
+            r=min(r,unsigned(image[p+1][w]));
+        }
+        require(min(l,r)==best && max(l,r)<256,"direction");
+        rank_end[w]=r;
+        for(unsigned i=0;i<=l;++i)prefix_ok[i][w/256].add(address[w%256]);
+        for(unsigned i=0;i<256;++i)for(int e=0;e<4;++e)
+            if(r>=i || w%4==e)suffix_ok[i][e][w/256].add(address[w%256]);
         for(unsigned i=0;i<=best;++i)minimum_word[i][w/256].add(address[w%256]);
     }
 }
 struct Work {
     int target;
+    int kmax=0, minimum=0;
+    bool partner=false;
     Count calls[4]{};
     uint16_t chosen[64]{};
     int order[4]={0,1,2,3};
@@ -371,13 +409,42 @@ struct Work {
     void descend(const Pool& p,unsigned rows,int left,int cap,int previous,Accept& finish){
         if(!rows){require(left==0,"unfinished");finish(chosen);return;}
         int r=popcount(rows);
+#ifndef DIRECT155
+        int rare=-1;
+        if(kmax==10 && target==39 && minimum>0){
+            // Counts at each end are 10,10,10,9. A word which would
+            // precede the chosen minimum upon reversing must end in
+            // the unique class of size nine. This also applies to the
+            // second small group, by the choice of the first minimum.
+            int freq[4]={};
+            for(int j=0;j<target-left;++j){
+                int w=chosen[j], e=w%4;
+                if(++freq[e]>10)return;
+                if(rank_end[w]<unsigned(minimum)){
+                    if(rare>=0 && e!=rare)return;
+                    rare=e;
+                }
+            }
+            if(rare>=0 && freq[rare]>9)return;
+        }
+#endif
         for(int q=3;q>=0;--q)if(rows&(1u<<q)){
             int hi=min(left,cap-(q>previous));
             unsigned future=rows^(1u<<q);
             // Among the other rows, every higher index must be smaller
             // than the row just chosen. Ties use descending row indices.
             int lo=(left+popcount(future>>(q+1))+r-1)/r;
+            if(partner && r==4)lo=max(lo,kmax);
             if(lo>hi)continue;
+            Mask options=p[order[q]];
+#ifndef DIRECT155
+            // A word in a ten-row can be used as first word after
+            // renaming. All four initial rows have size at most ten.
+            if(kmax==10 && target==39 && minimum>0){
+                if(lo==10)options=options&prefix_ok[minimum][order[q]];
+                if(rare>=0)options=options&suffix_ok[minimum][rare][order[q]];
+            }
+#endif
             Row row{};
             auto accept=[&](const Row& a,int k){
                 ++calls[4-r];
@@ -394,13 +461,15 @@ struct Work {
             };
             // A final empty row can occur when the first three suffice.
             if(lo==0)accept(row,0);
-            if(hi>0)interval(p[order[q]],max(1,lo),hi,0,row,accept);
+            if(hi>0)interval(options,max(1,lo),hi,0,row,accept);
         }
     }
     template<class Accept>
     void start(const Row& root,int k,Accept& finish){
         ++calls[0];
         Pool p=whole;
+        kmax=k;
+        minimum=*min_element(root.begin(),root.begin()+k);
         if(target==4*k){
             unsigned v=*min_element(root.begin(),root.begin()+k);
             for(int i=0;i<k;++i)if(rank_word[root[i]]<v)return;
@@ -464,7 +533,14 @@ static void one(const vector<Row>& roots,int n,int k,int goal,int blocks,int b,T
             }
             throw runtime_error("a partner exists");
         };
-        second.descend(p,15u,goal,16,4,pair_found);
+        if(n==39){
+            second.partner=true;
+            second.kmax=k;
+            second.minimum=first.minimum;
+            second.descend(p,15u,goal,k==10?10:16,4,pair_found);
+        }else{
+            second.descend(p,15u,goal,16,4,pair_found);
+        }
     };
     for(int j=b;j<int(roots.size());j+=blocks)first.start(roots[j],k,finish);
     for(int i=0;i<4;i++){out.c[i]=first.calls[i];out.c[5+i]=second.calls[i];}
@@ -503,35 +579,42 @@ static Totals run(int n,int k,int goal,int threads){
     return all;
 }
 
-static void check(int n,int target,int threads){
+static void check(int n,int target,int threads,int low,int high){
+    if(low==0)low=(n+3)/4;
+    require(low>=(n+3)/4 && low<=high && high<=16,"row range");
     Totals sum;
-    for(int k=16;k>=(n+3)/4;--k)sum+=run(n,k,target,threads);
+    for(int k=high;k>=low;--k)sum+=run(n,k,target,threads);
     cout<<"total n="<<n<<" goal="<<target<<" ";
     sum.summarize();
-    if(target==0){
+    if(low!=(n+3)/4||high!=16){
+        cout<<"Partial row range checked"<<endl;
+        return;
+    }
+    if(!target){
         require(sum.c[4]==0,"unexpected code");
         cout<<"No code of size "<<n<<endl;
     }else{
         require(sum.c[4]>0 && sum.c[4]==sum.c[9],"missing partners");
-        cout<<"No pair "<<n<<" + "<<target<<endl;
+        if(n==39)cout<<"No four groups of size 39"<<endl;
+        else cout<<"No pair "<<n<<" + "<<target<<endl;
     }
 }
 
 int main(int argc,char** argv){
-    if(argc>3){
-        cerr<<"Usage: verify [threads [45|43|40]]\n";
-        return 2;
-    }
+    require(argc<=3 || argc==5,"Usage: verify [threads [stage [low high]]]");
     int t=argc>1?stoi(argv[1]):1;
-    int selected=argc>2?stoi(argv[2]):0;
+    int stage=argc>2?stoi(argv[2]):0;
+    int low=argc==5?stoi(argv[3]):0,high=argc==5?stoi(argv[4]):16;
     require(1<=t && t<=256,"thread count");
-    require(selected==0||selected==45||selected==43||selected==40,"stage");
+    require(stage==0||stage==45||stage==42||stage==40||stage==39,"stage");
+    require(argc!=5||(stage!=0&&low>0),"select one stage for a partial range");
     initialize();
     limits();
-    if(!selected||selected==45)check(45,0,t);
-    if(!selected||selected==43)check(43,38,t);
-    if(!selected||selected==40)check(40,39,t);
-    if(!selected)cout<<"All three exclusions verified."<<endl;
+    if(!stage||stage==45)check(45,0,t,low,high);
+    if(!stage||stage==42)check(42,38,t,low,high);
+    if(!stage||stage==40)check(40,39,t,low,high);
+    if(!stage||stage==39)check(39,39,t,low,high);
+    if(!stage)cout<<"All four exclusions verified."<<endl;
     return 0;
 }
 ```
