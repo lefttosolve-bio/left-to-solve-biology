@@ -23,7 +23,7 @@ Each row $i \in \{0, \ldots, N\}$ is represented by an integer leader $h_i$ and 
 | $2$ | $\{h - 1, h - 2\}$ | $x = h \text{ or } x \le h - 3$ |
 | $3$ | $\{h - 2\}$ | $x = h,\; x = h - 1,\text{ or } x \le h - 3$ |
 
-A site $(i, x)$ belongs to the reached set $A(f)$ if either $\operatorname{owns}_4(h_i, m_i, x)$ holds, or $x \le h_i$ and **every** present neighboring row $j$ of $i$ satisfies $h_j \ge x$ (automatic filling). Initially every row has mask $0$ (all dense).
+A site $(i, x)$ belongs to the reached set $A(f)$ if either $\operatorname{owns}_4(h_i, m_i, x)$ holds, or $x \le h_i$ and **every** present neighboring row $j \in \{i - 1, i + 1\} \cap \{0, \ldots, N\}$ of $i$ satisfies $h_j \ge x$ (automatic filling; at the vertical boundaries $i = 0$ and $i = N$, the absent outside neighbor is skipped rather than treated as having leader $-\infty$, so only the single present neighbor in $\{0, \ldots, N\}$ is checked). Initially every row has mask $0$ (all dense).
 
 ### 1.2. Transitions and monotonicity ($A(f^e) \supseteq A(f) \cup \{\mathrm{hit}_e\}$)
 
@@ -41,9 +41,15 @@ Every transition preserves all existing ownership, never decreases any leader, a
 
 ### 1.3. The two support invariants ($I_{12}$ and $I_{\rm gap}$) and exact repair multiplicities
 
-We maintain two coupled inductive invariants simultaneously:
+We maintain two inductive invariants (each proved independently of the other):
 
-1. **Front-mark support invariant $I_{12}(x)$**: For every integer $x$, every nonempty subset $S$ of rows with $h_i = x$ and $m_i \in \{1, 2\}$ has a neighboring row $r \notin S$ such that $\operatorname{owns}_4(h_r, m_r, x)$ holds.
+1. **Front-mark support invariant $I_{12}(x)$**: For every integer $x$, define $M_{12}(x) := \{i \in \{0, \ldots, N\} : h_i = x \text{ and } m_i \in \{1, 2\}\}$. Then **every nonempty subset $S \subseteq M_{12}(x)$ has a neighboring row $r \notin S$ such that $\operatorname{owns}_4(h_r, m_r, x)$ holds**.
+
+   *Proof of preservation of $I_{12}(x)$*: Initially all rows have mask $0$, so $M_{12}(x) = \emptyset$. Suppose an update at row $i$ produces $M'_{12}(x)$ and take any nonempty $S' \subseteq M'_{12}(x)$. Note that every transition preserves all existing ownership, so any witness $r$ with $\operatorname{owns}_4(h_r, m_r, x)$ still satisfies $\operatorname{owns}_4(h'_r, m'_r, x)$ after the update.
+   - If $i \notin S'$ or $i \in M_{12}(x)$ already before the update, then $S' \subseteq M_{12}(x)$, so its pre-update witness $r \notin S'$ still satisfies $\operatorname{owns}_4(h'_r, m'_r, x)$.
+   - Otherwise $i$ **just entered** $M'_{12}(x)$. Forward steps produce mask $0$ or $3$, and gap repairs never change $h_i$ or map a mask in $\{0, 3\}$ into $\{1, 2\}$. Hence the update must be a vertical jump from a neighbor $j$ to $x \ge h_i + 2$ with $\operatorname{owns}_4(h_j, m_j, x)$. Before the jump, $h_i \le x - 2 < x$, so $\neg\operatorname{owns}_4(h_i, m_i, x)$.
+     - If $j \notin S'$, then $j$ itself is adjacent to $i \in S'$ with $\operatorname{owns}_4(h'_j, m'_j, x)$.
+     - If $j \in S'$, then $S_0 := S' \setminus \{i\} \subseteq M_{12}(x)$ is nonempty (it contains $j$, which was unchanged). By the inductive hypothesis on $S_0$, there exists a neighbor $r \notin S_0$ of $S_0$ with $\operatorname{owns}_4(h_r, m_r, x)$. Since $\neg\operatorname{owns}_4(h_i, m_i, x)$, necessarily $r \ne i$, so $r \notin S'$ is adjacent to $S_0 \subseteq S'$ with $\operatorname{owns}_4(h'_r, m'_r, x)$. $\square$
 
 2. **Gap-support invariant $I_{\rm gap}(y)$**: For every integer $y$, define the set of rows missing $y$ below their leader:
    $$G(y) := \{i \in \{0, \ldots, N\} : y < h_i \text{ and } \neg \operatorname{owns}_4(h_i, m_i, y)\}$$
@@ -60,7 +66,7 @@ Suppose row $i \in G(y)$ has an active unreached gap $y$, so some neighbor $j$ h
 - Applying $I_{\rm gap}(y)$ to $\{i\}$ shows $i$ cannot be a vertical boundary row ($0$ or $N$) and its **other** neighbor $k$ satisfies $h_k \ge y + 1$. Thus the low neighbor $j$ with $h_j \le y - 1$ is **unique**, and vertical boundary rows never have active gap repairs.
 - Moreover, site $(k, y)$ is **always reached in $A(f)$**: if $k \notin G(y)$ then $h_k \ge y + 1$ implies $\operatorname{owns}_4(h_k, m_k, y)$; if $k \in G(y)$, let $S$ be the maximal contiguous block of $G(y)$ containing $\{i, k\}$. Its boundary neighbor on the $i$-side is $j$ with $h_j < y + 1$, so by $I_{\rm gap}(y)$ the witness must lie on the $k$-side, forcing $k$'s outer neighbor $k'$ to satisfy $h_{k'} \ge y + 1$ (whether $k' \in S$ or $k' \notin S$). Since $h_i \ge y + 1$ and $h_{k'} \ge y + 1$, site $(k, y)$ is automatically filled in $A(f)$.
 
-Consequently, the exact number of boundary edges in $\partial A(f)$ entering each active gap (and its coefficient in `face`, where $4\mathcal{L}F$ weights pair updates by $4$ and `face` multiplies by $2D$) is:
+In `face` (before the outer `2 * D` scaling), every boundary edge in $\partial A(f)$ entering row $i$ carries a uniform weight of **$2$**: row $i$'s own forward horizontal edge is split $1 + 1$ across its two neighboring pairs (`L2045`, with boundary rows receiving the second $1$ in `end()` at `L2021`), every vertical jump edge from neighbor $j$ contributes $+2$ in pair $(i, j)$ (`L2049`), and every active gap repair in row $i$ is charged solely in its unique low-neighbor pair $(i, j)$ with the same factor $2$ per boundary edge (`L2050–2058`):
 - $m = 1,\; h_j \le h - 2$: $3$ edges to $h - 1$ (horizontal $h, h - 2$ + vertical from $k$) $\implies +6\,\Delta_{(h,1)}^{(h,0)}$.
 - $m = 2,\; h_j = h - 2$: $3$ edges to $h - 1$ (horizontal $h$, auto-filled $h - 2$, vertical from $k$) $\implies +6\,\Delta_{(h,2)}^{(h,3)}$.
 - $m = 2,\; h_j \le h - 3$: $2$ edges to $h - 1$ (horizontal $h$ + vertical from $k$) and $2$ edges to $h - 2$ (horizontal $h - 3$ + vertical from $k$) $\implies +4\,\Delta_{(h,2)}^{(h,3)} + 4\,\Delta_{(h,2)}^{(h,1)}$.
