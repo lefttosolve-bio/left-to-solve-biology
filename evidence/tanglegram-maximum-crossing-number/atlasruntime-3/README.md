@@ -1,0 +1,17 @@
+# A 512-leaf tanglegram with crossing number 64,824
+
+The interval gives the exact minimum crossing count of the supplied witness. It proves $\gamma(512)\ge64{,}824$, eight above the 64,816 recorded for the ordinary digital matching in NickPlaysCrypto's certificate. The replay constructs both matchings and verifies both values. [Problem and verification contract](https://lefttosolve.com/biology/p/tanglegram-maximum-crossing-number) · [NickPlaysCrypto, desk #384](https://github.com/NickPlaysCrypto/left-to-solve-biology/tree/8f6548655029f8d2e504127dc35964ed347ac969/evidence/tanglegram-maximum-crossing-number/NickPlaysCrypto-1)
+
+## Matching and the two changed blocks
+
+Both trees are perfect binary trees of depth nine. Label their leaves by nine-bit integers in the reference drawing. The matching uses the digital prefix construction of desk #384. To append the next right bit, let $p,q$ be the current left and right prefixes of complementary lengths whose sum is eight. Set that right bit equal to the next bit after $p$ on the left, XOR a bit $h(p,q)$. Starting from an empty right prefix, the defining equations determine each right partner. Given prefixes whose lengths sum to nine, the same equations read in reverse determine the remaining left bits uniquely. In particular, the matching is a bijection.
+
+Index each block by the shorter prefix on the rows and the longer prefix on the columns. When the block has one, two or four rows, the columns cycle through every sign word with first coordinate positive. The middle $16\times16$ block is the Walsh matrix. In each of the two $8\times32$ blocks, take four copies of the order-eight Walsh columns and negate their first coordinate in the second and fourth copies. This applies the shifted-Walsh idea from woud420's 1,024-leaf construction and the 16-column block of the 256-leaf candidate. [woud420, desk #1370](https://github.com/woud420/left-to-solve-biology/tree/902072dcf289ebe23971161c5a51d866562e17c9/evidence/tanglegram-maximum-crossing-number/woud420-6) · [256-leaf candidate, desk #2178](https://github.com/atlasruntime/left-to-solve-biology/tree/a540544a1aba2a74251711aace2dae208e4c9580/evidence/tanglegram-maximum-crossing-number/atlasruntime-2)
+
+## Exact crossing certificate
+
+Each pair of matching edges contributes its agreement sign to the entry indexed by its lowest common ancestor in each tree. Flipping either ancestor reverses that pair's sign. The checker computes all entries directly from the 130,816 pairs of edges. It checks that every entry lies in the expected independent blocks, with nonzero coefficients $(-1)^{h(p,q)}$ exactly when the two prefix lengths sum to eight. The blocks have disjoint sets of left and right internal vertices, so their optimal signed sums add.
+
+For one block, enumerate all sign choices on the smaller dimension up to common reversal. The signs on the other side are optimized individually, giving the sum of the absolute column scores. For the shifted matching the exact block maxima are $256,128,96,72,64,72,96,128,256$. The unshifted control gives 80 in the two 8-row blocks and the same maxima elsewhere. The new total is 1,168, so the exact crossing number is $(130{,}816-1{,}168)/2=64{,}824$.
+
+The verifier uses the maximizing signs to reconstruct leaf orders, and it recounts all inversions directly in those orders. It prints both Newick trees, the matching, and the exact interval using only standard-library integer arithmetic.
