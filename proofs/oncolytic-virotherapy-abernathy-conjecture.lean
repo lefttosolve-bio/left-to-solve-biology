@@ -3513,10 +3513,15 @@ def par (idx : ℕ) : Par :=
   let v : ℚ := (idx + 1) / 100
   let t := theta v
   ⟨u, v, t, f / a * u * (d + t), b * t / c, k * b * t / f⟩
+-- First sufficient degree for each index 56..87. These are witness choices only:
+-- lcheck still checks every retained step and the strict final inequality.
+def certDepth (idx : ℕ) : ℕ :=
+  ([3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+    5, 5, 6, 6, 6, 6, 7, 7, 7, 8, 8, 9, 10, 11, 12, 15] : List ℕ).getD (idx - 56) 24
 def lcoeffs (idx : ℕ) : List ℚ × List ℚ × List ℚ :=
   let p := par idx
   let g (L : List ℚ) (i : ℕ) : ℚ := L.getD i 0
-  let res := (List.range' 1 24).foldl (fun (st : List ℚ × List ℚ × List ℚ × List ℚ) m =>
+  let res := (List.range' 1 (certDepth idx)).foldl (fun (st : List ℚ × List ℚ × List ℚ × List ℚ) m =>
     let (J, E, V, H) := st
     let val : ℚ := if m = 1 then 1 - p.mu else p.lam * g V (m - 1)
     let rng := List.range' 1 (m - 1)
@@ -3547,8 +3552,8 @@ def lcheck (idx : ℕ) : Bool :=
   let p := par idx
   let (P, Q, S) := lcoeffs idx
   nnB P && nnB Q && nnB S && P.head? == some 0 && Q.head? == some 0 && S.head? == some 0 &&
-  P.length == 25 && Q.length == 25 && S.length == 25 &&
-  (List.range' 1 24).all (stepCheck p P Q S) &&
+  P.length == (certDepth idx + 1) && Q.length == (certDepth idx + 1) && S.length == (certDepth idx + 1) &&
+  (List.range' 1 (certDepth idx)).all (stepCheck p P Q S) &&
   decide (1 < poly (capPoly p P Q S) (7 / 4))
 theorem lcheck56 : lcheck 56 = true := by decide +kernel
 theorem lcheck57 : lcheck 57 = true := by decide +kernel
@@ -3807,7 +3812,7 @@ lemma evlb_R (S : LSys) : EvLB S.R :=
     (fun ε hε => eventually_atTop.2 ⟨0, fun t ht => by
       have := S.Y0 t ht; have := pf; nlinarith⟩)
 theorem lower_bounds (S : LSys) {idx : ℕ} (hchk : lcheck idx = true) (hc : CellOK S (par idx)) :
-    ∀ j ≤ 24,
+    ∀ j ≤ certDepth idx,
       (EvLB fun t => S.Y t - ev (tr (lcoeffs idx).1 j) (S.X t)) ∧
       (EvLB fun t => S.Z t - ev (tr (lcoeffs idx).2.1 j) (S.X t)) ∧
       (EvLB fun t => S.R t - ev (tr (lcoeffs idx).2.2 j) (S.X t)) := by
@@ -3988,17 +3993,17 @@ theorem region (S : LSys) {idx : ℕ} (hchk : lcheck idx = true) (hc : CellOK S 
     (hA2 : (((Upper.d : ℚ) : ℝ) + 85 / 100) * (176 / 100) * ((Upper.f : ℚ) : ℝ) ≤ 81 * (72 / 100) * ((Upper.b : ℚ) : ℝ))
     (h117 : 17 * ((Upper.f : ℚ) : ℝ) ≤ 117 * ((Upper.b : ℚ) : ℝ)) :
     ∀ δ > 0, ∀ᶠ t in atTop, InRegion δ (S.X t) (S.Y t) (S.Z t) (S.R t) := by
-  have LB := lower_bounds S hchk hc 24 le_rfl
+  have LB := lower_bounds S hchk hc (certDepth idx) le_rfl
   have hc' := hchk
   unfold lcheck at hc'
   generalize lcoeffs idx = C at *
   obtain ⟨P, Q, Sl⟩ := C
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at hc'
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hP, hQ⟩, hS⟩, -⟩, -⟩, -⟩, lP⟩, lQ⟩, lS⟩, -⟩, hG⟩ := hc'
-  have t24 : ∀ cs : List ℚ, cs.length = 25 → tr cs 24 = cs := fun cs h =>
+  have tr_full : ∀ cs : List ℚ, cs.length = certDepth idx + 1 → tr cs (certDepth idx) = cs := fun cs h =>
     List.take_of_length_le (by omega)
   simp only at LB
-  rw [t24 _ lP, t24 _ lQ, t24 _ lS] at LB
+  rw [tr_full _ lP, tr_full _ lQ, tr_full _ lS] at LB
   obtain ⟨LY, LZ, LR⟩ := LB
   have hG' := (Rat.cast_lt (K := ℝ)).2 hG
   push_cast [ev_cast] at hG'
