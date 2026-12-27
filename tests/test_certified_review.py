@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""automerge.yml's switch BIOLOGY_CERTIFIED_REVIEW (round 4): "human" leaves a certified computation for a maintainer even
-when its sandbox verdict is reproducible; unset, such a pull request is handed to the writer as before. Runs the decide
+"""automerge.yml's switch BIOLOGY_CERTIFIED_REVIEW (round 4): "human" (or any unknown value, a typo) leaves a certified computation for a
+maintainer even when its sandbox verdict is reproducible; unset, empty or "automatic", such a pull request is handed to the writer as before. Runs the decide
 step, taken from the workflow file, on a throwaway checkout of main with a fake `gh`. No network.
 Run: python3 -I tests/test_certified_review.py. Every pull request here is a clearly marked EXAMPLE."""
 import json
@@ -57,7 +57,7 @@ else:
 
 script = step_script("Validate a proof or a reproducible certified computation")
 ok('CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}' in open(WF, encoding="utf-8").read(), "the switch is a repository variable")
-for mode in ("", "human", "automatic"):
+for mode in ("", "human", "automatic", "Human", "humans", "automatc", " "):
     with tempfile.TemporaryDirectory() as tmp:
         work, fx, bin_ = (os.path.join(tmp, x) for x in ("work", "fx", "bin"))
         for d in (work, fx, bin_):
@@ -83,9 +83,11 @@ for mode in ("", "human", "automatic"):
         p = subprocess.run(["bash", "-c", script], cwd=work, env=env, capture_output=True, text=True)
         ok(p.returncode == 0, f"decide runs (switch {mode!r})" + ("" if p.returncode == 0 else f": {(p.stdout + p.stderr)[-400:]}"))
         ticket = os.path.join(work, "ticket", "ticket.json")
-        if mode == "human":
-            ok(not os.path.exists(ticket) and "ticket=1" not in open(out).read(), "human: no merge ticket for a certified computation")
-            ok("maintainer" in open(os.path.join(work, "decision.txt")).read(), "human: the commit status says a maintainer merges it")
+        if mode not in ("", "automatic"):   # "human", and any unknown value (a typo) fails closed
+            ok(not os.path.exists(ticket) and "ticket=1" not in open(out).read(), f"switch {mode!r}: no merge ticket for a certified computation")
+            ok("maintainer" in open(os.path.join(work, "decision.txt")).read(), f"switch {mode!r}: the commit status says a maintainer merges it")
+            if mode != "human":
+                ok("unknown value" in p.stdout, f"switch {mode!r}: the log says the unknown value is treated as human")
         else:
             ok(os.path.exists(ticket) and json.load(open(ticket))["kind"] == "evidence" and "ticket=1" in open(out).read(),
                f"switch {mode or 'unset'}: a reproducible certified computation gets its merge ticket, as before")

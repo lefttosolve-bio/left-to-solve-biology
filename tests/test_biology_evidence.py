@@ -112,8 +112,17 @@ ok(ev.check(f7, "alice", lid, rd7) == [], "lean: a statement's body may be sorry
 f7c, rd7c = files({f"Statements/{lid}.lean": "axiom a : False\ntheorem t : True := by\n  sorry\n"})
 ok(any("axiom" in x for x in ev.check(f7c, "alice", lid, rd7c)), "lean: no axiom in a statement")
 f8, rd8 = files({f"proofs/{lid}.lean": "theorem t : True := by sorry\n"})
-e = ev.check(f8, "alice", lid, rd8)
+# an empty statements root: the rule is tested without depending on which statements main has (it stays green when
+# the last one lands)
+import tempfile  # noqa: E402
+with tempfile.TemporaryDirectory() as no_statements:
+    e = ev.check(f8, "alice", lid, rd8, statements_root=no_statements)
 ok(any("sorry" in x for x in e) and any("statement first" in x for x in e), "lean: sorry refused; a proof needs an accepted statement")
+with tempfile.TemporaryDirectory() as with_statement:
+    os.makedirs(os.path.join(with_statement, "Statements"))
+    open(os.path.join(with_statement, "Statements", f"{lid}.lean"), "w").write("-- EXAMPLE statement\n")
+    e = ev.check(f8, "alice", lid, rd8, statements_root=with_statement)
+ok(any("sorry" in x for x in e) and not any("statement first" in x for x in e), "lean: with its statement accepted, only the sorry is refused")
 f8b, rd8b = files({f"biology/proofs/{lid}.lean": "theorem t : True := trivial\n"})
 ok(any("exactly one file" in x for x in ev.check(f8b, "alice", lid, rd8b)), "lean: the site's old biology/proofs/ path refused")
 ok(any("exactly one file" in x for x in ev.check(f, "alice", lid, rd)), "lean: an evidence folder refused for a Lean contract")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pull request a check run belongs to, for automerge.yml when the run's own list is empty (a fork's pull request).
 
-    gh api repos/<repo>/commits/<sha>/pulls | python3 -I tools/biology_pr_of_run.py --repo <head owner/name> --branch <head branch>
+    gh api "repos/<repo>/pulls?state=open&head=<head owner>:<head branch>" | python3 -I tools/biology_pr_of_run.py --repo <head owner/name> --branch <head branch>
 
 Prints the number of the one open pull request whose head is that repository's branch (the run's head_repository and
 head_branch), or nothing. Matching on the commit alone is not enough once the repository is public: anyone can push the

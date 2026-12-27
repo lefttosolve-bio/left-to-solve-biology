@@ -132,7 +132,8 @@ interval lies inside the claimed one, and that the claimed enclosure establishes
 `problems/<id>.json`, from the base branch): it must agree with the published rigorous bounds, agree with established
 numerics, and strictly improve a bound. Containment alone only shows that the program agrees with its own claim. A
 certified problem with no `target` gets the verdict `needs_review`. Every certified result is still read by a person
-before it is merged (repository variable `BIOLOGY_CERTIFIED_REVIEW=human`), since a program can hardcode a plausible
+before it is merged (repository variable `BIOLOGY_CERTIFIED_REVIEW=human`; any value other than unset, empty or
+`automatic` counts as `human`, so a typo never merges), since a program can hardcode a plausible
 interval. The job writes its verdict (artifact `evidence-verdict`: `reproducible`,
 `not_reproduced`, `error` or `needs_review`, bound to the pull request's head commit).
 
