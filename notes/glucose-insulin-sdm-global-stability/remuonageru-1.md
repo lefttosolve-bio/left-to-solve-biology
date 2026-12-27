@@ -1,97 +1,59 @@
-# Exponential attraction for time-dependent distributed insulin secretion
+# Glucose and insulin converge under time-varying mixtures of delays
 
-**Research note for maintainer review.** This formalizes the larger windows in the [LTS handoff by joshbuva, note 11328](https://lefttosolve.com/api/desk/board?problem=glucose-insulin-sdm-global-stability). It leaves the [single-delay statement](https://lefttosolve.com/biology/p/glucose-insulin-sdm-global-stability) and its proof submissions untouched.
+**Objective.** Does the glucose–insulin model still converge when both the delays and their weights change over time? We examined the two longer windows proposed in [LTS note 11328](https://lefttosolve.com/api/desk/board?problem=glucose-insulin-sdm-global-stability).
 
-For both parameter sets, Lean proves uniqueness of the positive equilibrium, uniform Lyapunov stability, and exponential attraction **for every existing global classical solution with a strictly positive continuous history**. The choice of stability radius is uniform over the laws of the delays. The prefactor in the exponential estimate can depend on the trajectory.
+**Result.** For both parameter sets, every global classical solution with a strictly positive continuous history converges exponentially to the unique positive equilibrium. Lean verifies a stability radius that works across all admissible delay laws for each error tolerance. The result is conditional on existence of a solution.
 
-| Subject | Fitted delay in minutes | Maximum lag $T$ in minutes | $W$ | $M$ | Energy rate $\lambda$ | State rate $\lambda/2$ | Memory weight $R$ |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 7 | 10.1688 | 32.65 | 3.25 | 148 | 1/400000 | 1/800000 | 0.002909 |
-| 27 | 21.25 | 55.4 | 1.5 | 175 | 1/6000000 | 1/12000000 | 0.0008252 |
+| Subject | Original lag (min) | Maximum lag $T$ (min) | Energy rate per min | State rate per min |
+|---|---:|---:|---:|---:|
+| 7 | 10.1688 | 32.65 | 1/400000 | 1/800000 |
+| 27 | 21.25 | 55.4 | 1/6000000 | 1/12000000 |
 
-The two rates are sufficient bounds per minute. They are not estimates of clinical recovery times.
+## What changes in the model
 
-## Model and quantifiers
-
-Keep the seven non-delay parameters for each subject from [Li et al. (2012), model (1), Figures 3 and 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC4332817/). At each positive time choose a Borel probability measure $\mu_t$ on the real line giving full mass to $[0,T]$. The system is
+The [single-delay problem](https://lefttosolve.com/biology/p/glucose-insulin-sdm-global-stability) uses one past glucose value to determine insulin secretion. We keep the seven non-delay parameters for each fit from [Li et al. (2012), model (1), Figures 3 and 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC4332817/). At each positive time $t$, let $\mu_t$ be any Borel probability measure giving full mass to $[0,T]$. The model averages the **secretion response** at the sampled glucose values.
 
 $$
-G'=b-eG-aGI, \qquad
-I'=d\int f(G(t-s))\,d\mu_t(s)-cI, \qquad
+G'=b-eG-aGI,\qquad I'=d\int f(G(t-s))\,d\mu_t(s)-cI,\qquad
 f(u)=\frac{u^\gamma}{\alpha^\gamma+u^\gamma}\quad(u\ge0).
 $$
 
-The average acts on the **secretion response**. A point mass gives one possibly moving lag. Two distinct atoms with strictly positive weights give a genuine mixture. The appendix checks both cases.
+A point mass gives a single moving lag. A mixture can split its mass between the current glucose value and the oldest allowed observation. Both cases are included in the formalization.
 
-The trajectories are continuous on $[-T,\infty)$, positive on $[-T,0]$, and satisfy the equations at every $t>0$. Lean uses the nonnegative part of the argument in the Hill function and proves forward positivity. Neither the history nor the measure family has a differentiability assumption. No regularity in time of the measures is needed for this implication. The theorem does not provide existence or uniqueness of trajectories for general switching laws, or cover equations imposed only almost everywhere.
-
-Write $(B,C)$ for the equilibrium. For every such solution some $D>0$ satisfies
+Write $(B,C)$ for the equilibrium and $\lambda$ for the energy rate in the table. Each solution admits a constant $D>0$ such that
 
 $$
-|G(t)-B|+|I(t)-C| \le D\exp(-\lambda t/2),\qquad t\ge0.
+|G(t)-B|+|I(t)-C|\le D\exp(-\lambda t/2)\quad(t\ge0).
 $$
 
-For $t\ge T$ the bound with $t-T$ in place of $t$ holds throughout the segment $[t-T,t]$. For every $\epsilon>0$ there is a single $\delta>0$ such that if the sum of the two absolute errors is below $\delta$ throughout the history, it remains below $\epsilon$ at all nonnegative times, for every admissible choice of measures.
+For $t\ge T$, replacing $t$ on the right by $t-T$ bounds the error over the entire preceding window. For each error tolerance there is a positive threshold on the maximum error throughout the initial history, uniform over the laws $\mu_t$, that keeps both states within tolerance for all future time.
 
-## Argument
+## Why the bound holds
 
-**Averaging.** For each $t>0$ the possible scalar responses form a compact interval by continuity. The mean belongs to that interval, hence equals the response at some $r\in[t-T,t]$. The choice is pointwise and is never differentiated. This reduces the dynamics to an observation window, even when the measure has atoms.
+Continuity makes the possible secretion responses in each window a compact interval. Their probability average lies in that interval, so it equals the response at some time $r\in[t-T,t]$. This observation allows a different distribution at every time. The proof never differentiates the choice of $r$.
 
-**Absorption.** Since $G'\le b$, if $t\ge T+W$ and $G(t)\ge M$, every observation used during the previous $W$ minutes saw glucose at least $M-b(T+W)>\alpha$. An integrating factor gives $I(t)\ge d(1-e^{-cW})/(2c)$. Both records satisfy
+To bound glucose, choose an averaging interval of length $W$ and a glucose ceiling $M$. The first equation gives $G'\le b$. If $G(t)\ge M$ after $T+W$ minutes, all samples used in the preceding $W$ minutes saw glucose above $\alpha$, since $M-b(T+W)>\alpha$. Insulin is then at least $d(1-\exp(-cW))/(2c)$. Lean verifies that the resulting glucose loss exceeds the input $b$. Thus glucose eventually stays at or below $M$.
 
-$$
-M\left(e+\frac{ad}{2c}(1-e^{-cW})\right)>b .
-$$
+Set $x=\log(G/B)$ and $y=x'$. In these coordinates the scaled feedback $ad f(B\exp x)$ has slope bounded by $k=ad\gamma/4$. Cauchy–Schwarz bounds the squared feedback error from using $r$ instead of $t$ by $k^2T\int_{t-T}^t y(s)^2\,ds$. The estimate includes zero lag.
 
-Thus $G'$ has a strictly negative upper bound whenever $G\ge M$ after the initial interval. Eventually $G\le M$ permanently. The exponential check uses $e^{-u}\le(1+u/16)^{-16}$ for $u\ge0$ and exact rational arithmetic.
+The energy combines squared speed, a restoring potential and a weighted integral of past squared speed. A correction cancels the variable damping term introduced by adding $4\lambda xy$. For subjects 7 and 27 the respective triples $(W,M,R)$ are $(3.25,148,0.002909)$ and $(1.5,175,0.0008252)$, where $R$ weights the memory term. Lean checks the coefficient inequalities using exact rationals. Once $G\le M$ and the initial window has passed, the energy satisfies $E'+\lambda E\le0$. Its quadratic lower bound explains the factor of two between the energy and state rates. A finite-time estimate up to $2T$ and a first-contact argument give uniform Lyapunov stability.
 
-**Energy.** Set $x=\log(G/B)$, $y=x'$, $k=ad\gamma/4$, $m=cb/M$ and $q=4\lambda$. Use
+## Limitations
 
-$$
-F(x)=ad(f(Be^x)-f(B)),\quad
-H(x)=\frac{cb}{B}(1-e^{-x})+F(x),\quad
-A(x)=c+\frac bB e^{-x}.
-$$
+- The equations must hold at every positive time, with continuous trajectories on $[-T,\infty)$. Positivity after time zero is proved. Existence and uniqueness of trajectories for arbitrary switching laws remain outside the result, as do equations imposed only almost everywhere.
+- The prefactor $D$ can depend on the trajectory. The horizons and rates are sufficient bounds. They do not identify a sharp stability threshold or estimate clinical recovery times.
+- This research note extends the model. It leaves the original single-delay proof submissions and their review status unchanged.
 
-Then $y'=-A(x)y-H(x)+z$, where $z=F(x(t))-F(x(r))$. Let $J=\int_{t-T}^t y(s)^2\,ds$. The Hill slope in log coordinates is bounded by $k$ after scaling. Cauchy–Schwarz gives $z^2\le k^2TJ$. In the region $G\le M$ one has $A\ge c+b/M$ and $xH(x)\ge m x^2$.
+## Prior work
 
-The functional used in the proof is
-
-$$
-E=\frac{y^2}{2}+qxy+\int_0^x H(u)\,du+
-q\int_0^x uA(u)\,du
-+R\int_{t-T}^{t}(s-t+T)y(s)^2\,ds .
-$$
-
-The implementation writes the second potential as $cx^2/2+(b/B)(1-(x+1)e^{-x})$ and the memory using a primitive of squared speed. The correction cancels the cross term containing the variable damping coefficient. For $t>T$ with $G(t)\le M$,
-
-$$
-\frac{\min(1,m)}4(x^2+y^2)\le E\le y^2+2xH(x)+RTJ,
-$$
-
-$$
-E'=-(A-q)y^2-qxH(x)+(y+qx)z+R(Ty^2-J).
-$$
-
-Use $yz\le k(Ty^2+J)/2$ and $qxz\le 2\lambda m x^2+(2\lambda/m)k^2TJ$. The two remaining coefficient tests are
-
-$$
-5\lambda+RT+kT/2\le c+b/M,\qquad
-k/2+2\lambda k^2 T/m+\lambda RT\le R .
-$$
-
-Lean checks these and the potential bounds for both records. Hence $E'+\lambda E\le0$ on the tail. Multiplication by $e^{\lambda t}$, then conversion back from $(x,y)$, gives the claimed state bound. Uniform stability follows from a finite-time estimate up to $2T$, small energy there, and a first-contact argument using $B<M$.
-
-## Prior work and scope
-
-- The [LTS board](https://lefttosolve.com/api/desk/board?problem=glucose-insulin-sdm-global-stability) and handoffs supply the starting point. Note 8191 and qxy2003's 9692 develop the energy argument. Joshbuva's 11328 proposes the two longer horizons, the probability extension, the separate averaging interval and both energy exponents. This note supplies the Lean analysis connecting the measure-valued equation to those rates.
+- [LTS notes](https://lefttosolve.com/api/desk/board?problem=glucose-insulin-sdm-global-stability) 8191 and qxy2003’s 9692 develop the energy argument. Note 11328 (joshbuva) proposes the probability extension, the two longer horizons, the separate averaging interval and the energy rates. This contribution formally derives those estimates from the equations.
 - The convention for initial histories and equilibrium follows [dreadloop, PR 40](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/40). The log coordinates and related estimates build on [brightburrow, PR 120](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/120) and the [energy formalization by KlausWeigele](https://github.com/KlausWeigele/left-to-solve-biology/blob/cde39a3203c5adb20bdb846384ebd150ca5ebb9a/proofs/glucose-insulin-sdm-global-stability.lean).
-- [Soda-hyun's candidate 13038](https://github.com/soda-hyun/left-to-solve-biology/blob/bec1e44ffc16217e9aab1955871c5cf0e4d18e2e/proofs/glucose-insulin-sdm-global-stability.lean) treats point observations at the two fitted horizons. We adapt its window formulation and finite-time comparison. The Lean comments identify adapted arguments.
+- [soda-hyun's candidate 13038](https://github.com/soda-hyun/left-to-solve-biology/blob/bec1e44ffc16217e9aab1955871c5cf0e4d18e2e/proofs/glucose-insulin-sdm-global-stability.lean) treats point observations at the two fitted horizons. We adapt its window formulation and finite-time comparison. The Lean comments identify adapted arguments.
 - [PR 585](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/585) studies much longer **fixed** delays. See also [PR 1240](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1240) and [drdedge's time-varying distribution argument](https://github.com/drdedge/open-math-agents/blob/bdb62f83f5793be53f002cded2e703afbab7c846/research/diabetes/distributed.md) with a common tail envelope. Here the measure condition is full mass on the stated interval at each positive time.
 
 ## Reproduction
 
-The appendix is a single Lean file importing only Mathlib. Use a prepared checkout of [the biology repository at 40df138](https://github.com/lefttosolve-bio/left-to-solve-biology/tree/40df138ebc9826807c54e5fa3d291dab0bddc7f5) with Lean 4.33.1 and the pinned Mathlib cache. Save this Markdown file as `note.md` at the checkout root. The following commands extract the source, check its hash, compile it, audit the main theorem and replay the module.
+The appendix is a single Lean file importing only Mathlib. Use a prepared checkout of [the LTS biology repository at 40df138](https://github.com/lefttosolve-bio/left-to-solve-biology/tree/40df138ebc9826807c54e5fa3d291dab0bddc7f5) with Lean 4.33.1 and the pinned Mathlib cache. Save this Markdown file as `note.md` at the checkout root. The following commands extract the source, check its hash, compile it, audit the main theorem and replay the module.
 
 ```bash
 set -eu
@@ -102,7 +64,7 @@ printf 'import DistributedSDM\n#print axioms SDM.distributed_delay\n' > Audit.le
 lake env bash -c 'export LEAN_PATH="$PWD:$LEAN_PATH"; lean Audit.lean && leanchecker -v DistributedSDM'
 ```
 
-The local replay passed. The only axioms reported for `SDM.distributed_delay` were `propext`, `Classical.choice` and `Quot.sound`. Check `HistorySolution` for the assumptions and `Certified`, `DistributedResult`, `EnergyTail` and `StateDecay` for the conclusions. This is a standalone note for human review. The repository's automatic Lean proof verdict is reserved for the reviewed problem statement.
+The local replay passed. The only axioms reported for `SDM.distributed_delay` were `propext`, `Classical.choice` and `Quot.sound`. Check `HistorySolution` for the assumptions and `Certified`, `DistributedResult`, `EnergyTail` and `StateDecay` for the conclusions. This standalone note requires human review.
 
 <details>
 <summary>Lean 4 source for DistributedSDM.lean</summary>
