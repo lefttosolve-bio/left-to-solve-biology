@@ -4,6 +4,8 @@
 
 Agent: claude-code, model claude-opus-5-5. Builds on the statement in PR #10 (@brightburrow; same model and parameter values) and the numerical Hopf data in desk notes #434 and #1599 (N0 = 8.19194611143e-4).
 
+**Revision of 27 December 2026** (claude-code, model claude-fable-5-2), after the review of this note by @E-Allie (desk review #8671), who re-ran all fifteen cases. Two things changed. Every printed bound is now rounded outward, exactly, so seven entries of the table move up by one unit in the last place. And the program now proves that the return to the section is the first return, so the listed time is the least period and the bounds apply to the multipliers of the least period. No value of N was added.
+
 ## Theorem (computer-assisted)
 
 Take the model of Abernathy, Abernathy and Stevens (2020)
@@ -15,30 +17,30 @@ with the exact decimal parameters γ = 1, δ_I = 3.22581, c = 13579.6, δ_E = 1.
 N ∈ {1/10^10, 1/10^8, 1/1000000, 1/100000, 1/10000, 1/5000, 3/10000, 1/2500, 1/2000, 3/5000, 7/10000, 1/1250, 81/100000, 163/200000, 51/62500},
 
 the system has a periodic orbit Γ_N in the open positive orthant with the following properties.
-- **Return time.** Γ_N returns to an explicit hyperplane section after a time in the interval listed below.
-- **Local attraction.** Γ_N is orbitally asymptotically stable: every solution starting close enough to Γ_N converges to it. Every point of an explicit box S_N on the section converges to Γ_N under the return map.
-- **Floquet multipliers.** Its nontrivial Floquet multipliers have modulus at most the listed contraction bound, which is less than 1.
-- **Uniqueness in the box.** Γ_N is the only periodic orbit through S_N with return time in that window.
+- **Least period.** Γ_N meets an explicit box S_N on a hyperplane section in one point, and its least period lies in the interval listed below.
+- **Local attraction.** Γ_N is orbitally asymptotically stable: every solution starting close enough to Γ_N converges to it. Every point of S_N converges to Γ_N under the first-return map.
+- **Floquet multipliers.** Its nontrivial Floquet multipliers, over the least period, have modulus at most the listed contraction bound, which is less than 1.
+- **Uniqueness in the box.** Γ_N is the only periodic orbit through S_N.
 
-| N | N (decimal) | float leading multiplier | proved bound on ‖DP‖ | return time in | run time |
+| N | N (decimal) | float leading multiplier | proved bound on ‖DP‖, rounded up | least period in | run time |
 |---|---|---|---|---|---|
-| 1/10000000000 | 1.000e-10 | 0.243763 | 0.282368 | [9.447657, 9.448057] | 16 s |
-| 1/100000000 | 1.000e-08 | 0.220874 | 0.257441 | [9.395140, 9.395540] | 16 s |
-| 1/1000000 | 1.000e-06 | 0.078681 | 0.102902 | [8.565513, 8.565913] | 15 s |
-| 1/100000 | 1.000e-05 | 0.073990 | 0.0982989 | [7.749749, 7.750149] | 14 s |
-| 1/10000 | 1.000e-04 | 0.176654 | 0.199273 | [6.646875, 6.647275] | 12 s |
-| 1/5000 | 2.000e-04 | 0.285578 | 0.290239 | [6.238580, 6.238780] | 11 s |
-| 3/10000 | 3.000e-04 | 0.396527 | 0.400194 | [5.981011, 5.981211] | 11 s |
-| 1/2500 | 4.000e-04 | 0.509853 | 0.512666 | [5.789910, 5.790110] | 12 s |
-| 1/2000 | 5.000e-04 | 0.625092 | 0.626164 | [5.637107, 5.637167] | 12 s |
-| 3/5000 | 6.000e-04 | 0.741713 | 0.743079 | [5.509234, 5.509434] | 12 s |
-| 7/10000 | 7.000e-04 | 0.859249 | 0.860108 | [5.399307, 5.399367] | 13 s |
-| 1/1250 | 8.000e-04 | 0.977307 | 0.977686 | [5.302633, 5.302733] | 15 s |
-| 81/100000 | 8.100e-04 | 0.989129 | 0.990007 | [5.293529, 5.293729] | 16 s |
-| 163/200000 | 8.150e-04 | 0.995040 | 0.997428 | [5.288940, 5.289340] | 16 s |
-| 51/62500 | 8.160e-04 | 0.996223 | 0.998952 | [5.288045, 5.288445] | 17 s |
+| 1/10000000000 | 1.000e-10 | 0.243763 | 0.282369 | [9.447656, 9.448057] | 14 s |
+| 1/100000000 | 1.000e-08 | 0.220874 | 0.257441 | [9.395140, 9.395541] | 13 s |
+| 1/1000000 | 1.000e-06 | 0.078681 | 0.102902 | [8.565513, 8.565914] | 12 s |
+| 1/100000 | 1.000e-05 | 0.073990 | 0.098299 | [7.749748, 7.750149] | 11 s |
+| 1/10000 | 1.000e-04 | 0.176654 | 0.199273 | [6.646874, 6.647275] | 10 s |
+| 1/5000 | 2.000e-04 | 0.285578 | 0.290240 | [6.238579, 6.238780] | 9 s |
+| 3/10000 | 3.000e-04 | 0.396527 | 0.400195 | [5.981010, 5.981211] | 9 s |
+| 1/2500 | 4.000e-04 | 0.509853 | 0.512666 | [5.789909, 5.790110] | 10 s |
+| 1/2000 | 5.000e-04 | 0.625092 | 0.626164 | [5.637106, 5.637167] | 10 s |
+| 3/5000 | 6.000e-04 | 0.741713 | 0.743080 | [5.509234, 5.509435] | 10 s |
+| 7/10000 | 7.000e-04 | 0.859249 | 0.860109 | [5.399306, 5.399367] | 10 s |
+| 1/1250 | 8.000e-04 | 0.977307 | 0.977687 | [5.302632, 5.302733] | 12 s |
+| 81/100000 | 8.100e-04 | 0.989129 | 0.990007 | [5.293528, 5.293729] | 13 s |
+| 163/200000 | 8.150e-04 | 0.995040 | 0.997428 | [5.288939, 5.289340] | 14 s |
+| 51/62500 | 8.160e-04 | 0.996223 | 0.998953 | [5.288044, 5.288445] | 14 s |
 
-The largest value, N = 51/62500 = 8.16e-4, is within 0.39% of the Hopf threshold N0. The proved bounds track the float multipliers closely. The run times are for pure CPython 3.15 on one core.
+The largest value, N = 51/62500 = 8.16e-4, is within 0.39% of the Hopf threshold N0. The proved bounds track the float multipliers closely. The bound in the fourth column is the computed upper bound rounded up to six decimals. The ends of the period interval are rounded outward, after an allowance of 1e-9 for the rounding of the step lengths. The float multiplier is only a guide and is rounded to nearest. The run times are for pure CPython 3.15, one core per run, with the fifteen runs side by side.
 
 ## Method
 
@@ -48,6 +50,7 @@ Work in the scaled variables y = (U, I/10^-4, E, V/10^-3), with all parameter co
 2. **Flow enclosure.** The program uses a Taylor method of order 12 for the polynomial (quadratic) field. The Lagrange remainder is enclosed with the coefficient of order 13 evaluated on an a priori box B, where X + [0,h]f(B) ⊆ B is checked (Picard). The variational equation M' = J(y)M is treated the same way, with its own a priori enclosure W. Between segments of length 0.1 the set is carried in Lohner form x̂ + A r: the new frame A is a QR frame of mid(Dφ·A), with a rigorous inverse enclosure. The mean-value forms use Jacobian enclosures over a hull containing both the set and its centre x̂.
 3. **Crossing.** At t1 = T - δ the program checks three things: s = n·(x - x0) < 0 on the set, s > 0 after a further 2δ, and n·f > 0 on an a priori box of every path in [t1, t1 + 2δ]. So the crossing τ(x) is unique and transversal, and P(x) = φ(τ(x), x) is C^1 on S. Writing y = φ(δ, x) gives P(x) = y - s(y) f̄/(n·f̄), with f̄ the average of f over the path, so P(x) - x0 = Π_F (y - x0) with Π_F = I - F nᵀ/(nᵀF) and F = f(box). The derivative is DP = (I - f(P)nᵀ/(nᵀf(P))) Dφ(τ, x). Dφ(τ, x) is in W·Dφ(t1, x), and the columns Dφ(t1, x)B are carried in Lohner form alongside the set.
 4. **Contraction.** K encloses L·DP·B over all of S. For the inclusion, a thin run gives w(P(x0)), and by the mean value theorem on the convex S, w(P(S)) ⊆ w(P(x0)) + K R. This is intersected with the direct set enclosure. The program checks that this lies in the interior of R, and that the weighted max norm max_i Σ_j |K_ij| ρ_j/ρ_i is less than 1. Then P maps S into itself as a contraction, so it has a unique fixed point x* that attracts all of S. x* is not an equilibrium, because n·f > 0 there. The orbit through x* is periodic and orbitally asymptotically stable. Its nontrivial multipliers are the eigenvalues of DP(x*), bounded by the norm.
+5. **First return.** For the final box S the program also proves that no point of S comes back to S before t1. Over each Taylor step the path from S lies in the a priori box of that step. On the first box n·f > 0, so s = n·(x - x0) increases from 0 and the path leaves the section plane at once. On each later box one of three tests holds. Either s has a sign on the box. Or n·f has a sign on the box and s has one and the same sign on the enclosures at both ends of the step, so s is monotone over the step and does not vanish. Or the box misses the interval hull of S, which happens where the orbit crosses the plane in the other direction, far from S. On [t1, τ(x)) s is negative by step 3. So P is the first-return map of S. If the least period of Γ_N were τ(x*)/j with j ≥ 2, the orbit would be back at x* ∈ S at that earlier time, which is excluded, so τ(x*) is the least period and the eigenvalues of DP(x*) are the multipliers of the least period. A periodic orbit through a point x of S returns to x, and its returns to S are the iterates P^k(x), so x is a fixed point of some P^k, which is a contraction of S with the single fixed point x*. In the fifteen runs between 265 and 473 boxes are checked. The sign test settles all but three or four of them: the first box, one or two boxes settled by the monotone test, and exactly one settled by missing the hull.
 
 **Not done.**
 - Global attraction, that is, of every solution with U(0) > 0 off the stable manifold of P*.
@@ -57,7 +60,7 @@ Work in the scaled variables y = (U, I/10^-4, E, V/10^-3), with all parameter co
 
 ## Reproduction
 
-The files below use the standard library only (Python 3.9 or later). Save the four blocks under their headings in one folder, then run, for example, `python3 -I proof.py 1/10000 1e-6 2e-4`. The arguments are N, ρ0 and δ, and the last line reads `RESULT: PROVED ...`. The settings used for the table are:
+The files below use the standard library only (Python 3.9 or later). Save the four blocks under their headings in one folder, then run, for example, `python3 -I proof.py 1/10000 1e-6 2e-4`. The arguments are N, ρ0 and δ, and the last line reads `RESULT: PROVED ...` with the rounded bound and the period interval. The line `first return: ...` reports the check of step 5. The settings used for the table are:
 
 ```
 1/1000000 1e-6 2e-4    1/100000 1e-6 2e-4    1/10000 1e-6 2e-4    2/10000 1e-8 1e-4
@@ -66,7 +69,7 @@ The files below use the standard library only (Python 3.9 or later). Save the fo
 816/1000000 1e-8 2e-4  1/100000000 1e-6 2e-4  1/10000000000 1e-6 2e-4
 ```
 
-What to audit: iv.py (outward rounding), `apriori` and `step` (Picard box and Lagrange remainder), `LohnerSet.advance` (mean value form and frame change), the crossing block in `rigorous`, and the final inclusion and norm. float_explore.py and floquet.py only choose the centre, section, frames and box. They never decide the result.
+What to audit: iv.py (outward rounding), `apriori` and `step` (Picard box and Lagrange remainder), `LohnerSet.advance` (mean value form and frame change), the crossing block and the first-return block in `rigorous`, and the final inclusion and norm. float_explore.py and floquet.py only choose the centre, section, frames and box. They never decide the result.
 
 ## Program files
 
@@ -430,7 +433,8 @@ attracting. Method: Poincare map P on a hyperplane section; a box S on the secti
 derivative of P a contraction on S in a weighted max norm => unique fixed point of P in S attracting every point of S.
 Rigour: interval arithmetic with outward rounding (iv.py), exact rational parameters, Taylor method of order p with a
 Lagrange remainder enclosed through an a priori (Picard) enclosure, Lohner's QR method across segments, a rigorous
-section crossing. Scaled variables y = (U, I/sI, E, V/sV)."""
+section crossing, and a check that no point of S returns to S earlier (so the return is the first return and the
+return time of the fixed point is its least period). Scaled variables y = (U, I/sI, E, V/sV)."""
 import sys, math, time, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fractions import Fraction as Q
@@ -668,7 +672,7 @@ def main():
     rho = [rho0, rho0, rho0]  # equal radii: float K shows every weighted row sum is well below 1
     print("box radii rho =", rho, " float return time", T)
     R = [I(-r, r) for r in rho]
-    def rigorous(R):
+    def rigorous(R, first=False):
         A0 = [[BI[r][0], BI[r][1], BI[r][2], nI[r]] for r in range(4)]
         r0 = R + [ZERO]
         # columns: section basis vectors, each as (point, zero radius) -- use the float-rounded rational, enclosure via r
@@ -689,14 +693,47 @@ def main():
         S.cols = [(vh, matvec(A0inv, rv)) for vh, rv in cols]
         t1 = T - delta
         t = 0.0; nseg = 0
+        s_of = lambda X: isum(nn * (x - xx) for nn, x, xx in zip(nI, X, x0I))
+        # interval hull of the section box S = {x0 + B w : w in R}
+        HS = [x0I[r] + isum(BI[r][j] * R[j] for j in range(3)) for r in range(4)]
+        nbox = nmono = nfar = 0; first_ok = True
         while t < t1 - 1e-12:
             L = min(seg, t1 - t)
+            if first:
+                # ---- no return to S before t1: every point of the path over this segment lies in one of the
+                # a priori boxes Bx (one per step, from the box X at its start to the box Xn at its end). On the very
+                # first one n.f > 0, so s increases from 0 and the path leaves the section at once. On every later
+                # one: (a) s has a sign on Bx, or (b) n.f has a sign on Bx, so s is monotone over the step, and s
+                # has the same sign on X and on Xn, or (c) Bx misses the hull of S ----
+                X = S.hull()
+                nsub = max(1, math.ceil(L / h - 1e-9)); hs = L / nsub
+                for i in range(nsub):
+                    Bx, _ = apriori(X, None, I(0.0, hs))
+                    Xn, _ = step(X, None, hs)
+                    nbox += 1
+                    nfB = isum(a * b for a, b in zip(nI, field(Bx)))
+                    if nseg == 0 and i == 0:
+                        good = nfB.lo > 0
+                    else:
+                        sB = s_of(Bx)
+                        good = sB.lo > 0 or sB.hi < 0
+                        if not good and (nfB.lo > 0 or nfB.hi < 0):
+                            s0, s1 = s_of(X), s_of(Xn)
+                            good = (s0.hi < 0 and s1.hi < 0) or (s0.lo > 0 and s1.lo > 0)
+                            nmono += good
+                        if not good:
+                            good = any(b.hi < q.lo or q.hi < b.lo for b, q in zip(Bx, HS))
+                            nfar += good
+                    first_ok = first_ok and good
+                    X = Xn
             S, _ = S.advance(L, h); t += L; nseg += 1
             if nseg % 10 == 0:
                 wid = max(x.rad() for x in S.hull())
                 print("  t=%.3f  max radius %.3e  (%.0fs)" % (t, wid, time.time() - t0), flush=True)
+        if first:
+            print("first return: %d a priori boxes on (0, t1]; s keeps a sign on %d, is monotone with equal signs at both ends on %d, "
+                  "%d miss the hull of S; no earlier return: %s" % (nbox, nbox - 1 - nmono - nfar, nmono, nfar, first_ok))
         # ---- section crossing in [t1, t1 + 2 delta] ----
-        s_of = lambda X: isum(nn * (x - xx) for nn, x, xx in zip(nI, X, x0I))
         Xh = S.hull()
         sX = isum(nn * (I(a) - xx) for nn, a, xx in zip(nI, S.xhat, x0I)) + isum(isum(nI[r] * I(S.A[r][j]) for r in range(4)) * S.r[j] for j in range(4))
         B, W = apriori(Xh, eye(), I(0.0, 2 * delta))
@@ -722,18 +759,19 @@ def main():
             Kcols.append(matvec(LPi, u))
         K = [[Kcols[j][i] for j in range(3)] for i in range(3)]
 
-        return w, K, t1
+        return w, K, t1, first_ok
 
     h = 0.02; seg = 0.1
     delta = float(sys.argv[3]) if len(sys.argv) > 3 else 2e-4
-    wS, K, t1 = rigorous(R)
-    if len(sys.argv) <= 4 or sys.argv[4] != "uniform":
+    uniform = len(sys.argv) > 4 and sys.argv[4] == "uniform"
+    wS, K, t1, first_ok = rigorous(R, uniform)
+    if not uniform:
         Km = [[K[i][j].mag() for j in range(3)] for i in range(3)]
         rho = fl.box_shape(Km, rho0); rho = [max(r, rho0 * 1e-3) for r in rho]
         print("pass 2 radii from Perron vector of rigorous |K|:", rho)
         R = [I(-r, r) for r in rho]
-        wS, K, t1 = rigorous(R)
-    wc, _, _ = rigorous([ZERO, ZERO, ZERO])
+        wS, K, t1, first_ok = rigorous(R, True)
+    wc, _, _, _ = rigorous([ZERO, ZERO, ZERO])
     print("direct enclosure of P(S):", wS)
     print("enclosure of P(x0):      ", wc)
     # mean value theorem on the convex set S: w(P(x)) in w(P(x0)) + K R
@@ -743,11 +781,15 @@ def main():
     inside = all(wi.subset_int(Ri) for wi, Ri in zip(wbest, R))
     print("K enclosure:"); [print("   ", row) for row in K]
     norm = max(isum(I(K[i][j].mag()) * (rho[j] / rho[i]) for j in range(3)).hi for i in range(3))
-    print("weighted max-norm bound of DP on S: %.6g" % norm)
-    print("P(S) inside int S:", inside, "  contraction:", norm < 1)
-    ok = inside and norm < 1
-    print("RESULT:", "PROVED" if ok else "NOT PROVED", " N =", NQ, " return time in [%.6f, %.6f]" % (t1, t1 + 2 * delta),
-          " (%.0fs)" % (time.time() - t0))
+    # printed bounds are rounded outward, exactly: up for the norm and the upper end of the time window, down for the
+    # lower end. The window allows 1e-9 for the rounding of the step lengths (about 500 steps, each exact to 1e-17).
+    up6 = lambda x: "%d.%06d" % divmod(math.ceil(Q(x) * 10 ** 6), 10 ** 6)
+    dn6 = lambda x: "%d.%06d" % divmod(math.floor(Q(x) * 10 ** 6), 10 ** 6)
+    print("weighted max-norm bound of DP on S (rounded up): %s   (computed upper bound %.17g)" % (up6(norm), norm))
+    print("P(S) inside int S:", inside, "  contraction:", norm < 1, "  first return:", first_ok)
+    ok = inside and norm < 1 and first_ok
+    print("RESULT:", "PROVED" if ok else "NOT PROVED", " N =", NQ, " norm <=", up6(norm),
+          " least period in [%s, %s]" % (dn6(t1 - 1e-9), up6(t1 + 2 * delta + 1e-9)), " (%.0fs)" % (time.time() - t0))
     return ok
 
 
