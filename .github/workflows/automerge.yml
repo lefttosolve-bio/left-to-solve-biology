@@ -57,7 +57,8 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWN_RUN: ${{ github.run_id }}
           # Repository variable (Settings > Secrets and variables > Actions > Variables): "human" leaves every certified
-          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset: automatic.
+          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset, empty or
+          # "automatic": automatic. Any other value is treated as "human", so a typo never merges.
           CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}
         run: |
           set -euo pipefail
@@ -68,7 +69,10 @@ jobs:
           if [ -z "$N" ]; then
             # the open pull request from the run's own fork and branch, not any pull request carrying the same commit
             # (tools/biology_pr_of_run.py: a copier's second pull request on that commit must not block the first)
-            gh api "repos/$REPO/commits/$SHA/pulls" > pulls.json
+            # Listed by the run's own fork and branch: GitHub's list for a commit (commits/<sha>/pulls) is empty when the
+            # commit is only in a fork, so every fork's green check ended here with "nothing to do".
+            HEAD=$(python3 -I -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1].split("/")[0] + ":" + sys.argv[2], safe=""))' "$HEAD_REPO" "$HEAD_BRANCH")
+            gh api "repos/$REPO/pulls?state=open&per_page=100&head=$HEAD" > pulls.json
             N=$(python3 -I tools/biology_pr_of_run.py --repo "$HEAD_REPO" --branch "$HEAD_BRANCH" < pulls.json)
           fi
           [ -n "$N" ] || { echo "no single open pull request for $SHA: nothing to do"; exit 0; }
@@ -164,7 +168,12 @@ jobs:
                 and str(v.get("author", "")).lower() == pr["user"]["login"].lower())
           sys.exit(0 if ok else 1)
           PY
-            if [ "${CERTIFIED_REVIEW:-}" = human ]; then
+            # Only unset, empty or "automatic" merges automatically. "human", and any other value (a typo such as
+            # "Human" or "automatc"), leaves the computation for a maintainer: a mistyped switch fails closed.
+            if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != automatic ]; then
+              if [ "$CERTIFIED_REVIEW" != human ]; then
+                echo "BIOLOGY_CERTIFIED_REVIEW has the unknown value '${CERTIFIED_REVIEW:0:40}': treated as \"human\""
+              fi
               echo "certified computations are reviewed by a maintainer before merging (BIOLOGY_CERTIFIED_REVIEW=human): left for a maintainer"
               echo "reproducible; certified results are merged by a maintainer after reading run.py" > decision.txt; exit 0
             fi
