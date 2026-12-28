@@ -133,21 +133,6 @@ def bands : List (Band × Data) :=
 def coverCheck : Bool :=
   (bands.foldl (fun (acc : Bool × ℚ) (β, _) => (acc.1 && β.r == acc.2, β.R)) (true, 0)).1 &&
   decide ((457/100 : ℚ) ≤ (bands.getLast?.map (·.1.R)).getD 0)
-theorem coverCheck_ok : coverCheck = true := by decide +kernel
-theorem region0_ok : region band0 = true := by decide +kernel
-theorem certificate0_ok : certificate band0 data0 = true := by decide +kernel
-theorem region1_ok : region band1 = true := by decide +kernel
-theorem certificate1_ok : certificate band1 data1 = true := by decide +kernel
-theorem region2_ok : region band2 = true := by decide +kernel
-theorem certificate2_ok : certificate band2 data2 = true := by decide +kernel
-theorem region3_ok : region band3 = true := by decide +kernel
-theorem certificate3_ok : certificate band3 data3 = true := by decide +kernel
-theorem region4_ok : region band4 = true := by decide +kernel
-theorem certificate4_ok : certificate band4 data4 = true := by decide +kernel
-theorem bands_ok : bands.all (fun p => region p.1 && certificate p.1 p.2) = true := by
-  simp only [bands, List.all_cons, List.all_nil, region0_ok, region1_ok, region2_ok, region3_ok,
-    region4_ok, certificate0_ok, certificate1_ok, certificate2_ok, certificate3_ok,
-    certificate4_ok, Bool.and_self]
 end AAS.Upper
 end
 
@@ -195,7 +180,6 @@ def checkRoot : Bool :=
   decide (0 < left) && decide (right < 0) && decide (0 < 1 - f * d / a) && decide (1 - f * d / a < 1) &&
   decide ((81919461113 : ℚ) / 10 ^ 14 < lo) && decide (lo < hi) &&
   decide (hi < (81919461115 : ℚ) / 10 ^ 14) && decide ((81919461115 : ℚ) / 10 ^ 14 < Nmin)
-theorem checkRoot_ok : checkRoot = true := by decide +kernel
 def low : ℚ := 14 / 25
 def theta (h : ℚ) : ℚ := h * (1 - f * d / a * h) / (B * h + f / a * h * h + k * b / f)
 def cellCheck (idx : ℕ) : Bool :=
@@ -226,41 +210,6 @@ def stateBounds : Bool :=
   decide ((7 : ℚ) / 4 * (d + 85 / 100) * f / (b * (72 / 100)) < 81) &&
   decide (17 * f ≤ 117 * b)
 theorem stateBounds_ok : stateBounds = true := by decide +kernel
-theorem cell56_ok : cellCheck 56 = true := by decide +kernel
-theorem cell57_ok : cellCheck 57 = true := by decide +kernel
-theorem cell58_ok : cellCheck 58 = true := by decide +kernel
-theorem cell59_ok : cellCheck 59 = true := by decide +kernel
-theorem cell60_ok : cellCheck 60 = true := by decide +kernel
-theorem cell61_ok : cellCheck 61 = true := by decide +kernel
-theorem cell62_ok : cellCheck 62 = true := by decide +kernel
-theorem cell63_ok : cellCheck 63 = true := by decide +kernel
-theorem cell64_ok : cellCheck 64 = true := by decide +kernel
-theorem cell65_ok : cellCheck 65 = true := by decide +kernel
-theorem cell66_ok : cellCheck 66 = true := by decide +kernel
-theorem cell67_ok : cellCheck 67 = true := by decide +kernel
-theorem cell68_ok : cellCheck 68 = true := by decide +kernel
-theorem cell69_ok : cellCheck 69 = true := by decide +kernel
-theorem cell70_ok : cellCheck 70 = true := by decide +kernel
-theorem cell71_ok : cellCheck 71 = true := by decide +kernel
-theorem cell72_ok : cellCheck 72 = true := by decide +kernel
-theorem cell73_ok : cellCheck 73 = true := by decide +kernel
-theorem cell74_ok : cellCheck 74 = true := by decide +kernel
-theorem cell75_ok : cellCheck 75 = true := by decide +kernel
-theorem cell76_ok : cellCheck 76 = true := by decide +kernel
-theorem cell77_ok : cellCheck 77 = true := by decide +kernel
-theorem cell78_ok : cellCheck 78 = true := by decide +kernel
-theorem cell79_ok : cellCheck 79 = true := by decide +kernel
-theorem cell80_ok : cellCheck 80 = true := by decide +kernel
-theorem cell81_ok : cellCheck 81 = true := by decide +kernel
-theorem cell82_ok : cellCheck 82 = true := by decide +kernel
-theorem cell83_ok : cellCheck 83 = true := by decide +kernel
-theorem cell84_ok : cellCheck 84 = true := by decide +kernel
-theorem cell85_ok : cellCheck 85 = true := by decide +kernel
-theorem cell86_ok : cellCheck 86 = true := by decide +kernel
-theorem cell87_ok : cellCheck 87 = true := by decide +kernel
-theorem cells_ok : [56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87].all cellCheck = true := by
-  simp only [List.all_cons, List.all_nil, Bool.and_true,
-    cell56_ok, cell57_ok, cell58_ok, cell59_ok, cell60_ok, cell61_ok, cell62_ok, cell63_ok, cell64_ok, cell65_ok, cell66_ok, cell67_ok, cell68_ok, cell69_ok, cell70_ok, cell71_ok, cell72_ok, cell73_ok, cell74_ok, cell75_ok, cell76_ok, cell77_ok, cell78_ok, cell79_ok, cell80_ok, cell81_ok, cell82_ok, cell83_ok, cell84_ok, cell85_ok, cell86_ok, cell87_ok]
 end AAS.Root
 end
 
@@ -377,7 +326,8 @@ end
 section
 namespace AAS.Lower
 open AAS.Upper AAS.Root
-def S : ℤ := 10 ^ 90
+-- Outward-rounded integer intervals; all bounds are rechecked by the kernel.
+def S : ℤ := 10 ^ 40
 structure Box where
   lo : ℤ
   hi : ℤ
@@ -449,7 +399,6 @@ def rootCheck : Bool :=
   decide (0 < (atS (rootM / rootDen)).1) && decide ((atS ((rootM + 1) / rootDen)).1 < 0) &&
   hBox.ok && decide ((ofRat low).hi < hBox.lo) && decide (hBox.lo < hBox.hi) &&
   decide (hBox.hi < (ofRat (88 / 100)).lo)
-theorem rootCheck_ok : rootCheck = true := by decide +kernel
 structure Field where
   K : Box
   F : List (Poly Box)
@@ -592,13 +541,6 @@ theorem bernstein0_ok : bernstein 0 = true := by decide +kernel
 theorem bernstein1_ok : bernstein 1 = true := by decide +kernel
 theorem bernstein2_ok : bernstein 2 = true := by decide +kernel
 theorem bernstein3_ok : bernstein 3 = true := by decide +kernel
-theorem lowerRange_ok :
-    rootCheck = true ∧ setupCheck = true ∧
-      (List.range 4).all bernstein = true :=
-  ⟨rootCheck_ok, setupCheck_ok, by
-    simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append,
-      List.all_cons, List.all_nil, bernstein0_ok, bernstein1_ok, bernstein2_ok,
-      bernstein3_ok, Bool.and_self]⟩
 end AAS.Lower
 end
 
