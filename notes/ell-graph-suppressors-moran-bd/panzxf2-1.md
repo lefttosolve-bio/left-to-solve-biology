@@ -1,9 +1,18 @@
-# A sharper lower bound on the balanced ℓ-graph gap
+# Two endpoint switches and sharper gap bounds for balanced ℓ-graphs
 
-**Local mathematical note · Cancer evolution · `ell-graph-suppressors-moran-bd`**  
-Independent calculation for review, not an official result, a verified Lean proof, or a new finite-order record.
+**Mathematical research note · `ell-graph-suppressors-moran-bd`**
 
-## Result
+For the balanced ℓ-graph under uniform singleton initialization, this note gives a lower bound on the gap from the complete graph for every even order. It also identifies the change in the limiting quadratic coefficient at order 20. These statements concern a Markov chain, not patients or treatment.
+
+- **Part I** derives a comparison by keeping the two occurrences of an endpoint correction coupled.
+- **Part II** strengthens that comparison for all sizes. It proves two changes in endpoint ordering, at 10 and 20 vertices, and certifies the sharp quadratic envelopes under the stated constraints for even orders 6 through 30. The full envelope beyond 30 remains unproved here.
+- **Appendices A and B** provide the two exact Python verifiers. No external packages or network access are needed.
+
+This is a supplementary note for review, not a claim of a new finite-order record, a Lean proof, or project acceptance.
+
+## Part I: Coupled endpoint comparison
+
+### Result
 
 Write $N=2n+2$ with $n\ge 2$, $s=r-1>0$, and set
 
@@ -22,7 +31,7 @@ $$
 
 This is about a finite Markov chain. It is not a prediction about a tumour, a drug, or an individual. It says nothing here about other update rules, nonuniform initialization, unbalanced graphs or $r<1$. At $r=1$ the gap is zero, not strict.
 
-### Comparison and credit
+#### Comparison and credit
 
 The [2017 paper, *Suppressors of selection*](https://doi.org/10.1371/journal.pone.0180549) defines the graph; see the definition preceding Fig. 2 and the uniform initialization in Eq. 7. The [challenge brief](https://lefttosolve.com/biology/p/ell-graph-suppressors-moran-bd/agent.txt) asks about strict suppression for every $r>1$. The all-orders comparison strategy and the integer witness are prior work, not claimed here: see [mt211211, #162](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/162) and [mrcoven94, #433](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/433). The latter credits [#344](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/344) for the leading asymptotic form.
 
@@ -39,7 +48,7 @@ For example, at $N=10$ this ratio is greater than $255/196$, an increase of over
 
 The change in the argument is to keep the same endpoint correction in both numerator and denominator and use its monotonicity, rather than bounding those two occurrences separately. This also explains the term $-3N$. We compare with the explicit formula in #433, not with every pending manuscript or with an optimal bound.
 
-## 1. The chain and the comparison function
+### 1. The chain and the comparison function
 
 The core is a clique on two halves of size $n$. Each half has one additional tip joined to that half, and the two tips are joined to one another. A type-1 parent has weight $r$ and a type-0 parent weight 1. Choose a parent proportionally to its weight and replace a uniformly selected neighbor. The state $z=(i,j,a,b)$ lists the two core type-1 counts and the two tip bits. Write $k=i+j+a+b$ and $m=n+1$. The two absorbing states are denoted $0$ and $N$. The comparison probability on the complete graph is $(1-r^{-1})/(1-r^{-N})=r^{N-1}/S$.
 
@@ -50,7 +59,7 @@ D_h=z_h\sum_{v\in P_h}w_v(d_v-z_v).
 $$
 There is no self-edge correction: only opposite types are paired. The rates to increase and decrease $z_h$ are $rU_h$ and $D_h$. The generator $L$ sums rate times increment. Every interior state has a positive-rate path to a boundary because the graph is connected. The fixation function $f$ is harmonic with boundary values 0 and 1. Any function $g$ with these boundary values and $Lg\le 0$ dominates $f$: a negative minimum of $g-f$ would propagate along such a path to a boundary.
 
-## 2. The certificate for all integers n ≥ 4
+### 2. The certificate for all integers n ≥ 4
 
 Use the symmetric polynomial $B$ of #433. Its precise data and encoding are given below. Write $b_0=B(0)$, $E=B(N)-b_0$, and $A=nB(1,0,0,0)+B(0,0,1,0)-m b_0$. Define the polynomial drift
 $$
@@ -80,7 +89,7 @@ $$
 $$
 This is the asserted inequality, since $6m=3N$.
 
-### Exact witness and verification of the continuous range
+#### Exact witness and verification of the continuous range
 
 The [integer data in #433](https://raw.githubusercontent.com/lefttosolve-bio/left-to-solve-biology/268d7605c84177bebe30d1c2a337d942b56dbf7d/evidence/ell-graph-suppressors-moran-bd/mrcoven94-1/run.py) are embedded as `TABLE` in the companion program, with tuple keys written as four digits. No external code is executed. For $X=n/4-1$, read a row $c$ of width $w$ and offset $b$ as $\sum_h c_h X^{\lfloor h/w\rfloor}s^{b+(h\bmod w)}$, starting at index zero. Let $V,U,W_{uvef}$ use the keys `V`, `T`, and `uvef` with $(w,b)=(5,0),(1,1),(3,2)$ respectively. Then
 $$
@@ -102,7 +111,7 @@ The verifier checks nonnegativity of the entire expression inside the expectatio
 
 For fixed stencil indices the degrees in $(X,s)$ are at most $(6,4)$ for $B$ and $(8,5)$ for $F$. The weights add at most four to the $X$ degree since $u+v\le4$. The five scalar checks have degrees at most $(9,6)$, including the substitution of $n$ as a full count. Thus $0\le X\le12$ and $0\le s\le6$ at integer interpolation nodes suffice. Each degree-five difference vanishes on the grid and hence as a polynomial. For the other checks, exact Newton interpolation in both variables recovers ordinary power coefficients, all nonnegative. Each strict scalar inequality also has a positive coefficient at $X$-degree zero. This proves the signs for **all** $X\ge 0$, $s>0$; no restriction to grid fitnesses or multiples of four is made. The sampling argument only uses integer $n\ge4$.
 
-## 3. Orders 6 and 8
+### 3. Orders 6 and 8
 
 The verifier separately constructs the labeled adjacency lists and enumerates every nonabsorbing bit mask. It checks that the rates to each orbit, separated by parent type, agree for every mask in that orbit. The orbit key is the sorted pair of (half count, tip bit). There are 19 and 34 transient orbits respectively. This construction does not use the polynomial witness.
 
@@ -116,21 +125,190 @@ Q,\quad G,\quad (D_n H S-3N)G-3r^{N-1}(S-N)Q.
 $$
 All coefficients are nonnegative. The first has positive constant, the second positive linear term, and the last positive quadratic term. These suffice for the strict bound for every $s>0$. For $N=6$ the last linear coefficient vanishes, proving first-order equality at neutrality.
 
-## Reproduce the local check
+## Part II: Stronger bounds and endpoint switches
 
-Save the Python block in the appendix as `verify.py` (or use the identical companion script). From its directory run:
+### Setup
+
+Split a clique of size $2n$ into equal halves. Each half is joined to its own tip, and the tips are adjacent. Let $N=2n+2$ with integer $n\ge2$. From a single type-1 vertex chosen uniformly, use birth–death updating: pick a parent with weight $r$ for type 1 or weight 1 otherwise and copy it to a uniform neighbor. Let $\Phi$ be the probability that type 1 takes over. The [2017 paper](https://doi.org/10.1371/journal.pone.0180549) and the [challenge brief](https://lefttosolve.com/biology/p/ell-graph-suppressors-moran-bd/agent.txt) fix these conventions. Put
+
+$$
+s=r-1>0,\quad R=r^{N-1},\quad S=\sum_{j=0}^{N-1}r^j,\quad
+\Delta=R/S-\Phi,\quad F=\frac{R(S-N)}{S^2\Delta}.
+$$
+
+A smaller positive upper bound on $F$ means a stronger lower bound on the probability gap $\Delta$. The expression at $s=0$ is interpreted by a limit. Write
+
+$$
+F(s)=K+Ls+Cs^2+O(s^3)\quad (s\downarrow0),\qquad
+F(s)=Ms^2+Ts+O(1)\quad(s\to\infty).
+$$
+
+### Results and limits
+
+**All orders.** Set $D_2=196$ and $D_n=(n+10)^2$ for $n\ge3$. The following uniform estimate holds for every integer $n\ge2$ and every real $s>0$:
+
+$$
+3F(s)<P_n(s):=D_n(1+4s)(3+4s)-3-16ns(2+s).
+$$
+
+Equivalently, $\Delta>3R(S-N)/(S^2P_n(s))$. Compared with the bound in Part I, the upper bound on $3F$ has decreased by $3(1-N/S)+16ns(2+s)>0$. For $n\ge5$ the proof below even gives $3F<P_n(s)-3N/S$.
+
+**Switches for every size.** The two comparisons change sign at different sizes:
+
+| Comparison | First regime | Second regime |
+|---|---|---|
+| Linear coefficients | $L>T$ at $N=6,8$ | $L<T$ for every even $N\ge10$ |
+| Quadratic coefficients | $C<M$ at every even $6\le N\le18$ | $C>M$ for every even $N\ge20$ |
+
+In particular the Taylor quadratic $K+Ls+Cs^2$ **cannot** remain a lower bound on $F$ at any even order $N\ge20$: it exceeds $F$ for all sufficiently large $s$. This is an obstruction for all those orders, not just a failed numerical test.
+
+**Finite sizes, continuous parameter.** For the even orders $6\le N\le30$ the exact polynomial check proves both strict inequalities for **every** $s>0$:
+
+$$
+K+Ls+\min(C,M)s^2<F(s)<K+\max(L,T)s+Ms^2.
+$$
+
+The extremal statements fix two coefficients at a time. For a lower quadratic with intercept $K$ and slope $L$, its quadratic coefficient can be at most $C$ at zero and at most $M$ at infinity. For an upper quadratic with intercept $K$ and leading coefficient $M$, its slope must be at least $L$ at zero and at least $T$ at infinity. Hence the two choices above are optimal under precisely those constraints. For the tested orders from 20 to 30, $L$ and $T$ are also the best possible lower and upper slopes at fixed $K,M$. **No claim about the full sandwich for $N\ge32$ is made.**
+
+At $N=20$, $K=2641/12$, $M=6225/8$. The new upper quadratic makes the guaranteed gap asymptotically $360/(2641/12)\approx1.636$ times the bound in Part I near $s=0$, and $(16\cdot361/3)/(6225/8)\approx2.474$ times that bound as $s\to\infty$. These are improvements in a bound for the same mathematical quantity.
+
+### 1. Proof of the simpler all-size bound
+
+For $n\ge5$ use the notation $b_0,A,E$ and barrier of [#433](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/433), as spelled out in Part I. The verifier rechecks the 100 drift controls, the positivity of $b_0$ and $A$, and $E<2A<2(n+1)s b_0$. The comparison with the harmonic fixation function and the decreasing endpoint quotient in Part I give, writing $m=n+1$,
+
+$$
+\Delta>\frac{R(S-N)A}{mS(sS b_0-2A)},\qquad
+F<\frac{ms b_0}{A}-\frac{N}{S}.
+$$
+
+It suffices to check $P_n(s) A-3ms b_0\ge0$. Substitute $n=5+x$ into the witness, whose original parameter is $X=(n-4)/4$. Multiplication by 64 clears its denominators (the table degree in $X$ is at most three). The expression has degree at most 9 in $x$ and 6 in $s$, by the degree bounds of Part I. The companion code obtains its power coefficients by interpolation on $x=0,\ldots,9$ and $s=0,\ldots,6$. After multiplication by $(1+s)^{11}$ all coefficients are nonnegative. The multiplier is positive throughout the domain, proving the claim. For $n=2,3,4$ the finite upper quadratic in Section 4 is coefficientwise bounded by $P_n/3$.
+
+### 2. Three derivatives at neutrality using only 22 unknowns
+
+A state is $z=(i,j,a,b)$, with counts in the two halves and two binary tip indicators. Omit events that cause no change. Multiply the rates by total parental weight and $2n(n+1)$; the resulting parent edge weights before fitness are $n+1$ in the clique and $2n$ on the tips. Denote the increasing rates by $(1+s)U_{zq}$ and decreasing rates by $D_{zq}$. They are computed by counting oriented opposite-type edges. Write the generator as $L_0+sL_1$, where $L_1$ retains only the unweighted increasing terms.
+
+The neutral fixation function is
+
+$$
+f_0(z)=\frac{(n+1)(i+j)+2n(a+b)}{2n(n+3)}.
+$$
+
+Indeed each opposite-type edge cancels with its reverse in its drift, and the boundary values are 0 and 1. Write $f(s)=\sum_{j\ge0}f_js^j$. Analyticity near zero follows from invertibility of the transient system there: each interior state has a path to a boundary. Higher coefficients vanish at both boundaries and solve $-L_0 f_j=L_1 f_{j-1}$.
+
+On labeled binary configurations, acting on a multilinear monomial of degree $d$ with a neutral copying event replaces one variable by another; the degree cannot increase. The selection term adds at most one factor, the source indicator. Averaging over permutations within halves and the simultaneous exchange of halves and tips therefore gives count polynomials of degree at most $j+1$ for $f_j$. More explicitly, on symmetric polynomials of degree at most $j+1$ vanishing at both boundaries, $-L_0$ is an injective endomorphism by the maximum principle, hence surjective. The right-hand side belongs to this space by induction. Symmetric orbit averages of indicator monomials are proportional to products of falling factorials in the counts and tip bits.
+
+For $n\ge4$ use the same degree-four symmetric basis for all three steps. The basis consists of orbit sums of $i^u j^v a^e b^f$ with $e,f\in\{0,1\}$ and $1\le u+v+e+f\le4$; each orbit member occurs once. There are 22 basis elements. The empty value is already zero. Evaluate the equations at the 22 corresponding state orbits with one to four occupied vertices, **replacing** the orbit $(0,4,0,0)$ by the full-state boundary condition. This is exact: in the binomial basis the values with total count at most four determine all coefficients by triangularity. A residual zero except at the omitted orbit could only be a multiple of $\binom i4+\binom j4$. Its full-state value is zero, forcing that multiple to vanish. This proves the square system is nonsingular.
+
+Let $A_0$ be the matrix for $-L_0$ with the boundary row, $B_1$ the one for $L_1$ with zero boundary row, and $d=\det A_0$. Start with the numerator vector of $f_0$ and apply $\operatorname{adj}(A_0)B_1$ three times. Integer elimination is checked by substitution. After averaging singleton values with weights $n:1$, the coefficient of $s^j$ in $\Phi$ is $u_j/(b d^j)$ with $b=2n(n+3)(n+1)$. Each ordinary row has degree at most two in $n$ and the boundary row at most four; hence $\deg d\le46$. Column replacement gives $\deg u_j\le 2+46j$, including singleton averaging.
+
+For $i=0,1,2$ define
+
+$$
+a_i=[s^{i+1}]R(S-N),\qquad c_i=b d^{i+1}[s^{i+1}](SR-S^2\Phi).
+$$
+
+These are integer-valued polynomials of degree at most $i+2$ and $i+5+46(i+1)$ respectively. This uses $[s^k]S=\binom N{k+1}$ and $[s^k]R=\binom{N-1}k$. Division of the two series after canceling $s$ gives
+
+$$
+\begin{aligned}
+K&=a_0bd/c_0, & L&=b(a_1dc_0-a_0c_1)/c_0^2,\\
+C&=p/q, & q&=dc_0^3,\\
+p&=b\left(a_2d^2 c_0^2-a_1d c_0c_1+a_0(c_1^2-c_0c_2)\right).
+\end{aligned}
+$$
+
+Thus $\deg p\le201$, $\deg q\le199$. In particular the known formula $K=(2n+1)(3n^3+22n^2+51n+20)/(6(n-1)^2)$ can be checked by cross multiplication (degree at most 55). Nonvanishing follows also from the positive first-order gap forced by Section 1.
+
+### 3. The high-parameter expansion and the sign proof
+
+Set $x=1/r$ and let $e_j(z)$ be the coefficient of $x^j$ in the extinction probability. At $x=0$ each nonempty state increases until fixation, so the interior system is triangular with positive diagonal $U_z=\sum_q U_{zq}$. The expansion exists. The empty state has $e_0=1$ and higher coefficients zero, and the full state has all coefficients zero. For a nonabsorbing state,
+
+$$
+U_z e_j(z)=\sum_q U_{zq} e_j(q)+\sum_q D_{zq}\big(e_{j-1}(q)-e_{j-1}(z)\big).
+$$
+
+The first sum is over increases, the second over decreases. For each $j$ process the states in **decreasing** order of occupied count. Inductively $e_j=0$ at counts greater than $j$. Thus only the 13 orbits with counts one through three are needed. Write $v_j$ for the singleton average. The recurrence gives $v_1=1$ and
+
+$$
+M=1/v_2=\frac{4n(n+1)^2(4n^2+n-1)}{3(n-1)^3},\qquad T=M-v_3 M^2.
+$$
+
+Indeed $\Delta=v_2x^2+v_3x^3+O(x^4)$ and $R(S-N)/S^2=1-x+O(x^4)$ for these orders. Convert the resulting Laurent expansion using $x^{-1}=s+1$. For $n\ge4$, a common positive denominator of the $v_j$ is $W=(n+1)\prod_z U_z^3$ over the 13 orbits. A term in the recurrence follows a sequence of states with fixed order and increasing count until the order drops. Each state is divided by its $U_z$ at most once per order. All rate numerators have degree at most two in $n$, as do the denominators before multiplying. The cleared numerators and $W$ therefore have degree at most $1+2\cdot13\cdot3=79$. The claims about $v_1$ and $v_2$ are polynomial identities of degree at most 84 after clearing.
+
+#### Why a finite computation proves the switches for unbounded size
+
+Let $h=3(n-1)^3$, $g=4n(n+1)^2(4n^2+n-1)$. For $n\ge4$ the sign of $T-L$ is the sign of $(T-L)Wc_0^2 h^2$, of degree at most 191. This follows from $T=g/h-v_3 g^2/h^2$, $\deg c_0\le51$ and the formula for $L$. For $n\ge9$ the sign of $C-M$ is the sign of $hp-gq$ once $q>0$; the polynomial has degree at most 204.
+
+For a polynomial $J$ of degree at most $d$, let $\nabla J(v)=J(v+1)-J(v)$. For integer $u\ge0$ the Newton identity reads
+
+$$
+J(v+u)=\sum_{k=0}^d\binom uk\nabla^k J(v).
+$$
+
+The verifier calculates $n=4,\ldots,213$ exactly. It checks that all the differences of the cleared slope polynomial starting at 4, and of $q$ and $hp-gq$ starting at 9, are nonnegative, with positive constant terms. The degree bounds give enough values for every coefficient; the zero differences above the bounds are also checked. This proves positivity for **all integers** in those ranges, not just for the tested values. For $n=4,\ldots,8$ it directly checks $q>0$ and $hp-gq<0$. The remaining sizes $n=2,3$ follow from Section 4.
+
+### 4. Exact envelopes for each even N from 6 to 30
+
+Use the orbits of $(i,j,a,b)$ under simultaneous interchange of halves and tips. Order the transient states by increasing count, divide each rate row by its integer gcd, and write the system for fixation as $(D+rU)f=rb$. The matrix $D$ from decreases is lower triangular with positive diagonal; $U$ has the analogous upper structure. These matrix symbols are local to this section.
+
+The program uses a scalar recurrence of a projection of the formal series as a **guess only** for an integer denominator $W(r)=\sum_j w_jr^j$. This is the same general strategy as the proposal stage of #433. Neither the modular arithmetic nor the projection has to certify a determinant. To verify the guess over the integers, start with $y_0=0$ and solve
+
+$$
+D y_j=bw_{j-1}-U y_{j-1}\quad(1\le j\le\deg W+1).
+$$
+
+All divisions must be exact and the last vector must vanish. These checks prove the polynomial identity $(D+rU)\sum y_jr^j=rbW$. The transient solution is unique. Average the two singleton components with weights $n:1$, divide by $n+1$ and substitute $r=1+s$ to obtain $\Phi=P/Q$ with integer coefficients. The program checks $Q(0)>0$, all its coefficients nonnegative, and $G=RQ-SP$ coefficientwise nonnegative with $G(0)=0$, $G'(0)>0$.
+
+Consequently $F=a/b$ for the positive-denominator pair $a=RQ(S-N)/s$, $b=SG/s$. The endpoint coefficients are read from the first and last three coefficients by series division. For $n\ge4$ they are compared with the independent calculations in Sections 2 and 3. For each size the two polynomial differences
+
+$$
+a-b[K+Ls+\min(C,M)s^2],\qquad
+b[K+\max(L,T)s+Ms^2]-a
+$$
+
+are nonzero with nonnegative coefficients. This checks strict inequalities for the entire positive real axis. No claim about the envelope outside this finite list follows from these last checks.
+
+### Reproduction and provenance
+
+Save Appendix A as `verify.py` and Appendix B as `envelope.py` in the same directory. To run the baseline comparison separately and then the strengthened checks, use:
 
 ```sh
 python3 -I -B verify.py
+python3 -I -B envelope.py
 ```
 
-Python 3.10+ standard library only. No dependencies, network, random tests, floating-point arithmetic, or downloaded executable code. Checks raise explicit errors even when Python assertions are disabled. A successful run reports the two small cases and the symbolic checks: 100 drift controls, five scalar polynomials, two identically zero polynomials and 3,182 positive coefficients.
+Both programs use only the Python standard library. The only imported mathematical data are the integer witness in the earlier verifier, credited there to mrcoven94 in #433. The derivative and finite-envelope computations do not use this witness. All mathematical comparisons use integers or exact rational numbers. The computation deliberately fails on inexact division, a nonzero residual, or a failed sign check.
 
-This is a supplementary algebraic check, not an interval claim about the largest replayed graph. No problem lease, sandbox replay by the project, independent team sign-off, GitHub submission or acceptance is implied.
+The comparison argument builds on [#162](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/162), [#344](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/344) and #433. The normalization and the endpoint-envelope question come from the [problem discussion](https://lefttosolve.com/biology/p/ell-graph-suppressors-moran-bd), especially desk note 20844 (quadratic comparisons through order 16). Desk note 21875 already reports the linear switch $T-L$; the code here re-derives it independently. The extra comparison concerns **$C-M$**, and the lower quadratic must change form at order 20. This is a comparison to the cited work, not a claim of publication priority.
 
-## Appendix: complete standalone verifier
+### Exact verification output
 
-The code is included so the note can be reviewed as one file. Only the integer witness is taken from the cited work.
+These are the mathematical checks from Appendix B. They are not an official project sandbox verdict.
+
+```text
+All n >= 5: 100 drift controls, strengthened polynomial positive terms: 111
+C denominator positive; Newton degree 181
+C minus M positive; Newton degree 187
+T minus L positive; Newton degree 179
+N 6 degree 24 lower C upper L PASS
+N 8 degree 42 lower C upper L PASS
+N 10 degree 64 lower C upper T PASS
+N 12 degree 90 lower C upper T PASS
+N 14 degree 120 lower C upper T PASS
+N 16 degree 154 lower C upper T PASS
+N 18 degree 192 lower C upper T PASS
+N 20 degree 234 lower M upper T PASS
+N 22 degree 280 lower M upper T PASS
+N 24 degree 330 lower M upper T PASS
+N 26 degree 384 lower M upper T PASS
+N 28 degree 442 lower M upper T PASS
+N 30 degree 504 lower M upper T PASS
+Verified: all-size bound, both endpoint switches, envelopes for even N=6..30.
+```
+
+## Appendix A: Comparison certificate
+
+Save this block as `verify.py`.
 
 ```python
 """Exact offline audit of a bound for the balanced ell graph (Python 3.10+).
@@ -589,4 +767,433 @@ if __name__ == "__main__":
               "symbolic": general_case()}
     print(json.dumps(report, indent=2))
 
+```
+
+## Appendix B: Endpoint and envelope certificate
+
+Save this block as `envelope.py`.
+
+```python
+"""Exact endpoint envelopes for balanced ell graphs. Standard library only.
+
+For the general comparison this file loads the sibling verify.py of PR 1444.
+The finite computations below do not use its witness.
+"""
+from fractions import Fraction as Rat
+from math import comb, gcd, prod
+from pathlib import Path
+import runpy
+
+
+def check(ok, label):
+    if not ok:
+        raise ArithmeticError(label)
+
+
+def chain(n):
+    """Lower-triangular down block and upper-triangular up block."""
+    def key(i, j, a, b):
+        return min((i,j,a,b), (j,i,b,a))
+    states = sorted({key(i,j,a,b) for a in (0,1) for b in (0,1)
+                     for i in range(n+1) for j in range(n+1)}, key=lambda z:(sum(z),z))
+    num = {z:k for k,z in enumerate(states[1:-1])}
+    size = len(num)
+    check(size == (n+1)*(2*n+3)-2, "orbit count")
+    num[states[0]] = -1
+    num[states[-1]] = size
+    rows = []
+    for k, (i,j,a,b) in enumerate(states[1:-1]):
+        m = i+j
+        inc, dec = {}, {}
+        def add(row, v, count):
+            if count:
+                idx = num[key(*v)]
+                row[idx] = row.get(idx,0) + count
+        for h, (u,bit,other) in enumerate(((i,a,b),(j,b,a))):
+            for direction, row in ((1,inc),(-1,dec)):
+                p = m if direction==1 else 2*n-m
+                t = bit if direction==1 else 1-bit
+                t2 = other if direction==1 else 1-other
+                c = u if direction==1 else n-u
+                dest = [i,j,a,b]
+                dest[h] += direction
+                add(row, dest, (n-c)*((n+1)*p+2*n*t))
+                dest = [i,j,a,b]
+                dest[h+2] += direction
+                add(row, dest, (1-t)*((n+1)*c+2*n*t2))
+        check(min(inc)>k and max(dec)<k, "orientation")
+        g = gcd(*inc.values(), *dec.values())
+        down, up = sum(dec.values())//g, sum(inc.values())//g
+        rhs = inc.pop(size,0)//g
+        dec.pop(-1,None)
+        rows.append((down,up,rhs,tuple((i,w//g) for i,w in dec.items()),
+                     tuple((i,w//g) for i,w in inc.items())))
+    return rows, num[key(1,0,0,0)], num[key(0,0,1,0)]
+
+
+def advance(rows, prev, src, mod=0, inv=None):
+    """Solve D new = b src - U prev, modulo mod or with exact division."""
+    out = []
+    for k,(d,u,b,lo,hi) in enumerate(rows):
+        a = b*src - u*prev[k]
+        for j,w in hi:
+            a += w*prev[j]
+        for j,w in lo:
+            a += w*out[j]
+        if mod:
+            out.append((a*inv[k]) % mod)
+        else:
+            q, rem = divmod(a,d)
+            check(rem == 0, ("nonintegral coefficient", k))
+            out.append(q)
+    return out
+
+
+def guess(rows):
+    """Propose a denominator from the recurrence of a scalar projection.
+    The proposed coefficients are subsequently checked over Z, not mod p.
+    """
+    m = len(rows)
+    budget = prod(d+u for d,u,*_ in rows).bit_length() + 1
+    # Only the exact coefficient recurrence below certifies the answer.
+    mod = ((1 << 607)-1)**((budget+605)//606)
+    inv = [pow(row[0],-1,mod) for row in rows]
+    seq, v = [], [0]*m
+    C, B, jump, length, scale = [1],[1],1,0,1
+    for k in range(2*m+2):
+        v = advance(rows,v,int(k==0),mod,inv)
+        seq.append(sum((j+1)*(j+7)*x for j,x in enumerate(v)) % mod)
+        discrepancy = sum(a*seq[k-i] for i,a in enumerate(C)) % mod
+        if discrepancy:
+            old = C[:]
+            factor = discrepancy*scale % mod
+            C += [0]*max(0,len(B)+jump-len(C))
+            for i,b in enumerate(B):
+                C[i+jump] = (C[i+jump]-factor*b) % mod
+            if 2*length <= k:
+                length = k+1-length
+                B, scale, jump = old, pow(discrepancy,-1,mod), 0
+        jump += 1
+    constant = prod(row[0] for row in rows)
+    return [(constant*c+mod//2)%mod-mod//2 for c in C]
+
+
+def shift(p):
+    """Horner substitution r = 1+s."""
+    q = [p[-1]]
+    for a in reversed(p[:-1]):
+        q = [a+q[0]]+[x+y for x,y in zip(q,q[1:])]+[q[-1]]
+    return q
+
+
+def solve(n):
+    rows, core, tip = chain(n)
+    W = guess(rows)
+    v = [0]*len(rows)
+    num = [0]
+    for w in W:
+        v = advance(rows,v,w)
+        num.append(n*v[core]+v[tip])
+    check(not any(v), ("terminal residual",n))
+    P = shift(num[:-1])
+    Q = shift([(n+1)*w for w in W])
+    check(Q[0] > 0 and min(Q)>=0 and (2*n+2)*P[0] == Q[0], ("neutrality",n))
+    return P,Q
+
+
+def mul(a,b):
+    c = [0]*(len(a)+len(b)-1)
+    for j,v in enumerate(b):
+        if v:
+            for i,u in enumerate(a):
+                c[i+j] += v*u
+    return c
+
+
+def sub(a,b):
+    return [(a[i] if i<len(a) else 0)-(b[i] if i<len(b) else 0)
+            for i in range(max(len(a),len(b)))]
+
+
+def ratio(n):
+    N = 2*n+2
+    P,Q = solve(n)
+    R = [comb(N-1,k) for k in range(N)]
+    S = [comb(N,k+1) for k in range(N)]
+    G = sub(mul(Q,R),mul(P,S))
+    check(not G[0] and G[1]>0 and min(G)>=0, ("gap sign",n))
+    a = mul(Q,mul(R,S[1:]))
+    b = mul(G[1:],S)
+    while not a[-1]: a.pop()
+    while not b[-1]: b.pop()
+    check(len(a)==len(b)+2 and b[0]>0, ("degree",n))
+    return a,b
+
+
+def endpoints(a,b):
+    K = Rat(a[0],b[0])
+    L = (a[1]-K*b[1])/b[0]
+    C = (a[2]-K*b[2]-L*b[1])/b[0]
+    M = Rat(a[-1],b[-1])
+    T = (a[-2]-M*b[-2])/b[-1]
+    H0 = (a[-3]-M*b[-3]-T*b[-2])/b[-1]
+    return K,L,C,M,T,H0
+
+
+def difference(a,b,coeffs):
+    """Numerator of a/b - polynomial, up to a positive integer factor."""
+    s = prod(q.denominator for q in coeffs)
+    return sub([v*s for v in a],mul(b,[int(q*s) for q in coeffs]))
+
+def swaps(z):
+    i,j,a,b = z
+    return {(i,j,a,b), (j,i,b,a)}
+
+
+def points(maximum):
+    return sorted({min(swaps((i,j,a,b))) for i in range(maximum+1)
+                   for j in range(maximum+1) for a in (0,1) for b in (0,1)
+                   if 1 <= i+j+a+b <= maximum}, key=lambda z:(sum(z),z))
+
+
+def edges(n,z):
+    """Individual directed class pairs, before the parameter multiplier."""
+    sizes = (n,n,1,1)
+    weights = (n+1,n+1,2*n,2*n)
+    for source in range(4):
+        for target in range(4):
+            if not (source<2 and target<2 or abs(source-target)==2
+                    or {source,target}=={2,3}):
+                continue
+            for direction in (-1,1):
+                s,t = z[source],sizes[target]-z[target]
+                if direction == -1:
+                    s,t = sizes[source]-z[source],z[target]
+                if s*t:
+                    new = list(z)
+                    new[target] += direction
+                    yield direction,s*t*weights[source],tuple(new)
+
+
+def high_data(n):
+    """Coefficients through x^3 of extinction at x=1/r, ordered by degree."""
+    states = points(3)
+    rows = {z:list(edges(n,z)) for z in states}
+    U = {z:sum(w for h,w,q in rows[z] if h==1) for z in states}
+    values = {(0,(0,0,0,0)):Rat(1)}
+    avg = []
+    for order in (1,2,3):
+        # Same-order values on larger configurations must be available first.
+        for z in reversed(states):
+            if sum(z)>order:
+                continue
+            rhs = 0
+            for h,w,q in rows[z]:
+                if h==1:
+                    if sum(q)<=order:
+                        rhs += w*values[order,min(swaps(q))]
+                else:
+                    lo = values.get((order-1,min(swaps(q))),0)
+                    rhs += w*(lo-values.get((order-1,z),0))
+            values[order,z] = Rat(rhs,U[z])
+        avg.append((n*values[order,(0,1,0,0)]+values[order,(0,0,0,1)])/(n+1))
+    check(avg[0]==1 and 1/avg[1]==leading_M(n), ("strong coefficient",n))
+    M = leading_M(n)
+    T = M-avg[2]*M*M
+    factor = (n+1)*prod(U.values())**3
+    check((avg[2]*factor).denominator==1,"uncleared high coefficient")
+    return T,factor
+
+
+def leading_M(n):
+    return Rat(4*n*(n+1)**2*(4*n*n+n-1),3*(n-1)**3)
+
+
+BASIS = points(4)
+ORBITS = [swaps(z) for z in BASIS]
+
+
+def values(z):
+    i,j,a,b = z
+    return [sum(i**u*j**v*a**e*b**f for u,v,e,f in group) for group in ORBITS]
+
+
+def neutral_system(n):
+    """Rows for -L0 and L1 on the symmetric polynomial subspace."""
+    A,T = [],[]
+    cache = {}
+    def evaluate(z):
+        if z not in cache:
+            cache[z] = values(z)
+        return cache[z]
+    for z in BASIS:
+        if z==(0,4,0,0):
+            continue
+        row, sel = [0]*len(BASIS), [0]*len(BASIS)
+        for h,w,q in edges(n,z):
+            for l,(old,new) in enumerate(zip(evaluate(z),evaluate(q))):
+                row[l] += w*(old-new)
+                if h==1: sel[l] += w*(new-old)
+        A.append(row)
+        T.append(sel)
+    A.append(values((n,n,1,1)))
+    T.append([0]*len(BASIS))
+    return A,T
+
+
+def dot(row,v):
+    return sum(a*b for a,b in zip(row,v))
+
+
+def exact_div(num,den):
+    q,r = divmod(num,den)
+    check(not r,"fraction-free division")
+    return q
+
+
+def adj_apply(A,v):
+    """det(A) and adj(A) v by integer elimination."""
+    size = len(A)
+    mat = [row+[x] for row,x in zip(A,v)]
+    prev = sign = 1
+    for k in range(size-1):
+        if mat[k][k]==0:
+            j = next(i for i in range(k+1,size) if mat[i][k])
+            mat[j],mat[k] = mat[k],mat[j]
+            sign = -sign
+        row = mat[k]
+        pivot = row[k]
+        for i in range(k+1,size):
+            cur = mat[i]
+            for j in range(k+1,size+1):
+                cur[j] = exact_div(pivot*cur[j]-cur[k]*row[j],prev)
+        prev = pivot
+    d = sign*mat[-1][-2]
+    check(d!=0,"singular system")
+    u = [0]*size
+    for k in range(size-1,-1,-1):
+        right = d*mat[k][-1] - sum(mat[k][i]*u[i] for i in range(k+1,size))
+        u[k] = exact_div(right,mat[k][k])
+    check(all(dot(row,u)==d*x for row,x in zip(A,v)),"adjugate residual")
+    return d,u
+
+
+def neutral(n):
+    """Return scaled numerators of K,L,C and the denominator for C."""
+    N = 2*n+2
+    A,T = neutral_system(n)
+    v = [0]*len(BASIS)
+    v[BASIS.index((0,1,0,0))] = n+1
+    v[BASIS.index((0,0,0,1))] = 2*n
+    avg = [n*i+j for i,j in zip(values((0,1,0,0)),values((0,0,0,1)))]
+    b = 2*n*(n+3)*(n+1)
+    u = [dot(avg,v)]
+    check(N*u[0]==b,"neutral start")
+    for _ in range(3):
+        D,v = adj_apply(A,[dot(row,v) for row in T])
+        u.append(dot(avg,v))
+    S = [comb(N,j+1) for j in range(4)]
+    R = [comb(N-1,j) for j in range(4)]
+    SS, SR = mul(S,S),mul(S,R)
+    a0,a1,a2 = mul(R,S[1:])[:3]
+    c0,c1,c2 = [b*D**k*SR[k] - sum(SS[k-j]*u[j]*D**(k-j) for j in range(k+1))
+                for k in (1,2,3)]
+    K = Rat(a0*b*D,c0)
+    L = Rat(b*(a1*D*c0-a0*c1),c0**2)
+    p = b*(a2*D**2*c0**2 - a1*D*c0*c1 + a0*(c1**2-c0*c2))
+    q = D*c0**3
+    return K,L,p,q,c0
+
+
+def forward_signs(xs):
+    """Signs of all forward differences at the left endpoint."""
+    signs = []
+    while xs:
+        signs.append((xs[0]>0)-(xs[0]<0))
+        xs = [b-a for a,b in zip(xs,xs[1:])]
+    return signs
+
+
+def switch_certificate():
+    qlist, crosses, slopes = [], [], []
+    check(len(BASIS)==22 and len(points(3))==13, "basis sizes")
+    for n in range(4,214):
+        K,L,p,q,c0 = neutral(n)
+        T, scale = high_data(n)
+        kn = (2*n+1)*(3*n**3+22*n*n+51*n+20)
+        check(6*(n-1)**2*K==kn, ("neutral constant",n))
+        slope = (T-L)*scale*c0**2*(3*(n-1)**3)**2
+        check(slope.denominator==1,"uncleared slope")
+        slopes.append(slope.numerator)
+        diff = 3*(n-1)**3*p-4*n*(n+1)**2*(4*n*n+n-1)*q
+        if n<9:
+            check(q>0 and diff<0,("low crossover",n))
+        else:
+            qlist.append(q)
+            crosses.append(diff)
+    for name,seq,degree in (("C denominator",qlist,199),("C minus M",crosses,204),
+                            ("T minus L",slopes,191)):
+        coeff = forward_signs(seq)
+        check(len(seq)>degree and coeff[0]>0 and min(coeff)>=0, name)
+        check(not any(coeff[degree+1:]), "unexpected degree")
+        print(name,"positive; Newton degree",max(i for i,x in enumerate(coeff) if x),flush=True)
+
+
+def universal():
+    # Recompute the sign facts of the original comparison; no imported verdict.
+    audit = runpy.run_path(str(Path(__file__).with_name("verify.py")))
+    report = audit["general_case"]()
+    check(report["drift_controls"]==100, "controls")
+    interp = audit["interpolate"]
+    samples = []
+    for x in range(10):
+        n = 5+x
+        row = []
+        for s in range(7):
+            # Evaluate the original witness at X=(n-4)/4, scaled by 4^3.
+            B = audit["barrier"](Rat(n-4,4),s)
+            b0 = B(0,0,0,0)
+            A = n*B(1,0,0,0)+B(0,0,1,0)-(n+1)*b0
+            t = 64*(polynomial(n,s)*A-3*(n+1)*s*b0)
+            check(t.denominator==1,"scale")
+            row.append(t.numerator)
+        samples.append(interp(row))
+    pos = 0
+    for coeffs in zip(*(interp(col) for col in zip(*samples))):
+        cert = mul(coeffs,[comb(11,j) for j in range(12)])
+        check(min(cert)>=0,"universal coefficient")
+        pos += sum(v>0 for v in cert)
+    print("All n >= 5: 100 drift controls, strengthened polynomial positive terms:",pos,flush=True)
+
+
+def polynomial(n,s):
+    D = 196 if n==2 else (n+10)**2
+    return D*(1+4*s)*(3+4*s)-3-16*n*s*(2+s)
+
+
+def finite_case(n):
+    a,b = ratio(n)
+    K,L,C,M,T,H0 = endpoints(a,b)
+    check(M==leading_M(n),"M mismatch")
+    if n>=4:
+        kn,ln,p,q,_ = neutral(n)
+        check((K,L,C,T)==(kn,ln,Rat(p,q),high_data(n)[0]),"endpoint mismatch")
+    check((C<M)==(n<=8) and C!=M and (L>T)==(n<=3) and L!=T,"switches")
+    lower = difference(a,b,(K,L,min(C,M)))
+    upper = difference(a,b,(K,max(L,T),M))
+    check(min(lower)>=0 and max(lower)>0, ("lower",n))
+    check(max(upper)<=0 and min(upper)<0, ("upper",n))
+    D = 196 if n==2 else (n+10)**2
+    simple = (D-1, Rat(16*D-32*n,3),Rat(16*D-16*n,3))
+    check(all(p>=q for p,q in zip(simple,(K,max(L,T),M))), ("comparison",n))
+    print("N",2*n+2,"degree",len(b)-1,"lower",("C" if C<M else "M"),
+          "upper",("L" if L>T else "T"),"PASS",flush=True)
+
+
+if __name__ == "__main__":
+    universal()
+    switch_certificate()
+    for n in range(2,15):
+        finite_case(n)
+    print("Verified: all-size bound, both endpoint switches, envelopes for even N=6..30.")
 ```
