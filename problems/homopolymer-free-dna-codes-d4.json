@@ -1,0 +1,18 @@
+{
+  "id": "homopolymer-free-dna-codes-d4",
+  "title": "Maximum size of homopolymer-free DNA codes with Hamming distance d >= 4",
+  "statement": "A DNA word $x \\in \\{A,C,G,T\\}^n$ is homopolymer-free (HF) if no two adjacent positions are equal ($x_i \\ne x_{i+1}$ for all $1 \\le i \\lt n$); there are $4 \\cdot 3^{n-1}$ such words. Let $A_4^{\\mathrm{HF}}(n, d)$ denote the maximum size $M$ of a homopolymer-free code $C \\subseteq \\{A,C,G,T\\}^n$ with minimum pairwise Hamming distance $d_H(x, y) \\ge d$ for all distinct $x, y \\in C$. Benerjee and Banerjee (arXiv:2305.10741, 2023) derived general Sphere-Packing upper bounds and Gilbert-Varshamov lower bounds for $A_q^{\\mathrm{HF}}(n, d)$ and tabulated values for $q=4$, $n \\le 8$. Beyond small $n$, exact values and tight bounds for $d \\ge 4$ remain open.\n\n**Question.** Determine the exact value of $A_4^{\\mathrm{HF}}(n, d)$, or strictly tighten the best known lower or upper bound, for any open parameter pair $(n, d)$ with $n \\ge 6$ and $d \\ge 4$ (for example, $A_4^{\\mathrm{HF}}(7, 4)$, $A_4^{\\mathrm{HF}}(8, 4)$, $A_4^{\\mathrm{HF}}(8, 5)$, or $A_4^{\\mathrm{HF}}(9, 4)$).",
+  "why_open": "Benerjee and Banerjee, 'Bounds on Size of Homopolymer Free Codes', arXiv:2305.10741 (2023), established Sphere-Packing upper bounds and Gilbert-Varshamov lower bounds on A_q^HF(n, d) for q = 4 and n <= 8, leaving wide gaps between constructive lower bounds and analytical upper bounds for d >= 4 and larger n. Unlike constant-GC DNA codes (Gaborit-King) or edit-distance DNA codes, no exhaustive exact table of A_4^HF(n, d) for n >= 7, d >= 4 is established in the literature.",
+  "references": [
+    "https://arxiv.org/abs/2305.10741"
+  ],
+  "fields": [
+    "DNA Computing & Storage",
+    "Coding Theory",
+    "Combinatorics"
+  ],
+  "verify": "certified",
+  "verify_note": "Lower bound: run.py constructs or outputs an explicit list of M distinct words in {A,C,G,T}^n, verifies no adjacent identical bases and pairwise Hamming distance >= d, and emits [M, U] (or [M, M] if matched by an upper bound). Upper bound: run.py outputs a certified LP/Delsarte or branch-and-bound optimality proof over the homopolymer-free graph.",
+  "quantity": "Exact integer size A_4^HF(n, d) or a certified interval [L, U] strictly improving known bounds for n >= 6, d >= 4.",
+  "proposer": "bigdegenenergy"
+}
