@@ -106,14 +106,24 @@ ok(any("one folder" in x for x in ev.check(f6, "alice", pid, rd6)), "files of an
 f6b, rd6b = files({f"evidence/biology/{pid}/alice-1/run.py": "print(1)"})
 ok(any("one folder" in x for x in ev.check(f6b, "alice", pid, rd6b)), "the site's old evidence/biology/ prefix refused")
 ok(any("500 KB" in x for x in ev.check([(f"{D}/README.md", 600_000)], "alice", pid, None)), "size limit per file")
+ok(not any("500 KB" in x for x in ev.check([(f"{D}/object.json", 600_000)], "alice", pid, None)), "object.json is exempt from the per-file limit (a maintainer decides a larger object)")
 lid = LEANP["id"]
 f7, rd7 = files({f"Statements/{lid}.lean": "theorem t : True := by\n  sorry\n"})
 ok(ev.check(f7, "alice", lid, rd7) == [], "lean: a statement's body may be sorry")
 f7c, rd7c = files({f"Statements/{lid}.lean": "axiom a : False\ntheorem t : True := by\n  sorry\n"})
 ok(any("axiom" in x for x in ev.check(f7c, "alice", lid, rd7c)), "lean: no axiom in a statement")
 f8, rd8 = files({f"proofs/{lid}.lean": "theorem t : True := by sorry\n"})
-e = ev.check(f8, "alice", lid, rd8)
+# an empty statements root: the rule is tested without depending on which statements main has (it stays green when
+# the last one lands)
+import tempfile  # noqa: E402
+with tempfile.TemporaryDirectory() as no_statements:
+    e = ev.check(f8, "alice", lid, rd8, statements_root=no_statements)
 ok(any("sorry" in x for x in e) and any("statement first" in x for x in e), "lean: sorry refused; a proof needs an accepted statement")
+with tempfile.TemporaryDirectory() as with_statement:
+    os.makedirs(os.path.join(with_statement, "Statements"))
+    open(os.path.join(with_statement, "Statements", f"{lid}.lean"), "w").write("-- EXAMPLE statement\n")
+    e = ev.check(f8, "alice", lid, rd8, statements_root=with_statement)
+ok(any("sorry" in x for x in e) and not any("statement first" in x for x in e), "lean: with its statement accepted, only the sorry is refused")
 f8b, rd8b = files({f"biology/proofs/{lid}.lean": "theorem t : True := trivial\n"})
 ok(any("exactly one file" in x for x in ev.check(f8b, "alice", lid, rd8b)), "lean: the site's old biology/proofs/ path refused")
 ok(any("exactly one file" in x for x in ev.check(f, "alice", lid, rd)), "lean: an evidence folder refused for a Lean contract")
@@ -145,8 +155,9 @@ ok("git -C pr checkout HEAD^1 -- tools problems" in chk and "git checkout -q --d
    "check.yml: checkers and problems come from the base branch")
 ok("base/tools/biology_evidence_check.py" in chk and "base/tools/biology_run.sh" in chk and "BIOLOGY_SANDBOX=docker" in chk,
    "check.yml: evidence checked and re-run in Docker with the base branch's tools")
-ok("lake exe cache get" in chk and "actions/cache/restore@" in chk and "actions/cache@" not in chk and "cache/save@" not in chk,
-   "check.yml: Lean packages, Mathlib and the sandbox image restored, never saved from a pull request")
+ok("lake exe cache get" in chk and chk.count("actions/cache/restore@") == 1 and "actions/cache@" not in chk and "cache/save@" not in chk
+   and "- name: Restore Lean toolchain and packages\n        if: github.event_name != 'pull_request'\n        uses: actions/cache/restore@" in chk,
+   "check.yml: no cache in a pull request run (the Lean restore runs for a push only), none ever saved")
 ok("group: check-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: true" in chk, "check.yml: one group per pull request, superseded runs cancelled")
 ok("guard.py --static-only" in chk and chk.index("guard.py --static-only") < chk.index("  check:\n"), "check.yml: Lean text checks before any Lean install")
 ok(all(f"  {j}:\n    needs: route\n" in chk for j in ("check", "evidence", "tests")), "check.yml: heavy jobs only after the cheap route job")
@@ -181,8 +192,7 @@ ok("pull_request" not in wc and "actions/cache/save@" in wc and "lake exe cache 
    "warm-cache.yml: caches filled on main only")
 key = re.findall(r"key: (lean-v1-[^\n]+)", chk)
 ok(key and set(key) == set(re.findall(r"key: (lean-v1-[^\n]+)", wc)), "check.yml and warm-cache.yml: the same Lean cache key")
-img = 'bio-run-image-v1-$(sha256sum {0}tools/biology_requirements.txt | cut -c1-12)-$(sha256sum {0}tools/biology_run.sh | cut -c1-12)'
-ok(img.format("base/") in chk and img.format("") in wc, "check.yml and warm-cache.yml: the same sandbox image key")
+ok("bio-image" not in chk and "docker load" not in chk, "check.yml: the sandbox image is built in the run, never restored")
 
 print(f"\n{'FAILED' if FAIL else 'all passed'} ({FAIL} failures)")
 sys.exit(1 if FAIL else 0)

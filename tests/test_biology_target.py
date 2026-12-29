@@ -54,9 +54,9 @@ ok(rc == 0, "EXAMPLE trivial, no problem file: old two-argument call unchanged (
 rc, out = cli(TRIVIAL_CLAIM, TRIVIAL_OUT, KL)
 ok(rc == 1 and "contradicts the published rigorous bounds" in out, "EXAMPLE trivial on Klarner: refused, contradicts 4.00253 <= lambda")
 rc, out = cli(TRIVIAL_CLAIM, TRIVIAL_OUT, CP)
-ok(rc == 1 and "target not established" in out, "EXAMPLE trivial on contact process: refused, lo = 0 is not > 0.362")
+ok(rc == 3 and "target not established" in out, "EXAMPLE trivial on contact process: lo = 0 is not > 0.362, a maintainer decides (never red)")
 rc, out = cli({"interval": ["1/2", "1/2"]}, TRIVIAL_OUT, CP)
-ok(rc == 1 and "misses the range" in out, "EXAMPLE point 1/2 on contact process: beats 0.362 but excludes the numerics, refused")
+ok(rc == 3 and "misses the range" in out, "EXAMPLE point 1/2 on contact process: beats 0.362 but excludes the numerics, a maintainer must look")
 
 # --- an honest case: an enclosure that improves a bound and agrees with everything known
 HONEST_CLAIM, HONEST_OUT = {"interval": ["4.01", "4.5238"]}, 'progress...\n{"interval": ["4.0105", "4.5238"]}\n'
@@ -65,7 +65,7 @@ ok(rc == 0 and "target established: lower bound 401/100 > 400253/100000" in out,
 rc, out = cli({"interval": ["4.00253", "4.52"]}, '["4.00253", "4.51"]', KL)
 ok(rc == 0 and "upper bound" in out, "EXAMPLE honest Klarner upper bound 4.52 < 4.5238: accepted")
 rc, out = cli({"interval": ["4.00253", "4.5238"]}, '["4.00253", "4.5238"]', KL)
-ok(rc == 1 and "target not established" in out, "EXAMPLE restating the known bounds: not an improvement, refused")
+ok(rc == 3 and "target not established" in out, "EXAMPLE restating the known bounds: not an improvement, a maintainer decides")
 rc, out = cli({"interval": ["0.363", "0.42"]}, '["0.3631", "0.42"]', CP)
 ok(rc == 0, "EXAMPLE honest contact-process bound 0.363 > 0.362 with unknown upper side: accepted")
 rc, out = cli({"interval": ["4.01", "4.6"]}, '["4.01", "4.6"]', KL)
@@ -79,7 +79,7 @@ ok(rc == 1 and out.startswith("not contained"), "EXAMPLE output outside the clai
 NOTARGET = {k: v for k, v in problem("hodgkin-huxley-fold-of-cycles").items() if k != "target"}
 rc, out = cli({"interval": ["6.26", "6.27"]}, '["6.2603", "6.2604"]', NOTARGET)
 ok(rc == 3 and "needs review" in out, "EXAMPLE certified problem without target: exit 3 (needs_review), not reproducible")
-rc, out = cli({"interval": ["6.26", "6.27"]}, '["6.2603", "6.2604"]', problem("transposition-diameter-s18"))
+rc, out = cli({"interval": ["6.26", "6.27"]}, '["6.2603", "6.2604"]', problem("bd-reducers-of-fixation-exist"))
 ok(rc == 3, "EXAMPLE another problem without target: exit 3")
 
 # --- a reproducible-contract claim is not affected by the problem file
@@ -105,6 +105,32 @@ ok(not any(e.startswith("target:") for e in biology_check.check(p, f"{p['id']}.j
 for pid in ("klarner-constant-lattice-animals", "chvatal-sankoff-dna-alphabet", "contact-process-z2-critical-rate-lower-bound",
             "eden-fpp-time-constant-z2", "random-rna-max-base-pairs-constant"):
     ok(biology_check.check(problem(pid), f"{pid}.json") == [] and "target" in problem(pid), f"{pid}: has a valid target")
+# the targets of Dec 27 2026 (records from each problem's statement; a claim counts certified objects). Six were dropped
+# on review (competitive-lv3, ctln, feliu-helmer, sirs-nonmonotone, wilhelm-heinrich, sirs-power): a count of limit cycles
+# or a minimum size is not certified by a self-reported run, so those stay with a maintainer.
+for pid in ("cubic-kolmogorov-hilbert-number", "planar-mass-action-hilbert-number", "leslie-holling-iii-limit-cycles",
+            "ell-graph-suppressors-moran-bd", "hodgkin-huxley-fold-of-cycles", "mp-distance-number-of-states",
+            "transposition-diameter-s18", "and-net-no-local-negative-cycle-no-fixed-point-min-dimension",
+            "mackey-glass-decreasing-local-implies-global", "unknotting-number-10-crossing-knots"):
+    ok(biology_check.check(problem(pid), f"{pid}.json") == [] and "target" in problem(pid), f"{pid}: has a valid target")
+# (ctln has a target again with its trusted checker, upper bound only: known [5, 6], beat upper 6; tests/test_biology_verify.py)
+for pid in ("competitive-lv3-limit-cycles",
+            "feliu-helmer-one-reversible-reaction-three-steady-states", "sirs-nonmonotone-saturated-incidence-four-limit-cycles",
+            "wilhelm-heinrich-oscillator-unique-limit-cycle", "sirs-power-incidence-hopf-cyclicity-six"):
+    ok("target" not in problem(pid), f"{pid}: no target (a maintainer decides)")
+# a claim that beats nothing is refused (exit 1), one that beats the record passes (exit 0)
+AN = problem("and-net-no-local-negative-cycle-no-fixed-point-min-dimension")
+rc, out = cli({"interval": ["6", "12"]}, '["6", "12"]', AN)
+ok(rc == 3, "EXAMPLE and-net: the known range [6, 12] beats nothing (a maintainer decides)")
+rc, out = cli({"interval": ["6", "11"]}, '["6", "11"]', AN)
+ok(rc == 0, "EXAMPLE and-net: an 11-dimensional net (d <= 11) beats the upper bound 12")
+MP = problem("mp-distance-number-of-states")
+ok(cli({"interval": ["1", "1"]}, '["1", "1"]', MP)[0] == 3 and cli({"interval": ["2", "2"]}, '["2", "2"]', MP)[0] == 0,
+   "EXAMPLE mp-distance: s - k = 1 is the known bound; s - k = 2 is a counterexample (lo > 19/10)")
+MG = problem("mackey-glass-decreasing-local-implies-global")
+ok(cli({"interval": ["0.2", "0.2"]}, '["0.2", "0.2"]', MG)[0] == 1, "EXAMPLE mackey-glass: a value above the known 0.167939 is refused")
+rc, out = cli({"interval": ["6.2603", "6.2604"]}, '["6.26032", "6.26033"]', problem("hodgkin-huxley-fold-of-cycles"))
+ok(rc == 0, "EXAMPLE hodgkin-huxley: an isolating enclosure inside (6, 6.5)")
 
 # --- the workflow passes the base branch's problem file and maps exit 3 to needs_review
 wf = open(os.path.join(ROOT, ".github", "workflows", "check.yml"), encoding="utf-8").read()

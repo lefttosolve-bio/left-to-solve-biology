@@ -64,7 +64,7 @@ checkp "EXAMPLE trivial claim on Klarner: refused" 1 "contradicts the published 
 d=$(case_dir honest 'print("{\"interval\": [\"4.0105\", \"4.5238\"]}")' '{"interval": ["4.01", "4.5238"]}')
 checkp "EXAMPLE honest Klarner lower bound: target established" 0 "target established" "$d" "$P/klarner-constant-lattice-animals.json"
 d=$(case_dir notarget 'print("[\"6.2603\", \"6.2604\"]")' '{"interval": ["6.26", "6.27"]}')
-checkp "EXAMPLE problem without target: exit 3 (needs review)" 3 "needs review" "$d" "$P/hodgkin-huxley-fold-of-cycles.json"
+checkp "EXAMPLE problem without target: exit 3 (needs review)" 3 "needs review" "$d" "$P/bd-reducers-of-fixation-exist.json"
 checkp "a missing problem file is an error" 2 "no problem file" "$d" "$t/nope.json"
 # without BIOLOGY_SANDBOX and without a working Docker, nothing runs (never a silent fallback to the weaker unshare mode)
 mkdir -p "$t/nodocker-bin"; printf '#!/bin/sh\nexit 1\n' > "$t/nodocker-bin/docker"; chmod +x "$t/nodocker-bin/docker"

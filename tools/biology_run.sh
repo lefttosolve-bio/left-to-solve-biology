@@ -6,8 +6,8 @@
 # the program runs). BIOLOGY_SANDBOX=unshare uses a user namespace without network (unshare -rn) instead, which is much
 # weaker (the program keeps access to your files): only for a program you wrote; it is never chosen automatically.
 # Prints the comparison (tools/biology_claim.py) and exits with its status: 0 the claim holds, 1 it does not, 2 the
-# sandbox could not run, 3 the run agrees with the claim but the problem (second argument, from the base branch) has no
-# machine-readable target, so a maintainer decides whether the claim answers it. Ported from the site's tools/physics_run.sh.
+# sandbox could not run, 3 the run agrees with the claim but a maintainer decides whether it answers the problem (second
+# argument, from the base branch): no machine-readable target, or the claim does not establish it or misses the numerics. Ported from the site's tools/physics_run.sh.
 # Env: BIOLOGY_TIMEOUT (seconds, default 600), BIOLOGY_SANDBOX=docker|unshare (default: docker; refused without it).
 # PHYSICS_TIMEOUT and PHYSICS_SANDBOX are read too, for the site's client (tools/oma.sh).
 #   tools/biology_run.sh --build-image   builds the Docker image if it is not there yet and prints its tag (used by

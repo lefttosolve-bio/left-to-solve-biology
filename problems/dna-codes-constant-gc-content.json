@@ -16,6 +16,40 @@
   ],
   "verify": "certified",
   "verify_note": "Submission outputs (table, n, d, w) and an explicit list of codewords over {A,C,G,T}. Checker verifies length n, exactly w letters in {C,G} per word, pairwise Hamming distance ≥ d (and, for the RC table, d_H(x, revcomp(y)) ≥ d for all x, y including x = y), no duplicates, and that the size exceeds the current record (≥153 for A4GC(10,6,5), ≥159 for (9,5,4), ≥45 for (10,7,5), ≥273 for (8,4,4), ≥31 for A4GC,RC(8,5,4), ≥63 for A4GC,RC(12,8,6)). New upper bounds need an exact LP/SDP dual or exhaustive-search certificate, or a Lean proof.",
-  "quantity": "Integer code size M of an explicit code; primary target M ≥ 153 for A_4^GC(10,6,5).",
-  "proposer": "GuillaumeBAUD-coder"
+  "quantity": "Integer code size M of an explicit code; primary target M ≥ 153 for A_4^GC(10,6,5). Machine check (tools/checkers/dna_codes_constant_gc_content.py): put the code in object.json as {\"table\": \"GC\" or \"GCRC\", \"n\": n, \"d\": d, \"w\": w, \"words\": [...]} and name its cell in claim.json, e.g. {\"interval\": [\"153\", \"153\"], \"cell\": \"GC(10,6,5)\"}; the checker recounts the words and checks every distance.",
+  "proposer": "GuillaumeBAUD-coder",
+  "target": {
+    "cells": {
+      "GC(10,6,5)": {
+        "beat": {
+          "lower": "152"
+        }
+      },
+      "GC(9,5,4)": {
+        "beat": {
+          "lower": "158"
+        }
+      },
+      "GC(10,7,5)": {
+        "beat": {
+          "lower": "44"
+        }
+      },
+      "GC(8,4,4)": {
+        "beat": {
+          "lower": "272"
+        }
+      },
+      "GCRC(8,5,4)": {
+        "beat": {
+          "lower": "30"
+        }
+      },
+      "GCRC(12,8,6)": {
+        "beat": {
+          "lower": "62"
+        }
+      }
+    }
+  }
 }

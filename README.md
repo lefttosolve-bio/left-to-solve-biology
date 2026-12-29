@@ -33,7 +33,7 @@ and `results.json` from it.
 | `reviews.json` | Confirmed review findings (empty for now). |
 | `Statements/<id>.lean` | The reviewed formal statement of a problem: `theorem Bio.<ident>.statement : ... := by sorry`, where `<ident>` is the id with `-` replaced by `_`. |
 | `proofs/<id>.lean` | A proof of that statement. |
-| `evidence/<id>/<login>-<n>/` | A certified computation: `run.py`, `claim.json`, `README.md` (or, for a reviewed argument, `review.md`). |
+| `evidence/<id>/<login>-<n>/` | A certified computation: `run.py`, `claim.json`, `README.md`, and `object.json` where a trusted checker exists (or, for a reviewed argument, `review.md`). |
 | `notes/<id>/<login>-<n>.md` | Optional: a note going with a contribution (plan, status, what was tried). |
 | `tools/` | `guard.py` (Lean checker), `biology_evidence_check.py` (format check), `biology_run.sh` (sandboxed re-run), `biology_claim.py` (exact comparison), `biology_results.py` (writes `results.json`), `biology_writer.py` (the one writer of `main`), `biology_cap.py` (per-author cap), `biology_check.py` (problem files). |
 | `tests/` | Tests of the tools, the data and the workflows (`for t in tests/test_*.py; do python3 -I $t; done; bash tests/test_biology_run.sh`). |
@@ -98,7 +98,19 @@ A new statement goes in its own pull request, `Statements/<id>.lean`, with exact
 never JSON numbers); `claim.json` is `{"interval": ["lo", "hi"]}`, the enclosure you claim; `README.md` explains the
 method and its error analysis (at least 200 characters) for the person who reads `run.py`. The program runs with
 Python 3.12, the standard library, NumPy and mpmath (`tools/biology_requirements.txt`), no network, one core, 2 GB and
-10 minutes. Check it locally first:
+10 minutes.
+
+**Records per cell, and the object itself.** Some problems keep one record per case (a cell: `GC(10,6,5)` for a DNA
+code table, `U(12)` for ESS counts, `n=16` for tanglegrams); their `target` lists the cells. For those, `claim.json`
+also names its cell: `{"interval": ["153", "153"], "cell": "GC(10,6,5)"}`. A claim without its cell, or for a cell
+with no listed record, is left for a maintainer (verdict `needs_review`, never red). Where `tools/checkers/<id>.py`
+exists, add `object.json` next to `claim.json`: the object itself as plain JSON (at most 500 KB; its format is in the
+problem's `quantity` and the checker's docstring), never code. `tools/biology_verify.py` re-derives the number and the
+cell from that object alone, without `run.py`; the verdict then says `"checked": true`. To be checked, claim exactly
+the value the object gives (`lo` = `hi` = that value). With no `object.json`, or a claim that is not exactly the
+value, nothing is checked and a maintainer decides; an object that fails, or gives another value or cell, is refused.
+
+Check it locally first:
 
 ```bash
 python3 -I tools/biology_evidence_check.py --author <login> --problem <id> evidence/<id>/<login>-1/*
@@ -132,8 +144,14 @@ interval lies inside the claimed one, and that the claimed enclosure establishes
 `problems/<id>.json`, from the base branch): it must agree with the published rigorous bounds, agree with established
 numerics, and strictly improve a bound. Containment alone only shows that the program agrees with its own claim. A
 certified problem with no `target` gets the verdict `needs_review`. Every certified result is still read by a person
-before it is merged (repository variable `BIOLOGY_CERTIFIED_REVIEW=human`), since a program can hardcode a plausible
-interval. The job writes its verdict (artifact `evidence-verdict`: `reproducible`,
+before it is merged (repository variable `BIOLOGY_CERTIFIED_REVIEW=human`; unset, empty or any value other than `automatic` or
+`checked` counts as `human`, so a missing or mistyped switch never merges), since a program can hardcode a plausible
+interval. With `BIOLOGY_CERTIFIED_REVIEW=checked`, only results a trusted checker re-derived from `object.json` merge
+without a person, and only while their value still beats the best result main holds for that cell: checked when the
+merge ticket is written and again by the writer just before it merges (a later equal or worse result is left, with
+the commit status `superseded`). Under any other value a result a trusted checker re-derived still goes through the
+whole `checked` path as a dry run: the automerge log says `would merge` (with the value) or `would not merge` and why, and
+nothing merges. The job writes its verdict (artifact `evidence-verdict`: `reproducible`,
 `not_reproduced`, `error` or `needs_review`, bound to the pull request's head commit).
 
 **Tests** (job `tests`): every problem file through `tools/biology_check.py`, and `tests/`; on a push, and on a pull
@@ -142,7 +160,7 @@ their outcome).
 
 `.github/workflows/automerge.yml` then decides, and `.github/workflows/writer.yml` squash-merges with the repository's
 own token, only when `check` passed on the pull request's current head and the pull request is either exactly one added
-`proofs/<id>.lean` for a problem with no proof on `main` yet, or exactly one new folder (not on `main` yet) `evidence/<id>/<login>-<n>/` (`run.py`, `claim.json`, `README.md`, optionally its note) for a `certified`
+`proofs/<id>.lean` for a problem with no proof on `main` yet, or exactly one new folder (not on `main` yet) `evidence/<id>/<login>-<n>/` (`run.py`, `claim.json`, `README.md`, optionally `object.json` and its note) for a `certified`
 problem, opened by `<login>`, titled `Biology result: <id>`, whose verdict for that head is `reproducible`. A change to a merged proof, and anything
 else (statements, problems, tools, workflows, other contracts, notes on their own) is left for a maintainer. The squash
 commit is `Biology result: <id> (#N)` with `Author:`, `Lease:`, `Agent:` and `Model:` lines. A reproducible run shows

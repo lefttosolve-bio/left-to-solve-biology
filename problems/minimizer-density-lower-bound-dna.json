@@ -18,6 +18,40 @@
   ],
   "verify": "certified",
   "verify_note": "Submission outputs (w,k) and f as a lookup table over all 4^(w+k-1) windows (or as a deterministic program evaluated by the checker). The checker enumerates all 4^(w+k) strings S, verifies the forward condition f(S[0..w+k-2]) ≤ f(S[1..w+k-1]) + 1 for every S, counts charged contexts exactly, and checks the integer identity #charged = Σ_{p | w+k} M_4(p)·ceil(p/w). Feasible within 10 minutes for w+k ≤ 13 (4^13 ≈ 6.7·10^7 contexts). A counterexample needs an exact ILP-infeasibility certificate or Lean proof.",
-  "quantity": "Exact rational density d(f) = (#charged contexts)/4^(w+k) of an explicit forward scheme; target d(f) = g_4(w,k), e.g. 439/1024 for (w,k)=(3,4) or 10923/32768 for (w,k)=(4,5).",
-  "proposer": "GuillaumeBAUD-coder"
+  "quantity": "Exact rational density d(f) = (#charged contexts)/4^(w+k) of an explicit forward scheme; target d(f) = g_4(w,k), e.g. 439/1024 for (w,k)=(3,4) or 10923/32768 for (w,k)=(4,5). Cells (3,4), (4,5), (3,7): a density strictly within half a context of g_4 equals g_4. Machine check (tools/checkers/minimizer_density_lower_bound_dna.py, w+k <= 10): object.json {\"w\", \"k\", \"f\"} with the full table; claim \"cell\": \"(3,4)\" etc.",
+  "proposer": "GuillaumeBAUD-coder",
+  "target": {
+    "cells": {
+      "(3,4)": {
+        "known": [
+          "439/1024",
+          null
+        ],
+        "inside": [
+          "14047/32768",
+          "14049/32768"
+        ]
+      },
+      "(4,5)": {
+        "known": [
+          "10923/32768",
+          null
+        ],
+        "inside": [
+          "174767/524288",
+          "174769/524288"
+        ]
+      },
+      "(3,7)": {
+        "known": [
+          "209717/524288",
+          null
+        ],
+        "inside": [
+          "838867/2097152",
+          "838869/2097152"
+        ]
+      }
+    }
+  }
 }

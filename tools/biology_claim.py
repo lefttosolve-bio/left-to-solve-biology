@@ -23,6 +23,9 @@ with the claim ["0", "1"] passes it. So the claimed enclosure is also compared w
      "estimate": ["a", "b"],                     where well-established numerics put the value (optional, generous)
      "beat": {"lower": "a", "upper": "b"},       the claim establishes the target if lo > a, or hi < b
      "inside": ["a", "b"]}                       ... or if a < lo and hi < b (an isolating enclosure)
+A problem with several records (one per table cell, sequence, n...) has {"cells": {"<cell>": <target as above>, ...}}
+instead, and its claims say which record they are for: {"interval": [...], "cell": "<cell>"}. A claim without a cell
+is refused with the exact line to add; a claim for a cell the problem does not list needs a maintainer (exit 3).
 The claimed [lo, hi] must meet the known bounds (else it contradicts a published rigorous result), must meet the
 estimate range (a claim that excludes it is for a maintainer), and must establish at least one of beat/inside. These are
 necessary conditions only: a program that hardcodes a plausible interval still passes, so run.py is read by a person. A problem
@@ -118,8 +121,9 @@ def compare(claim, output_text):
         except Exception:
             return False, "the last line of output is not JSON"
         if "interval" in claim:
-            if set(claim) != {"interval"}:
-                raise Refused("a certified claim has only the key \"interval\"")
+            if set(claim) - {"interval", "cell"}:
+                raise Refused("a certified claim has only the keys \"interval\" and \"cell\"")
+            cell_of(claim)
             clo, chi = interval(claim["interval"], "claimed")
             glo, ghi = interval(got, "output")
             show = lambda a, b: f"[{a}, {b}]"
@@ -137,11 +141,40 @@ def compare(claim, output_text):
 
 
 TARGET_KEYS = {"known", "estimate", "beat", "inside"}
+CELL_RE = re.compile(r"[A-Za-z0-9_.,=+()-]{1,64}")
+
+
+def cell_of(claim):
+    """The claim's "cell" (None when absent); raises Refused when it is not a short plain name."""
+    c = claim.get("cell") if isinstance(claim, dict) else None
+    if c is None:
+        return None
+    if not isinstance(c, str) or not CELL_RE.fullmatch(c):
+        raise Refused('"cell" must be a short name such as "GC(10,6,5)" (letters, digits, and _ . , = + ( ) -)')
+    return c
+
+
+def parse_cells(t):
+    """{cell: parsed target} for a target with "cells" (raises Refused); None for a plain target."""
+    if not (isinstance(t, dict) and "cells" in t):
+        return None
+    cells = t["cells"]
+    if set(t) != {"cells"} or not isinstance(cells, dict) or not cells:
+        raise Refused('target.cells must be the only key, a non-empty object {"<cell>": <target>}')
+    out = {}
+    for k, v in cells.items():
+        if not isinstance(k, str) or not CELL_RE.fullmatch(k):
+            raise Refused(f"target.cells: {json.dumps(k)[:40]} is not a cell name")
+        out[k] = parse_target(v)
+    return out
 
 
 def parse_target(t):
     """Validate a problem's "target" (raises Refused): returns (known_lo, known_hi, estimate, beat_lo, beat_hi, inside)
     with None for what is absent. Used by tools/biology_check.py too."""
+    if isinstance(t, dict) and "cells" in t:
+        parse_cells(t)
+        return None, None, None, None, None, None
     if not isinstance(t, dict) or not t or set(t) - TARGET_KEYS:
         raise Refused(f"target must be an object with keys among {sorted(TARGET_KEYS)}")
     klo = khi = est = blo = bhi = inside = None
@@ -172,20 +205,36 @@ def parse_target(t):
 
 def against_target(claim, problem):
     """(code, message) for a certified claim and its problem (base branch): 0 the claim establishes the target,
-    1 it does not (or contradicts what is known), 3 the problem has no machine-readable target (a maintainer decides)."""
+    1 it contradicts the published rigorous bounds, 3 a maintainer decides: the problem has no machine-readable target, or
+    the claim does not establish it or misses the established numerics (never red for that)."""
     try:
         if not isinstance(problem, dict):
             raise Refused("the problem file is not a JSON object")
         if "target" not in problem:
             return 3, (f"needs review: problems/{problem.get('id', '?')}.json states no machine-readable target, so nothing "
                        "here checks that the claim answers the problem; a maintainer decides")
-        klo, khi, est, blo, bhi, inside = parse_target(problem["target"])
+        cells = parse_cells(problem["target"])
         clo, chi = interval(claim.get("interval") if isinstance(claim, dict) else None, "claimed")
+        if cells is not None:
+            c = cell_of(claim)
+            names = sorted(cells)
+            if c is None:
+                # not red: work sent before cells existed is a maintainer's call, with what to add to be checked
+                return 3, ("needs review: this problem has one record per cell, and the claim does not say which one. To be "
+                           f'checked automatically, add "cell": "<cell>" to claim.json, with <cell> one of {", ".join(names)} '
+                           f'(e.g. {{"interval": ["{clo}", "{chi}"], "cell": "{names[0]}"}}), and object.json, the object '
+                           "itself (its format is in the problem's quantity); otherwise a maintainer decides")
+            if c not in cells:
+                return 3, (f"needs review: cell {c} has no machine-readable target in problems/{problem.get('id', '?')}.json "
+                           f"(listed: {', '.join(names)}); a maintainer decides")
+            klo, khi, est, blo, bhi, inside = cells[c]
+        else:
+            klo, khi, est, blo, bhi, inside = parse_target(problem["target"])
         if (klo is not None and chi < klo) or (khi is not None and clo > khi):
             return 1, (f"refused: the claimed [{clo}, {chi}] contradicts the published rigorous bounds "
                        f"[{klo if klo is not None else '-inf'}, {khi if khi is not None else '+inf'}]")
         if est is not None and (chi < est[0] or clo > est[1]):
-            return 1, (f"refused: the claimed [{clo}, {chi}] misses the range [{est[0]}, {est[1]}] that established "
+            return 3, (f"needs review: the claimed [{clo}, {chi}] misses the range [{est[0]}, {est[1]}] that established "
                        "numerics give; a maintainer must look")
         hits = []
         if blo is not None and clo > blo:
@@ -202,7 +251,8 @@ def against_target(claim, problem):
                 want.append(f"hi < {bhi}")
             if inside is not None:
                 want.append(f"{inside[0]} < lo and hi < {inside[1]}")
-            return 1, f"target not established: the claimed [{clo}, {chi}] does not give " + " or ".join(want)
+            return 3, (f"needs review: target not established: the claimed [{clo}, {chi}] does not give " + " or ".join(want)
+                       + "; the run agrees with the claim, a maintainer decides whether it answers the problem")
         return 0, "target established: " + "; ".join(hits)
     except Refused as e:
         return 1, f"refused: {e}"

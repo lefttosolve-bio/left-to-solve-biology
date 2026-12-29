@@ -156,13 +156,20 @@ class FakeGH:
             return 0, json.dumps({"artifacts": [a for a, _ in self.arts.values()]}).encode(), ""
         if args[:1] == ["api"] and "/pulls/" in args[1]:
             n = int(args[1].rsplit("/", 1)[1])
-            return 0, json.dumps({"state": "open", "base": {"ref": self.base.get(n, "main")}, "head": {"sha": f"{n:040x}"}}).encode(), ""
+            merged = n in getattr(self, "merged_prs", set())
+            return 0, json.dumps({"state": "closed" if merged else "open", "merged": merged, "base": {"ref": self.base.get(n, "main")}, "head": {"sha": f"{n:040x}"}}).encode(), ""
         if args[:1] == ["api"] and args[1].endswith("/zip"):
             return 0, self.arts[int(args[1].split("/")[-2])][1], ""
         if args[:2] == ["pr", "merge"]:
             n = int(args[2])
             if self.refuse.get(n):
-                return 1, b"", self.refuse[n].pop(0)
+                why = self.refuse[n].pop(0)
+                if why.startswith("MERGED+"):   # GitHub merged it but answered with an error
+                    self.merged_prs = getattr(self, "merged_prs", set()) | {n}
+                    write(self.maint, self.prs[n]); git(self.maint, "add", "-A")
+                    git(self.maint, "commit", "-q", "-m", args[args.index("--subject") + 1]); git(self.maint, "push", "-q", "origin", "HEAD:main")
+                    return 1, b"", why[len("MERGED+"):]
+                return 1, b"", why
             subject = args[args.index("--subject") + 1]
             body = open(args[args.index("--body-file") + 1], encoding="utf-8").read()
             write(self.maint, self.prs[n])
@@ -265,6 +272,52 @@ cd {maint} && mkdir -p evidence/{CID}/bob-1 && printf 'print(1)\\n' > evidence/{
     ok(any("push refused (race)" in l for l in logs), "the race was seen as a race")
     ok(git(origin, "rev-list", "--count", "main").strip() == git(maint, "rev-list", "--count", "main").strip()
        and git(origin, "rev-list", "--merges", "--count", "main").strip() == "0", "history linear, nothing rewritten")
+
+    # BIOLOGY_CERTIFIED_REVIEW=checked: a ticket carries the value its checker re-derived; the writer merges it only while it
+    # still beats what main holds (main has lower ends 1/4, 0 and 0 for this problem by now)
+    D30, D31 = f"evidence/{CID}/dave-1", f"evidence/{CID}/erin-1"
+    # the four files a checked verdict depends on, on main (an EXAMPLE checker file if the repository has none for CID)
+    import biology_verify as bv
+    for rel in bv.base_paths(CID)[1:]:
+        src = os.path.join(ROOT, rel)
+        write(maint, {rel: open(src, encoding="utf-8").read() if os.path.exists(src) else "# EXAMPLE checker\n"})
+    git(maint, "add", "-A"); git(maint, "commit", "-q", "-m", "EXAMPLE tools"); git(maint, "push", "-q", "origin", "HEAD:main")
+    BASE = bv.base_files(maint, CID)
+    ok(None not in BASE.values(), "checked: the four files are on main")
+    files = lambda d, lo: {f"{d}/run.py": "print(1)\n", f"{d}/claim.json": json.dumps({"interval": [lo, lo]}), f"{d}/README.md": README}
+    D32 = f"evidence/{CID}/frank-1"
+    prs4 = {30: files(D30, "1/2"), 31: files(D31, "1/4"), 32: files(D32, "9/10")}
+    arts4 = {40: (art(40, 130), zip_of(ticket(30, D30, CID, "evidence", 130, checked={"value": "1/2", "cell": None, "side": "lower", "base": BASE}))),
+             41: (art(41, 131), zip_of(ticket(31, D31, CID, "evidence", 131, checked={"value": "1/4", "cell": None, "side": "lower", "base": BASE}))),
+             42: (art(42, 132), zip_of(ticket(32, D32, CID, "evidence", 132, checked={"value": "9/10", "cell": None, "side": "lower", "base": dict(BASE, **{bv.base_paths(CID)[1]: "0" * 64})})))}
+    gh4 = FakeGH(maint, arts4, prs4)
+    gh4.refuse = {30: ["GraphQL: Base branch was modified. Review and try the merge again."],   # main moved during the merge
+}
+    w4 = bw.Writer(work, "example/biology", REPO_ID, env={"WRITER_QUIET": "60", "WRITER_MAX_DELAY": "300", "WRITER_POLL": "30"},
+                   gh=gh4, clock=clock, sleep=clock.sleep, log=logs.append)
+    w4.run()
+    ok(w4.merged == [30] and w4.left == [31, 32], f"checked: refused once (main moved), checked again against a fresh main and merged in the same run; 1/2 beats main's best 1/4 and is merged; 1/4 then no longer beats main and is left; 9/10 checked with another checker is left (got {w4.merged}, {w4.left})")
+    ok(any(c[:1] == ["api"] and any(x.endswith(f"/statuses/{32:040x}") for x in c) and any("older problem file or checker" in x for x in c) for c in gh4.calls),
+       "checked: a ticket checked with files main no longer has is not merged, even if its value beats main")
+    # GitHub merges it but answers with an error: the re-check finds it on main, merged by this very pull request
+    D33 = f"evidence/{CID}/gina-1"
+    git(maint, "pull", "-q", "origin", "main")
+    gh5 = FakeGH(maint, {43: (art(43, 133), zip_of(ticket(33, D33, CID, "evidence", 133, checked={"value": "99/100", "cell": None, "side": "lower", "base": BASE})))},
+                 {33: files(D33, "99/100")})
+    gh5.refuse = {33: ["MERGED+HTTP 502: Bad Gateway"]}
+    w5 = bw.Writer(work, "example/biology", REPO_ID, env={"WRITER_QUIET": "60", "WRITER_MAX_DELAY": "300", "WRITER_POLL": "30"},
+                   gh=gh5, clock=clock, sleep=clock.sleep, log=logs.append)
+    w5.run()
+    ok(w5.merged == [33] and w5.left == [] and not any(c[:1] == ["api"] and any(x.endswith(f"/statuses/{33:040x}") for x in c) and any("failure" in x for x in c) for c in gh5.calls),
+       f"checked: merged although GitHub answered with an error: counted as merged, no failure status (got {w5.merged}, {w5.left})")
+    ok(any(c[:1] == ["api"] and any(x.endswith(f"/statuses/{31:040x}") for x in c) and any("superseded: main already has a result of at least 1/2" in x for x in c) for c in gh4.calls),
+       "checked: its author is told main already has a better result (commit status, main as merged a moment ago)")
+    ok(bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "1.5", "cell": None, "side": "lower", "base": BASE})), REPO_ID, NOW, 3600)[1] == "bad checked value"
+       and bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "3/2", "cell": "n=4", "side": "sideways", "base": BASE})), REPO_ID, NOW, 3600)[1] == "bad checked value"
+       and bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "3/2", "cell": "n=4", "side": "lower", "base": BASE})), REPO_ID, NOW, 3600)[0] is not None
+       and bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "3/2", "cell": "n=4", "side": "lower"})), REPO_ID, NOW, 3600)[1] == "bad checked value"
+       and bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "3/2", "cell": "n=4", "side": "lower", "base": dict(BASE, x="0" * 64)})), REPO_ID, NOW, 3600)[1] == "bad checked value",
+       "checked: the ticket's value, cell, side and four sha256 are whitelisted")
 
     # outside GitHub Actions, the command refuses to run without --root (it resets a checkout)
     r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "biology_writer.py")], capture_output=True, text=True,

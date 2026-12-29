@@ -17,5 +17,10 @@
   "verify_note": "The submission gives the reaction list (complexes as nonnegative integer vectors) with positive rational rate constants. The checker (1) verifies the class constraints exactly: order <= 2, or reactant and product molecularity <= 3, and weak reversibility via strongly connected components of the reaction graph if W is claimed. (2) It builds the mass-action ODE exactly. (3) It certifies >= 4 distinct limit cycles inside the open positive quadrant with validated Poincaré-map arguments, or via an exact focal-value (Bautin) certificate at a weak focus in R^2_{>0}, as in the Kolmogorov problem. Run time < 10 min.",
   "quantity": "Integer N = number of certified limit cycles in R^2_{>0} for the given network, together with the class achieved (S_2, M_3 or W_3); progress means N >= 4 in any of these classes.",
   "proposer": "GuillaumeBAUD-coder",
-  "plain_statement": "Build a chemical network of two substances whose concentrations can follow at least four separate repeating cycles, beating the known record of three for networks of that size."
+  "plain_statement": "Build a chemical network of two substances whose concentrations can follow at least four separate repeating cycles, beating the known record of three for networks of that size.",
+  "target": {
+    "beat": {
+      "lower": "3"
+    }
+  }
 }

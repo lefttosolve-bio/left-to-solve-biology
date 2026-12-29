@@ -14,7 +14,26 @@
   ],
   "verify": "certified",
   "verify_note": "Submission outputs the target sequence name and a fold as a string of n−1 moves in {U,D,L,R} (or absolute coordinates). The checker expands the sequence exactly as given in the statement, rebuilds coordinates, verifies self-avoidance, counts H–H topological contacts exactly and accepts iff the contact count is ≥ 49 (S100a), ≥ 51 (S100b) or ≥ 54 (S85). An optimality claim must come with a certificate (e.g. a branch-and-bound/H-core enumeration certificate or Lean proof) checkable in ~10 minutes.",
-  "quantity": "Integer number of H–H contacts C of an explicit fold (energy E = −C); target C ≥ 49 for S100a, C ≥ 51 for S100b, or C ≥ 54 for S85.",
+  "quantity": "Integer number of H–H contacts C of an explicit fold (energy E = −C); target C ≥ 49 for S100a, C ≥ 51 for S100b, or C ≥ 54 for S85. Machine check (tools/checkers/hp_2d_square_benchmark_100mers.py): object.json {\"sequence\", \"moves\"}; claim with \"cell\": \"S100a\" (cells: S100a, S100b, S85).",
   "proposer": "GuillaumeBAUD-coder",
-  "plain_statement": "Find a better fold than the best known one for any of three classic benchmark chains of the simplest protein-folding model (the 2D HP model), or prove that the best known folds cannot be beaten."
+  "plain_statement": "Find a better fold than the best known one for any of three classic benchmark chains of the simplest protein-folding model (the 2D HP model), or prove that the best known folds cannot be beaten.",
+  "target": {
+    "cells": {
+      "S100a": {
+        "beat": {
+          "lower": "48"
+        }
+      },
+      "S100b": {
+        "beat": {
+          "lower": "50"
+        }
+      },
+      "S85": {
+        "beat": {
+          "lower": "53"
+        }
+      }
+    }
+  }
 }

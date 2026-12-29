@@ -35,7 +35,7 @@ jobs:
       github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
       startsWith(github.event.workflow_run.path, '.github/workflows/check.yml')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15  # (a checked result is re-derived here: 9 minutes at most)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (the v4 tag on 9 Dec 2026)
         with:
@@ -57,7 +57,10 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWN_RUN: ${{ github.run_id }}
           # Repository variable (Settings > Secrets and variables > Actions > Variables): "human" leaves every certified
-          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset: automatic.
+          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). "checked" merges
+          # only those a trusted checker re-derived from their object (verdict "checked": true, tools/biology_verify.py).
+          # "automatic": automatic. Unset, empty and any other value are treated as "human", so a missing or mistyped
+          # switch never merges.
           CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}
         run: |
           set -euo pipefail
@@ -68,7 +71,10 @@ jobs:
           if [ -z "$N" ]; then
             # the open pull request from the run's own fork and branch, not any pull request carrying the same commit
             # (tools/biology_pr_of_run.py: a copier's second pull request on that commit must not block the first)
-            gh api "repos/$REPO/commits/$SHA/pulls" > pulls.json
+            # Listed by the run's own fork and branch: GitHub's list for a commit (commits/<sha>/pulls) is empty when the
+            # commit is only in a fork, so every fork's green check ended here with "nothing to do".
+            HEAD=$(python3 -I -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1].split("/")[0] + ":" + sys.argv[2], safe=""))' "$HEAD_REPO" "$HEAD_BRANCH")
+            gh api "repos/$REPO/pulls?state=open&per_page=100&head=$HEAD" > pulls.json
             N=$(python3 -I tools/biology_pr_of_run.py --repo "$HEAD_REPO" --branch "$HEAD_BRANCH" < pulls.json)
           fi
           [ -n "$N" ] || { echo "no single open pull request for $SHA: nothing to do"; exit 0; }
@@ -83,6 +89,13 @@ jobs:
                 and pr["base"]["ref"] == pr["base"]["repo"]["default_branch"] and 1 <= pr["changed_files"] <= 4)
           sys.exit(0 if ok else 1)
           PY
+          # the check runs the workflow of the branch the pull request asked for at that time: one that ever asked for
+          # another branch is a maintainer's (unreadable: this step fails, no ticket)
+          gh api --paginate "repos/$REPO/issues/$N/events?per_page=100" --jq '.[] | select(.event == "base_ref_changed") | .id' > moved.txt
+          if [ -s moved.txt ]; then
+            echo "pull request #$N changed its base branch: left for a maintainer"
+            echo "its base branch was changed: a maintainer reviews this, or open a new pull request against main" > decision.txt; exit 0
+          fi
           gh api --paginate "repos/$REPO/pulls/$N/files" --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv' > files.tsv
           T=$(openssl rand -hex 16); echo "::stop-commands::$T"; cat files.tsv; echo "::$T::"
           # kind.txt: "proof <id> <path>" or "evidence <id> <folder>"; nothing printed = not for automerge
@@ -109,13 +122,15 @@ jobs:
           if not rows or any(st != "added" or prev for st, _, prev in rows):
               no("a contribution only adds files")
           names = [n for _, n, _ in rows]
-          ev = [re.fullmatch(rf"evidence/({ID})/([A-Za-z0-9-]+)-(\d+)/(run\.py|claim\.json|README\.md)", n) for n in names]
+          # object.json (optional): the object a trusted checker re-derives the number from (tools/biology_verify.py), data only
+          ev = [re.fullmatch(rf"evidence/({ID})/([A-Za-z0-9-]+)-(\d+)/(run\.py|claim\.json|README\.md|object\.json)", n) for n in names]
           notes = [re.fullmatch(rf"notes/({ID})/([A-Za-z0-9-]+)-(\d+)\.md", n) for n in names]
           files = [m for m in ev if m]
-          if len(files) != 3 or len(files) + sum(1 for m in notes if m) != len(names) or len(names) > 4:
-              no("needs exactly run.py, claim.json, README.md in one evidence/<id>/<login>-<n>/ (and at most its note)")
+          if len(files) not in (3, 4) or len(files) + sum(1 for m in notes if m) != len(names) or len(names) > 5:
+              no("needs run.py, claim.json, README.md (and object.json) in one evidence/<id>/<login>-<n>/ (and at most its note)")
           keys = {m.groups()[:3] for m in files} | {m.groups() for m in notes if m}
-          if len(keys) != 1 or {m.group(4) for m in files} != {"run.py", "claim.json", "README.md"}:
+          kinds = sorted(m.group(4) for m in files)
+          if len(keys) != 1 or kinds not in (sorted(["run.py", "claim.json", "README.md"]), sorted(["run.py", "claim.json", "README.md", "object.json"])):
               no("the evidence folder and the note must share one <id>/<login>-<n>")
           pid, login, n = keys.pop()
           if login.lower() != pr["user"]["login"].lower():
@@ -164,7 +179,70 @@ jobs:
                 and str(v.get("author", "")).lower() == pr["user"]["login"].lower())
           sys.exit(0 if ok else 1)
           PY
-            if [ "${CERTIFIED_REVIEW:-}" = human ]; then
+            # Only "automatic" merges every reproducible computation; "checked" merges those a trusted
+            # checker re-derived. "human", and any other value (a typo such as "Human" or "checkd"), leaves the computation
+            # for a maintainer: a mistyped switch fails closed.
+            # The checked path: re-derived here, by main's verifier and main's checker, from the head's claim.json and
+            # object.json (read as data through the API, never run): the check's artifact is not trusted for the value
+            # (9 minutes at most). 0 and checked.json written: it would merge; 1 and why.txt: why not.
+            rederive() {
+              rm -rf rederive why.txt checked.json; mkdir rederive
+              for F in claim.json object.json; do
+                gh api -H "Accept: application/vnd.github.raw+json" "repos/$REPO/contents/$WHAT/$F?ref=$SHA" > "rederive/$F" \
+                  || { echo "not re-derived here: $F could not be read" > why.txt; return 1; }
+              done
+              VRC=0; timeout -k 10 540 python3 -I tools/biology_verify.py rederive "problems/$ID.json" --out rederived.json > rederive.txt 2>&1 || VRC=$?
+              # (the checker's message quotes the contribution's own input: never read as a workflow command)
+              T=$(openssl rand -hex 16); echo "::stop-commands::$T"; cat rederive.txt; echo "::$T::"
+              [ "$VRC" = 0 ] || { echo "not re-derived by main's checker (exit $VRC): $(head -c 70 rederive.txt | tr -d '\n')" > why.txt; return 1; }
+              # the re-derived value must still beat what main holds for its cell (again when the writer merges: the ticket
+              # carries it). main's tree is this checkout's HEAD; evidence/ is read from git, not from the sparse checkout.
+              python3 -I - "$ID" > checked.json <<'PY' || return 1
+          import json, sys
+          sys.path.insert(0, "tools")
+          import biology_verify
+          v = json.load(open("verdict/verdict.json", encoding="utf-8"))
+          r = json.load(open("rederived.json", encoding="utf-8"))   # written just now by main's tools/biology_verify.py
+          c = {"value": r["value"], "cell": r["cell"], "side": r["side"], "base": r["base"]}
+          # and the check's verdict must say the same (else something differs between the two runs: a maintainer looks)
+          if (v.get("checked_value"), v.get("checked_cell"), v.get("checked_side")) != (c["value"], c["cell"], c["side"]):
+              open("why.txt", "w").write("the check and main's re-derivation disagree: left for a maintainer"[:130]); sys.exit(1)
+          # checked with the files main has now: the problem (its target), its checker, the verifier and biology_claim.py
+          base = biology_verify.base_files(".", sys.argv[1])
+          if v.get("checked_base") != base or c["base"] != base or None in base.values():
+              open("why.txt", "w").write("checked against an older problem file or checker: re-run the check"[:130]); sys.exit(1)
+          try:
+              held = biology_verify.main_claims(".", "HEAD", sys.argv[1])
+          except biology_verify.MainUnreadable:
+              open("why.txt", "w").write("main's results could not be read: left for a maintainer"[:130]); sys.exit(1)
+          ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], held)
+          if not ok:
+              open("why.txt", "w").write(f"superseded: {why}"[:130]); sys.exit(1)
+          # (the ticket carries the four sha256: the writer compares them with main again just before it merges)
+          print(json.dumps(c))
+          PY
+            }
+            CHECKED_VERDICT=$(python3 -I -c 'import json,sys; print("yes" if json.load(open("verdict/verdict.json"))["checked"] is True else "no")' 2>/dev/null || echo no)
+            if [ "${CERTIFIED_REVIEW:-}" = checked ]; then
+              if [ "$CHECKED_VERDICT" != yes ]; then
+                echo "only results re-derived by a trusted checker merge here (BIOLOGY_CERTIFIED_REVIEW=checked): left for a maintainer"
+                echo "reproducible, but no trusted checker re-derived it; a maintainer merges it after reading run.py" > decision.txt; exit 0
+              fi
+              rederive || { T=$(openssl rand -hex 16); echo "::stop-commands::$T"; echo "not merged automatically: $(cat why.txt 2>/dev/null)"; echo "::$T::"; cp why.txt decision.txt; exit 0; }
+            elif [ "${CERTIFIED_REVIEW:-}" != automatic ] && [ "$CHECKED_VERDICT" = yes ]; then
+              # dry run under "human" (and unset, empty or unknown): the checked path runs in full and only says what it would
+              # do, so "checked" can be tried on real contributions before it is switched on. Nothing here merges.
+              if rederive; then
+                echo "dry run (BIOLOGY_CERTIFIED_REVIEW is not \"checked\"): would merge with checked = $(cat checked.json)"
+              else
+                T=$(openssl rand -hex 16); echo "::stop-commands::$T"; echo "dry run (BIOLOGY_CERTIFIED_REVIEW is not \"checked\"): would not merge: $(cat why.txt 2>/dev/null)"; echo "::$T::"
+              fi
+              rm -f checked.json
+            fi
+            if [ "${CERTIFIED_REVIEW:-}" != automatic ] && [ "${CERTIFIED_REVIEW:-}" != checked ]; then
+              if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != human ]; then
+                echo "BIOLOGY_CERTIFIED_REVIEW has the unknown value '${CERTIFIED_REVIEW:0:40}': treated as \"human\""
+              fi
               echo "certified computations are reviewed by a maintainer before merging (BIOLOGY_CERTIFIED_REVIEW=human): left for a maintainer"
               echo "reproducible; certified results are merged by a maintainer after reading run.py" > decision.txt; exit 0
             fi
@@ -195,6 +273,10 @@ jobs:
                "subject": f"Biology result: {pid} (#{n})", "body": "\n".join(lines), "created": int(time.time())}
           if kind == "proof":
               t["statement"] = stmt  # sha256 of the Statements/<id>.lean checked: the writer merges only while main has it
+          try:   # BIOLOGY_CERTIFIED_REVIEW=checked: the re-derived value; the writer merges only while it still beats main
+              t["checked"] = json.load(open("checked.json", encoding="utf-8"))
+          except (OSError, ValueError):
+              pass
           print(json.dumps(t))
           PY
           cat ticket/ticket.json

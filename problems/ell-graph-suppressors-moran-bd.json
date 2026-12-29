@@ -14,5 +14,10 @@
   "verify_note": "The ℓ-graph is symmetric under permutations of A and of B, so the Bd chain reduces exactly to states (i, j, α, β): mutant counts 0 ≤ i, j ≤ n in A and B, and two bits for a and b, that is 4(n+1)^2 states. The checker rebuilds this chain in exact rational arithmetic, with polynomial entries in r. It solves for Φ_ℓ(r) as a rational function and checks the identity at several random rational r against an independent solve of the full 2^N-state chain when N ≤ 14. It then substitutes r = 1+t and checks that the numerator of Φ_0 − Φ_ℓ is positive for t > 0. Accepted positivity checks are a Sturm-sequence root count on (0, ∞) plus a sign at one point, or Bernstein/Pólya coefficient positivity. A counterexample is a single exact rational evaluation. A Lean proof of the general statement is also accepted.",
   "quantity": "N_max = largest even order such that every ℓ-graph of order 6..N_max is certified a suppressor for all r>1 (record 10); or a certified counterexample (n, r).",
   "proposer": "GuillaumeBAUD-coder",
-  "plain_statement": "In a standard model of a mutant cell competing with normal cells on a network, prove that every network in one family (the ℓ-graphs) gives a fitter mutant a lower chance of taking over than a well-mixed population does, or find one that does not."
+  "plain_statement": "In a standard model of a mutant cell competing with normal cells on a network, prove that every network in one family (the ℓ-graphs) gives a fitter mutant a lower chance of taking over than a well-mixed population does, or find one that does not.",
+  "target": {
+    "beat": {
+      "lower": "10"
+    }
+  }
 }

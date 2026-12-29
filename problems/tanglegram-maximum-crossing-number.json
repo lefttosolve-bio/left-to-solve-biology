@@ -14,6 +14,28 @@
   ],
   "verify": "certified",
   "verify_note": "Submission outputs L, R (parent arrays or Newick) and the matching. The checker computes crt exactly: for a fixed layout of L, the crossing status of a pair of matching edges depends only on the flip at their lowest common ancestor in R, so crt = min over 2^(n-2) layouts of L (the root flip is irrelevant) of sum over internal v of R of min(x_v, a_v*b_v - x_v), where x_v counts pairs (one leaf from each child subtree of v) in left-to-right order on the L side. Integer arithmetic; n = 16 takes well under a second, n <= 26 a few minutes. Exact gamma(n) additionally needs exhaustive enumeration of tanglegrams (feasible only for small n) or a certified bound proof.",
-  "quantity": "For a given n: integer crt(T) of a submitted tanglegram; records are the best certified lower bounds on gamma(n) (current published: gamma(16) >= 44, gamma(32) >= 208; for n not a power of 2 there is no published baseline, so the first certified value recorded here sets it), and exact gamma(n) values (known: gamma(8) = 9).",
-  "proposer": "GuillaumeBAUD-coder"
+  "quantity": "For a given n: integer crt(T) of a submitted tanglegram; records: gamma(16) >= 44, gamma(32) >= 208 (cells n=16, n=32); for other n the first certified value sets the baseline (a maintainer adds its cell). Machine check (tools/checkers/tanglegram_maximum_crossing_number.py, n <= 32): object.json {\"L\": tree, \"R\": tree} as nested pairs of leaf labels 0..n-1; claim crt with \"cell\": \"n=16\" (n = the size).",
+  "proposer": "GuillaumeBAUD-coder",
+  "target": {
+    "cells": {
+      "n=16": {
+        "known": [
+          null,
+          "56"
+        ],
+        "beat": {
+          "lower": "44"
+        }
+      },
+      "n=32": {
+        "known": [
+          null,
+          "240"
+        ],
+        "beat": {
+          "lower": "208"
+        }
+      }
+    }
+  }
 }

@@ -16,5 +16,15 @@
   "verify_note": "Certificate: a validated continuation of the periodic orbit near the fold, via a C1 Lohner/Taylor integrator in ball arithmetic, plus a Krawczyk step on the fold-extended system (Floquet multiplier 1, nonzero quadratic coefficient, transversality in J), printing a rational interval for J_LPC. At a single E_l this needs only a few integrations near one orbit and plausibly fits in 10 minutes. Budget risk: Hendrick's bistability check at J = 8 took about 53 minutes on two cores, so the run must stay small.",
   "quantity": "The current $J_{LPC}$ (in $\\mu$A/cm$^2$, at $E_l=10.613$ mV) of a nondegenerate fold of periodic orbits: a rational interval inside $(6.0,6.5)$ containing it (numerically 6.260321), backed by the fold certificate.",
   "proposer": "GuillaumeBAUD-coder",
-  "plain_statement": "Give a computer-checked proof that, in the original 1952 Hodgkin–Huxley model of a neuron, steady repetitive firing appears through a fold at an input current near 6.26, which bounds where the neuron can either rest or fire."
+  "plain_statement": "Give a computer-checked proof that, in the original 1952 Hodgkin–Huxley model of a neuron, steady repetitive firing appears through a fold at an input current near 6.26, which bounds where the neuron can either rest or fire.",
+  "target": {
+    "estimate": [
+      "6.26",
+      "6.261"
+    ],
+    "inside": [
+      "6",
+      "13/2"
+    ]
+  }
 }

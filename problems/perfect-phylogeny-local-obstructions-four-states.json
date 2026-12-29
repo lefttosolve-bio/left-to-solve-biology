@@ -14,7 +14,31 @@
   ],
   "verify": "certified",
   "verify_note": "Submission outputs the character matrix (taxa x k, entries in {1..4}) plus, for each of the k subsets of size k-1, a perfect phylogeny (a tree on vertex set containing X with full state labels). The checker verifies each supplied tree (every state class connected: linear time) and certifies incompatibility of the whole set with an exact decision procedure (e.g. the Agarwala-Fernandez-Baca dynamic program, or exhaustive search over minimal triangulations of the partition-intersection graph, Buneman/Steel chordal characterization). Compatibility is hereditary, so checking the k maximal proper subsets suffices.",
-  "quantity": "Largest k for which an explicit minimally incompatible set of k four-state characters is certified (current best k = 5); same for r = 5, 6, 7 (current 7, 10, 13).",
+  "quantity": "Largest k for which an explicit minimally incompatible set of k four-state characters is certified (current best k = 5); same for r = 5, 6, 7 (current 7, 10, 13). Machine check (tools/checkers/perfect_phylogeny_local_obstructions_four_states.py): object.json {\"r\", \"matrix\"} (taxa x k); claim k with \"cell\": \"r=4\" (or r=5, r=6, r=7).",
   "proposer": "GuillaumeBAUD-coder",
-  "plain_statement": "When rebuilding a family tree from traits with four possible states, find how many traits at a time one must compare to be sure a consistent tree exists (at least 5 are known to be needed)."
+  "plain_statement": "When rebuilding a family tree from traits with four possible states, find how many traits at a time one must compare to be sure a consistent tree exists (at least 5 are known to be needed).",
+  "target": {
+    "cells": {
+      "r=4": {
+        "beat": {
+          "lower": "5"
+        }
+      },
+      "r=5": {
+        "beat": {
+          "lower": "7"
+        }
+      },
+      "r=6": {
+        "beat": {
+          "lower": "10"
+        }
+      },
+      "r=7": {
+        "beat": {
+          "lower": "13"
+        }
+      }
+    }
+  }
 }

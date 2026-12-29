@@ -7,10 +7,10 @@
 #  check     compiles the Lean files a pull request (or a push) adds or changes, then audits them with tools/guard.py:
 #            a proof must prove its problem's Statements/<id>.lean exactly, with no sorry and no axiom beyond propext,
 #            Classical.choice and Quot.sound. A changed statement's existing proof is checked again. Toolchain and Mathlib
-#            restored from the cache warm-cache.yml fills on main. Keeps, for automerge.yml, the statement text each
+#            restored from the cache warm-cache.yml fills on main for a push; a pull request run restores no cache. Keeps, for automerge.yml, the statement text each
 #            accepted proof was checked against (artifact lean-verdict).
 #  evidence  for a pull request adding evidence/<id>/<login>-<n>/: the program re-run in a Docker sandbox without
-#            network (image restored from the cache warm-cache.yml fills) and compared with its claim
+#            network (image built in the run, no cache) and compared with its claim
 #            (tools/biology_run.sh). Writes the verdict (artifact evidence-verdict) that automerge.yml reads:
 #            "reproducible" when the claim held.
 #  tests     the repository's own tests (tests/), and every problem file through tools/biology_check.py; for a push,
@@ -210,10 +210,10 @@ jobs:
           fi
           cp "$L" targets.txt
           echo "Lean files to check: $(wc -l < targets.txt)"
-      # Restore only: the cache is filled on main by warm-cache.yml, which every pull request can read. A cache saved
-      # from a pull request is visible to that pull request alone and, at several GB a copy, thousands of them would
-      # evict each other; so none is saved here. The paths and key must stay identical to warm-cache.yml's.
+      # Restore only, and only for a push (main): a pull request run restores no cache and installs the toolchain and
+      # Mathlib's cache itself. None is saved here. The paths and key must stay identical to warm-cache.yml's.
       - name: Restore Lean toolchain and packages
+        if: github.event_name != 'pull_request'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0 (the v4 tag on 9 Dec 2026)
         with:
           path: |
@@ -287,7 +287,7 @@ jobs:
     needs: route
     if: github.event_name == 'pull_request' && needs.route.outputs.evidence == 'contribution'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35  # the image build, the program (600 s at most) and the trusted checker (600 s at most)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (the v4 tag on 9 Dec 2026)
         with:
@@ -300,19 +300,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir base && git -C pr archive HEAD^1 tools problems Statements | tar -x -C base
-          # the sandbox image's cache key: its tag (the requirements) and the script that builds it
-          echo "image=bio-run-image-v1-$(sha256sum base/tools/biology_requirements.txt | cut -c1-12)-$(sha256sum base/tools/biology_run.sh | cut -c1-12)" >> "$GITHUB_OUTPUT"
-      # Restore only (filled on main by warm-cache.yml): no image build and no pull from Docker Hub or PyPI per pull
-      # request. On a miss, tools/biology_run.sh builds the image as before.
-      - name: Restore the sandbox image
-        id: image
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0 (the v4 tag on 9 Dec 2026)
-        with:
-          path: /tmp/bio-image
-          key: ${{ steps.base.outputs.image }}
-      - name: Load the sandbox image
-        if: steps.image.outputs.cache-hit == 'true'
-        run: docker load -q -i /tmp/bio-image/image.tar
+      # No cache in a pull request run: tools/biology_run.sh builds the sandbox image from the pinned base image and
+      # requirements.
       - name: Re-run in a sandbox and compare with the claim
         env:
           ID: ${{ needs.route.outputs.id }}
@@ -325,23 +314,40 @@ jobs:
           printf '%s' "$ID" | grep -Eq '^[a-z0-9][a-z0-9-]{4,70}$' && printf '%s' "$AUTHOR" | grep -Eq '^[A-Za-z0-9-]{1,39}$' \
             && { [ -z "$D" ] || printf '%s' "$D" | grep -Eq '^evidence/[a-z0-9-]+/[A-Za-z0-9-]+-[0-9]+$'; } || { echo "::error::bad route outputs"; exit 1; }
           V=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['verify'])" "base/problems/$ID.json")
-          RC=0
+          RC=0; CHECKED=false
           if [ -n "$D" ] && { [ "$V" = certified ] || [ "$V" = reproducible ]; }; then
             T=$(openssl rand -hex 16); echo "::stop-commands::$T"
             RC=0; BIOLOGY_SANDBOX=docker bash base/tools/biology_run.sh "pr/$D" "base/problems/$ID.json" > run.txt 2>&1 || RC=$?
             cat run.txt; echo "::$T::"
-            # 3: the run agrees with the claim but the problem has no machine-readable target (needs_review: never merged here)
+            # 3: the run agrees with the claim but a maintainer decides whether it answers the problem: no machine-readable
+            # target, or a claim that does not establish it or misses the established numerics (needs_review: never merged here)
             case $RC in 0) VERDICT=reproducible;; 1) VERDICT=not_reproduced;; 3) VERDICT=needs_review;; *) VERDICT=error;; esac
+            # A trusted checker on main (tools/checkers/<id>.py) re-derives the number from object.json, without run.py:
+            # 0 verified ("checked": true, with the value, cell and side it re-derived), 1 the object or the claim is wrong
+            # (not_reproduced), 3 nothing checked here (no checker, no object.json, an unlisted cell, a claim without its cell
+            # or not exactly the value): the verdict stays as it was and a maintainer decides.
+            if [ "$V" = certified ] && { [ "$RC" = 0 ] || [ "$RC" = 3 ]; }; then
+              # (10 minutes at most: running out of time decides nothing, so it is 3; only exit 1 is a wrong object or claim)
+              VRC=0; timeout -k 10 600 python3 -I base/tools/biology_verify.py "pr/$D" "base/problems/$ID.json" --out verified.json > verify.txt 2>&1 || VRC=$?
+              [ "$VRC" != 124 ] && [ "$VRC" != 137 ] || echo "needs review: the trusted checker did not finish within 600 s; a maintainer decides" >> verify.txt
+              T=$(openssl rand -hex 16); echo "::stop-commands::$T"; cat verify.txt; echo "::$T::"; cat verify.txt >> run.txt
+              case $VRC in 0) CHECKED=true;; 1) VERDICT=not_reproduced;; *) ;; esac
+            fi
           else
             VERDICT=needs_review
             echo "The $V contract (or a note on its own) is read by people: nothing to re-run." > run.txt
           fi
-          python3 -I - "$HEAD_SHA" "$ID" "$V" "$D" "$AUTHOR" "$VERDICT" > verdict.json <<'PY'
+          python3 -I - "$HEAD_SHA" "$ID" "$V" "$D" "$AUTHOR" "$VERDICT" "$CHECKED" > verdict.json <<'PY'
           import json, sys
-          sha, pid, contract, d, author, verdict = sys.argv[1:7]
+          sha, pid, contract, d, author, verdict, checked = sys.argv[1:8]
           lines = [l for l in open("run.txt", encoding="utf-8", errors="replace").read().splitlines() if l.strip()]
-          print(json.dumps({"head_sha": sha, "problem": pid, "contract": contract, "dir": d, "author": author,
-                            "verdict": verdict, "reason": (lines[-1] if lines else "")[:300]}, indent=2))
+          out = {"head_sha": sha, "problem": pid, "contract": contract, "dir": d, "author": author,
+                 "verdict": verdict, "checked": checked == "true", "reason": (lines[-1] if lines else "")[:300]}
+          if out["checked"]:
+              v = json.load(open("verified.json", encoding="utf-8"))   # written by main's tools/biology_verify.py only
+              out["checked_value"], out["checked_cell"], out["checked_side"] = v["value"], v["cell"], v["side"]
+              out["checked_base"] = v["base"]   # sha256 of the problem, its checker and the verifier it was checked with
+          print(json.dumps(out, indent=2))
           PY
           { echo "### Biology check: $V contract, verdict $VERDICT"; echo; sed 's/^/    /' run.txt | head -c 60000; } >> "$GITHUB_STEP_SUMMARY"
           case $VERDICT in reproducible|needs_review) exit 0;; *) exit 1;; esac

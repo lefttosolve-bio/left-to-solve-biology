@@ -1,0 +1,72 @@
+# One-off: re-runs every evidence folder on main (evidence/<id>/<login>-<n>/) in the same Docker sandbox as check.yml's
+# evidence job (tools/biology_run.sh: no network, one CPU, 2 GB, 10 minutes) and writes a table: folder, claim, re-run
+# result, match (yes when the program's output still establishes its claim.json). Started by hand (workflow_dispatch);
+# reads main only, saves no cache, uses no secret, and changes nothing in the repository. The table is the job summary
+# and the artifact rerun-evidence-table (rerun.tsv). One job, folder after folder (no fan-out, at most 40 minutes): no folder
+# is started after 25 minutes, and those left are listed as "not run (time budget)"; start the workflow again with
+# "skip" set to the number of folders already run (the table's folders are in the same sorted order).
+name: rerun-evidence
+on:
+  workflow_dispatch:
+    inputs:
+      skip:
+        description: "folders to skip (already run), in sorted order"
+        default: "0"
+permissions:
+  contents: read
+concurrency:
+  group: rerun-evidence
+  cancel-in-progress: false
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (the v4 tag on 9 Dec 2026)
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Re-run every evidence folder in the sandbox
+        env:
+          SKIP: ${{ inputs.skip }}
+        run: |
+          set -uo pipefail
+          [[ "$SKIP" =~ ^[0-9]{1,3}$ ]] || { echo "::error::skip must be a number"; exit 1; }
+          START=$(date +%s); BUDGET=$((25 * 60)); I=0
+          bash tools/biology_run.sh --build-image > /dev/null || { echo "::error::could not build the sandbox image"; exit 1; }
+          printf 'folder\tclaim\tre-run result\tmatch\n' > rerun.tsv
+          for D in evidence/*/*/; do
+            D=${D%/}
+            printf '%s' "$D" | grep -Eq '^evidence/[a-z0-9-]+/[A-Za-z0-9-]+-[0-9]+$' || continue
+            I=$((I + 1)); [ "$I" -gt "$SKIP" ] || continue
+            if [ $(( $(date +%s) - START )) -gt "$BUDGET" ]; then RC=skip; : > run.txt; else
+              echo "::group::$D"
+              T=$(openssl rand -hex 16); echo "::stop-commands::$T"
+              RC=0; BIOLOGY_SANDBOX=docker bash tools/biology_run.sh "$D" > run.txt 2>&1 || RC=$?
+              cat run.txt; echo "::$T::"
+              echo "::endgroup::"
+            fi
+            python3 -I - "$D" "$RC" >> rerun.tsv <<'PY'
+          import json, sys
+          d, rc = sys.argv[1], sys.argv[2]
+          try:
+              claim = json.dumps(json.load(open(f"{d}/claim.json", encoding="utf-8")).get("interval"))
+          except Exception:
+              claim = "(unreadable)"
+          lines = [l for l in open("run.txt", encoding="utf-8", errors="replace").read().splitlines() if l.strip()]
+          result = " ".join((lines[-1] if lines else "").split())[:200]
+          match = {"0": "yes", "1": "no", "skip": "not run (time budget)"}.get(rc, f"error (exit {rc})")
+          print("\t".join(x.replace("\t", " ") for x in (d, claim, result, match)))
+          PY
+          done
+          { echo "### Re-run of merged evidence: $(($(wc -l < rerun.tsv) - 1)) folders, $(cut -f4 rerun.tsv | grep -cx yes || true) match"
+            echo; echo '| folder | claim | re-run result | match |'; echo '|---|---|---|---|'
+            # every cell as plain text: HTML entities for & < > ` | and \ (a program's output line can hold any of them)
+            tail -n +2 rerun.tsv | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/`/\&#96;/g; s/|/\&#124;/g; s/\\/\&#92;/g; s/\t/ | /g; s/^/| /; s/$/ |/'; } >> "$GITHUB_STEP_SUMMARY"
+          cat rerun.tsv
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2 (the v4 tag on 9 Dec 2026)
+        if: always() && hashFiles('rerun.tsv') != ''
+        with:
+          name: rerun-evidence-table
+          path: rerun.tsv
+          retention-days: 30

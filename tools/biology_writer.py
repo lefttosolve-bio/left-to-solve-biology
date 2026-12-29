@@ -44,6 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import biology_lease  # noqa: E402
 import biology_results  # noqa: E402
+import biology_verify  # noqa: E402  (a checked result merges only while it beats main: beats_main)
 
 TICKET = "merge-ticket"
 ID = r"[a-z0-9][a-z0-9-]{2,99}"
@@ -163,6 +164,17 @@ def parse_ticket(artifact, data, repo_id, now, max_age):
     # still has that text (merge below); a ticket without it predates the rule and is validated again
     if kind == "proof" and not (isinstance(t.get("statement"), str) and STMT_RE.fullmatch(t["statement"])):
         return None, "no statement fingerprint"
+    # BIOLOGY_CERTIFIED_REVIEW=checked: the value a trusted checker re-derived, its cell and side, and the sha256 of the four
+    # files it was checked with (merge below compares both with main again)
+    if "checked" in t:
+        c = t["checked"]
+        if not (kind == "evidence" and isinstance(c, dict) and set(c) == {"value", "cell", "side", "base"}
+                and isinstance(c["base"], dict) and set(c["base"]) == set(biology_verify.base_paths(pid))
+                and all(isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h) for h in c["base"].values())
+                and isinstance(c["value"], str) and re.fullmatch(r"-?[0-9]{1,200}(/[0-9]{1,200})?", c["value"])
+                and (c["cell"] is None or (isinstance(c["cell"], str) and re.fullmatch(r"[A-Za-z0-9_.,=+()-]{1,64}", c["cell"])))
+                and c["side"] in ("lower", "upper", "exact")):
+            return None, "bad checked value"
     body = t.get("body")
     if not isinstance(body, str) or len(body) > 2000 or not all(BODY_LINE_RE.fullmatch(l) for l in body.splitlines()):
         return None, "bad body"
@@ -213,6 +225,11 @@ class Writer:
     def on_main(self, what):
         """Is this proof file or evidence folder already on main (as last fetched)?"""
         return bool(self.git("ls-tree", "--name-only", f"origin/{self.branch}", "--", what).stdout.strip())
+
+    def sha256_on_main(self, path):
+        """sha256 of main's `path` (as last fetched), or None when main has none."""
+        p = subprocess.run(["git", "-C", self.root, "show", f"origin/{self.branch}:{path}"], capture_output=True, timeout=120)
+        return hashlib.sha256(p.stdout).hexdigest() if p.returncode == 0 else None
 
     def statement_on_main(self, pid):
         """sha256 of main's Statements/<id>.lean (as last fetched), or None when main has none."""
@@ -271,9 +288,20 @@ class Writer:
         if rc:
             self.log(f"could not set the commit status on {sha[:12]}: {err.strip()[:200]}")
 
-    def merge(self, t):
-        """merged / final / later"""
+    def merge(self, t, again=0):
+        """merged / final / later. A checked or proof ticket that GitHub asks to retry is checked again against a fresh
+        main before the next attempt (at most 4 times in this run), never merged on the old checks."""
         if self.on_main(t["what"]):
+            # this very pull request may be what put it there (a merge that answered with an error, then retried or
+            # re-checked): merged, not superseded
+            rc, out, _ = self.gh_run(["api", f"repos/{self.repo}/pulls/{int(t['pr'])}"])
+            try:
+                pr = json.loads(out or b"{}") if rc == 0 else {}
+            except ValueError:
+                pr = {}
+            if pr.get("merged") is True and (pr.get("head") or {}).get("sha") == t["sha"] and (pr.get("base") or {}).get("ref") == self.branch:
+                self.log(f"#{t['pr']}: already merged by this run's earlier attempt")
+                return "merged"
             self.log(f"#{t['pr']}: {t['what']} is already on main (an earlier pull request was first): left as it is")
             self.status(t["sha"], "failure", f"superseded: {t['what']} is already on main (an earlier pull request was first)")
             return "final"
@@ -283,6 +311,23 @@ class Writer:
             self.log(f"#{t['pr']}: Statements/{pid}.lean changed since the check: not merged")
             self.status(t["sha"], "failure", f"not merged: Statements/{pid}.lean changed since the check; re-run the check")
             return "final"
+        c = t.get("checked")
+        if c:
+            now_base = {p: self.sha256_on_main(p) for p in c["base"]}
+            if now_base != c["base"]:
+                self.log(f"#{t['pr']}: its problem file or checker changed on main since the check: not merged")
+                self.status(t["sha"], "failure", "not merged: checked against an older problem file or checker; re-run the check")
+                return "final"
+            try:
+                held = biology_verify.main_claims(self.root, f"origin/{self.branch}", t["id"])
+            except biology_verify.MainUnreadable as e:
+                self.log(f"#{t['pr']}: main's results could not be read ({e}): tried again later")
+                return "later"
+            ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], held)
+            if not ok:
+                self.log(f"#{t['pr']}: {why}: not merged")
+                self.status(t["sha"], "failure", f"superseded: {why}")
+                return "final"
         # The pull request as it is now: still open, still at the validated head and still against main. --match-head-commit
         # covers the head only; an author can retarget a pull request to another branch after its validation (any branch
         # of this repository: desk-index, a maintainer's work branch), and `gh pr merge` would merge it there.
@@ -315,15 +360,24 @@ class Writer:
                 text = (out.decode("utf-8", "replace") if isinstance(out, bytes) else str(out)) + "\n" + err
                 kind = merge_refusal(text)
                 self.log(f"#{t['pr']}: merge refused ({kind}, attempt {attempt}): {text.strip()[:300]}")
+                if kind == "retry" and (t.get("checked") or t.get("kind") == "proof"):
+                    # main may have moved: fetch it and run every check above again before the next attempt
+                    if again >= 4:
+                        return "later"
+                    self.sleep(min(60, 4 * 2 ** (again + 1)) + random.uniform(0, 3))
+                    self.fetch()
+                    break
                 if kind == "final":
                     self.status(t["sha"], "failure", "GitHub refused the merge (closed, draft, conflict or pushed since): "
                                 + re.sub(r"\s+", " ", text.strip())[:60])
                 if kind != "retry":
                     return kind
                 self.sleep(min(60, 4 * 2 ** attempt) + random.uniform(0, 3))
-            return "later"
+            else:
+                return "later"
         finally:
             os.remove(body)
+        return self.merge(t, again + 1)   # (outside the try: it writes its own body file)
 
     def drain(self):
         """Merge every ticket. Returns (merged, stop): stop when GitHub asked to come back later."""
