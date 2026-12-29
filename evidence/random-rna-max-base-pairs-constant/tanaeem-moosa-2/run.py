@@ -44,7 +44,7 @@ D = np.int32(5000)
 mu = np.int32(1792)
 K = 14
 R_GAP = 11
-LOCAL_SCHED = [(15, 13, 64), (16, 14, 64)] + [(17, 14, 64)] * 10
+LOCAL_SCHED = [(15, 13, 64), (16, 14, 64)] + [(17, 14, 64)] * 9
 W17_PAIRS = ((14, 2), (13, 2), (12, 2), (11, 2), (10, 2))
 W16_PAIRS = ((13, 2), (12, 2), (11, 2), (10, 2))
 W15_TOP_PAIRS = tuple((w, t) for w in range(5, 14) for t in (1, 2) if not (w == 13 and t == 1))
@@ -399,18 +399,31 @@ def closed_gap_half_k14(
                                 np.add(bw[w0:w1, None], zps[r0, None, :], out=cb)
                                 np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
                 else:
-                    w_step = max(1, min(pw, scratch.c32.size // pr, scratch.bct.size // pr))
-                    for r0 in range(pc_sub):
-                        zr = zps[r0].astype(np.int32)
-                        for w0 in range(0, pw, w_step):
-                            w1 = min(pw, w0 + w_step)
-                            ne = (w1 - w0) * pr
-                            c32 = scratch.c32[:ne].reshape(w1 - w0, pr)
-                            np.add(bw[w0:w1].astype(np.int32)[:, None], zr[None, :], out=c32)
+                    if pw * pr <= min(scratch.c32.size, scratch.bct.size):
+                        bw32 = bw.astype(np.int32)
+                        r_step = min(pc_sub, min(scratch.c32.size, scratch.bct.size) // (pw * pr))
+                        for r0 in range(0, pc_sub, r_step):
+                            r1 = min(pc_sub, r0 + r_step)
+                            ne = (r1 - r0) * pw * pr
+                            c32 = scratch.c32[:ne].reshape(r1 - r0, pw, pr)
+                            np.add(bw32[None, :, None], zps[r0:r1, None, :], out=c32)
                             np.maximum(c32, -32768, out=c32)
-                            cb = scratch.bct[:ne].reshape(w1 - w0, pr)
+                            cb = scratch.bct[:ne].reshape(r1 - r0, pw, pr)
                             cb[:] = c32
-                            np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
+                            np.maximum(zv[r0:r1], cb, out=zv[r0:r1])
+                    else:
+                        w_step = max(1, min(pw, scratch.c32.size // pr, scratch.bct.size // pr))
+                        for r0 in range(pc_sub):
+                            zr = zps[r0].astype(np.int32)
+                            for w0 in range(0, pw, w_step):
+                                w1 = min(pw, w0 + w_step)
+                                ne = (w1 - w0) * pr
+                                c32 = scratch.c32[:ne].reshape(w1 - w0, pr)
+                                np.add(bw[w0:w1].astype(np.int32)[:, None], zr[None, :], out=c32)
+                                np.maximum(c32, -32768, out=c32)
+                                cb = scratch.bct[:ne].reshape(w1 - w0, pr)
+                                cb[:] = c32
+                                np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
 
             if F_prev is not None and c < len(F_prev) and F_prev[c] is not None:
                 if t >= 1 and t - 1 < len(F_prev[c]):
@@ -431,24 +444,45 @@ def closed_gap_half_k14(
                     w_step = max(1, min(pw, scratch.c32.size // pr, scratch.bct.size // pr))
                     fpw_mn = int(fpw.min())
                     if fpw_mn + bmn >= -32768:
-                        for r0 in range(pc_sub):
-                            for w0 in range(0, pw, w_step):
-                                w1 = min(pw, w0 + w_step)
-                                cb = scratch.bct[: (w1 - w0) * pr].reshape(w1 - w0, pr)
-                                np.add(bw[w0:w1, None], fpw[r0, None, :], out=cb)
-                                np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
+                        if pw * pr <= scratch.bct.size:
+                            r_step = min(pc_sub, scratch.bct.size // (pw * pr))
+                            for r0 in range(0, pc_sub, r_step):
+                                r1 = min(pc_sub, r0 + r_step)
+                                cb = scratch.bct[: (r1 - r0) * pw * pr].reshape(r1 - r0, pw, pr)
+                                np.add(bw[None, :, None], fpw[r0:r1, None, :], out=cb)
+                                np.maximum(zv[r0:r1], cb, out=zv[r0:r1])
+                        else:
+                            for r0 in range(pc_sub):
+                                for w0 in range(0, pw, w_step):
+                                    w1 = min(pw, w0 + w_step)
+                                    cb = scratch.bct[: (w1 - w0) * pr].reshape(w1 - w0, pr)
+                                    np.add(bw[w0:w1, None], fpw[r0, None, :], out=cb)
+                                    np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
                     else:
-                        for r0 in range(pc_sub):
-                            fr = fpw[r0].astype(np.int32)
-                            for w0 in range(0, pw, w_step):
-                                w1 = min(pw, w0 + w_step)
-                                ne = (w1 - w0) * pr
-                                c32 = scratch.c32[:ne].reshape(w1 - w0, pr)
-                                np.add(bw[w0:w1].astype(np.int32)[:, None], fr[None, :], out=c32)
+                        if pw * pr <= min(scratch.c32.size, scratch.bct.size):
+                            bw32 = bw.astype(np.int32)
+                            r_step = min(pc_sub, min(scratch.c32.size, scratch.bct.size) // (pw * pr))
+                            for r0 in range(0, pc_sub, r_step):
+                                r1 = min(pc_sub, r0 + r_step)
+                                ne = (r1 - r0) * pw * pr
+                                c32 = scratch.c32[:ne].reshape(r1 - r0, pw, pr)
+                                np.add(bw32[None, :, None], fpw[r0:r1, None, :], out=c32)
                                 np.maximum(c32, -32768, out=c32)
-                                cb = scratch.bct[:ne].reshape(w1 - w0, pr)
+                                cb = scratch.bct[:ne].reshape(r1 - r0, pw, pr)
                                 cb[:] = c32
-                                np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
+                                np.maximum(zv[r0:r1], cb, out=zv[r0:r1])
+                        else:
+                            for r0 in range(pc_sub):
+                                fr = fpw[r0].astype(np.int32)
+                                for w0 in range(0, pw, w_step):
+                                    w1 = min(pw, w0 + w_step)
+                                    ne = (w1 - w0) * pr
+                                    c32 = scratch.c32[:ne].reshape(w1 - w0, pr)
+                                    np.add(bw[w0:w1].astype(np.int32)[:, None], fr[None, :], out=c32)
+                                    np.maximum(c32, -32768, out=c32)
+                                    cb = scratch.bct[:ne].reshape(w1 - w0, pr)
+                                    cb[:] = c32
+                                    np.maximum(zv[r0, w0:w1], cb, out=zv[r0, w0:w1])
                 if t >= 1 and t in J and len(F_prev[c]) >= 1:
                     fp0 = F_prev[c][0][x_sl]
                     jt = J[t]
@@ -3843,7 +3877,7 @@ def main():
         J, J14_h = extend_j14_vec8_gs(
             N, N14_h, J, J14_h, Fr, ke, mu, D,
             w17_pairs=W17_PAIRS, w16_pairs=W16_PAIRS, w15_pairs=w15_use, w14_pairs=w14_use,
-            n_batches=nb, n_rblk16=2, n_rblk17=8, audit_batch=ab, c_max17=C_MAX_17,
+            n_batches=nb, n_rblk16=8, n_rblk17=32, audit_batch=ab, c_max17=C_MAX_17,
             live_all_j=True, strided_qlow=True,
         )
         del Fr
@@ -3882,7 +3916,7 @@ def main():
     H0 = lift_add_symH(H0, H13)
     del H13
     T0_buf = np.empty_like(H0)
-    for _ in range(4):
+    for _ in range(2):
         T1s = sweep_1shape_turbo(
             H0, 7, mu, D, N, J,
             C_req=3, r_max=4, j_R=(0, 1, 2), j_L=(1, 2), delL_max=2, keep_B=(5,),
@@ -3890,7 +3924,7 @@ def main():
         )
         H0, T0_buf = T1s, H0
         del T1s
-    for _ in range(9):
+    for _ in range(4):
         T1s = sweep_1shape_turbo(
             H0, 7, mu, D, N, J,
             C_req=4, r_max=5, j_R=(0, 1, 2), j_L=(1, 2), delL_max=2, keep_B=(5,),

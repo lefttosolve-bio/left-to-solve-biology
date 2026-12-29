@@ -35,8 +35,10 @@ Builds directly on the lower-bound lineage in:
 3. **Unlocked built-in `CERT_CFG` knobs & Phase 1 schedule**:
    - `C6_req=6`, `r_max6_req=7` (`Outer ML1 N[6]` inside $Q_6$), `keep_BR7=(5, 7)`, `keep_B6=(5, 7, 8)`,
      `j_R7=(0..5)`, `j_L7=(1..4)`, `j_R6=(0..4)`, `j_L6=(1..4)`, `delL_max=6`, `delR_max=3`.
-   - `LOCAL_SCHED`: `12` passes (`(15,13,64), (16,14,64), 10x(17,14,64)`), `W17_PAIRS=((14,2),(13,2),(12,2),(11,2),(10,2))`,
-     `C_MAX_17=11`, `save_t_deep=3` (as passed in `main()`).
+   - `LOCAL_SCHED`: `11` passes (`(15,13,64), (16,14,64), 9x(17,14,64)`), `W17_PAIRS=((14,2),(13,2),(12,2),(11,2),(10,2))`,
+     `C_MAX_17=11`, `save_t_deep=3` (as passed in `main()`), with L2 cache tiling (`n_rblk16=8, n_rblk17=32`),
+     vectorized `ML2` loops in `closed_gap_half_k14`, and trimmed `2+4+1` outer warm-start sweeps (`verify=True`
+     read-only locked Jacobi unchanged).
    - Early read-only locked Jacobi trigger: certifies as soon as both GS minima are non-negative (or `sw >= 10`),
      preserving the exact `H0.flags.writeable = False`, `H1.flags.writeable = False` lock.
 
@@ -44,21 +46,21 @@ Builds directly on the lower-bound lineage in:
 
 - Exact integer arithmetic with explicit `[-32768, 32767]` assertions on every packed addition/update
   and `if not __debug__: raise SystemExit(1)` guard against `-O`/`-OO`.
-- Exact finite-horizon constants for `12` local passes:
-  `b_12 = 750,328,496,021,846,349,649,485`,
-  `R_step = 36 + 7 * b_12 = 5,252,299,472,152,924,447,546,431`,
-  `C_guard = 40 + 7 * b_12 = 5,252,299,472,152,924,447,546,435`.
+- Exact finite-horizon constants for `11` local passes:
+  `b_11 = 11,371,224,649,624,590,232,653`,
+  `R_step = 36 + 7 * b_11 = 79,598,572,547,372,131,628,607`,
+  `C_guard = 40 + 7 * b_11 = 79,598,572,547,372,131,628,611`.
 
 ## Verification
 
-- Offline `unshare -rn python -I -B run.py` (`175,769 B`, `<= 500,000 B`):
+- Offline `unshare -rn python3 -I -B run.py` (`178,146 B`, `<= 500,000 B`):
   - `controls`: passed (`N[0..14]`, `B_R[5]`, `delL/delR`, `ML1+ML3+skip`, `150` random `600`-letter paths)
   - `audit_closed_gap_engine`: passed bit-for-bit
   - `scalar_audit_2shape`: passed bit-for-bit (`A=3, 5, 6`)
-  - Local `p 12`: `J4_sum = -717,000`, `max6 = +1074`
-  - Certified read-only simultaneous two-shape Jacobi **sweep `9`**:
-    - `vm0 = 0 >= 0`, `vs0 = +519,165,724` (`mean0 = +7.736`), `range0 = (-18582, 10931)`
-    - `vm1 = 0 >= 0`, `vs1 = +979,122,594` (`mean1 = +7.295`), `range1 = (-18577, 10843)`
-  - Peak RSS: `1,205,412 KiB` (`1177.2 MiB`, `871 MiB` below `2 GiB`)
-  - Local APU wall/CPU: `1333.1s` (note `#1121` ran `~3.5–4x` faster on the official 1-CPU Docker runner)
+  - Local `p 11`: `J4_sum = -725,940`, `max6 = +1028`
+  - Certified read-only simultaneous two-shape Jacobi **sweep `10`**:
+    - `vm0 = 0 >= 0`, `vs0 = +248,921,632` (`mean0 = +3.7088`), `range0 = (-18691, 10911)`
+    - `vm1 = 0 >= 0`, `vs1 = +473,210,355` (`mean1 = +3.5257`), `range1 = (-18686, 10816)`
+  - Peak RSS: `1,189,464 KiB` (`1161.6 MiB`, `886 MiB` below `2 GiB`)
+  - Local APU wall/CPU: `1225.6s / 1216.4s` (down from `1333.1s` before L2 tiling & 11-pass optimization)
   - Sole stdout line: `{"interval": ["224/625", "1/2"]}` (exact match to `claim.json`)
