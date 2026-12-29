@@ -1,0 +1,17 @@
+{
+  "id": "pangenome-peeling-linear-arboricity",
+  "title": "The linear arboricity conjecture for unit-weight pangenome peeling",
+  "statement": "Let $G$ be a finite simple undirected graph with at least one vertex and maximum degree $\\Delta$. Interpret each edge as an observed adjacency of weight one, and each genome as a spanning subgraph whose connected components are paths, including isolated vertices. A peeling assigns every edge of $G$ to exactly one such genome. Prove or disprove that every $G$ admits a peeling into at most $\\lfloor\\Delta/2\\rfloor+1$ genomes.",
+  "why_open": "In the unit-weight path-forest model, the minimum number of genomes is exactly the graph's linear arboricity. The proposed bound is the classical linear arboricity conjecture. It is known for some degree classes and up to a sublinear additive error as $\\Delta$ grows, but the exact general bound remains open. Complete graphs show by edge counting that the bound cannot be lowered as a function of maximum degree alone.",
+  "references": [
+    "https://arxiv.org/abs/2611.09533v1"
+  ],
+  "fields": [
+    "Genome Assembly",
+    "Combinatorics",
+    "Combinatorial Optimization"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean proof that every finite simple graph admits an edge coloring with at most $\\lfloor\\Delta/2\\rfloor+1$ colors in which every color class is acyclic and has maximum degree at most two. Alternatively, give a concrete finite graph and a Lean proof that no coloring with that many colors satisfies both conditions.",
+  "proposer": "bigdegenenergy"
+}
