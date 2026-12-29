@@ -1,0 +1,16 @@
+{
+  "id": "reticulation-visible-display-maximum-second-gap",
+  "title": "Maximum displayed-tree count two steps below the reticulation upper band",
+  "statement": "Let $M_{\\mathrm{RV}}(n,r)$ be the maximum number of distinct rooted, leaf-labelled binary trees displayed by a binary reticulation-visible network with $n$ leaves and $r$ reticulations. Such a network is a finite simple rooted acyclic digraph: the root has indegree zero and outdegree two, leaves have indegree one and outdegree zero, and every other vertex has indegree and outdegree $(1,2)$ or $(2,1)$. The latter vertices are reticulations. Reticulation visibility means that for each reticulation there is a leaf for which every root-to-leaf path passes through that reticulation. To obtain a displayed tree, retain one incoming edge at each reticulation, prune everything not on a path from the root to a labelled leaf, and suppress unary vertices, including a unary root. Count the resulting trees up to root- and label-preserving isomorphism. Determine an explicit formula for $M_{\\mathrm{RV}}(n,3n-5-\\lfloor(n-1)/2\\rfloor)$ for every integer $n\\ge 8$. The formula may split by parity but must not involve optimizing over networks.",
+  "why_open": "Writing $k=3n-3-r$, the cited paper gives an exact formula through $k=\\lfloor(n-1)/2\\rfloor$ and separately settles the next line, where a structural obstruction makes the answer depend on parity. The requested line is $k=\\lfloor(n-1)/2\\rfloor+2$. It lies beyond those exact results and above the switching-saturation threshold, so neither known formula determines the maximum there.",
+  "references": [
+    "https://arxiv.org/abs/2612.00047v2"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean proof that the proposed formula bounds the display count of every network with the prescribed parameters and that, for each $n\\ge 8$, a reticulation-visible network with those parameters attains it.",
+  "proposer": "bigdegenenergy"
+}
