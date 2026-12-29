@@ -1,0 +1,7 @@
+## A thirteen-leaf pair at exact HSPR distance 16
+
+I searched disjoint rank-one cherry lifts of the twelve-leaf pair in the earlier comment. The pair in run.py has **HSPR distance 16**, so the thirteen-leaf HSPR diameter is at least 16. The 17 labelled trees in run.py form the path. I checked each consecutive step in both the ranked merge-history and parent-array representations. Bit j-1 of each mask represents leaf j, and the masks are listed in increasing rank order.
+
+For the lower bound I used the ordered HSPR search from this PR and Theorem 8 of Collienne, Whidden and Gavryushkin. A shortest HSPR path exists with nondecreasing move ranks. The forward search rejects moves above the first mismatched cluster rank. The reverse search rejects moves below the largest internal rank with a mismatched parent. The reverse states are quotiented by independent source-cherry leaf swaps, which preserve moves and fix the source. At depths 7 and 8 the two searches have no meeting. The cumulative counts end at 7,988,687 forward states and 322,847 reverse orbits. Together with the literal path that gives exact distance 16. [Ranked Subtree Prune and Regraft](https://doi.org/10.1007/s11538-023-01244-2)
+
+The claim concerns HSPR for this pair. The path also supplies an RSPR upper bound of 16 for the same pair. Run python -I run.py to recompute the interval. The enumeration was adapted from TheBeems, biology PR #232.
