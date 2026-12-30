@@ -1,14 +1,14 @@
 """Trusted checker for tanglegram-maximum-crossing-number (tools/biology_verify.py): re-derives crt(T), the tanglegram
-crossing number, of a submitted tanglegram exactly, by trying every layout of the left tree.
+crossing number, of a submitted tanglegram exactly, by exact signed-matrix maximization over the layout flips.
 
 object.json: {"L": <tree>, "R": <tree>}
   a tree is a nested JSON list: a leaf is an integer label, an internal vertex a list of exactly two subtrees;
   both trees have the leaves 0..n-1, each exactly once, and the matching joins equal labels.
-For a fixed layout of L, a pair of matching edges crosses or not according to the flip at the pair's lowest common
-ancestor v in R only, so crt = min over layouts of L of sum over internal v of R of min(x_v, a_v*b_v - x_v), where x_v
-counts the pairs (one leaf below each child of v) in left-to-right order on the L side (the problem's verify_note).
-The layouts of L are visited in Gray-code order (one flip per step; the root's flip changes nothing), updating x
-incrementally. Cell: "n=<n>"; value: crt(T). 2^(n-2) steps: n <= 32 here (n = 28 about 15 s, n = 32 a few minutes); larger n: a maintainer.
+For each pair of leaves, its two lowest common ancestor flips determine whether the pair contributes a crossing.
+The signed agreement matrix can be reduced by removing degree-one vertices and splitting disconnected components.
+Within each remaining component the shorter side is enumerated in Gray-code order, with one sign fixed;
+the opposite signs maximize each signed sum independently. These are exact integer transformations.
+Cell: "n=<n>"; value: crt(T). n <= 32 (larger: a maintainer).
 """
 import sys
 
@@ -62,54 +62,93 @@ def derive(o):
         raise Beyond(f"n = {n} leaves: this checker takes 2 to {MAX_N} (larger: not decided here, a maintainer decides)")
     if sorted(lorder) != list(range(n)) or sorted(rorder) != list(range(n)):
         raise Refused(f"both trees must have the leaves 0..{n - 1}, each exactly once")
-    # pairs of leaves: their R-vertex and orientation side
-    pair_v = {}
-    sizes = []
-    for vi, (a, b) in enumerate(rinternal):
-        sizes.append(len(a) * len(b))
-        for p in a:
-            for q in b:
-                pair_v[(p, q)] = (vi, True)    # ordered for v when p (left child of v) comes first on the L side
-                pair_v[(q, p)] = (vi, False)
-    pos = {leaf: i for i, leaf in enumerate(lorder)}
-    x = [0] * len(rinternal)
-    # each unordered pair belongs to one L-vertex u (their LCA in L): flipping u toggles exactly those pairs
-    groups = []
-    state = []  # per pair id: 1 if currently ordered for its R-vertex
-    pv = []     # per pair id: its R-vertex
-    for ui, (a, b) in enumerate(linternal):
-        ids = []
-        for p in a:
-            for q in b:
-                v, first = pair_v[(p, q)]
-                ordered = (pos[p] < pos[q]) == first
-                pid = len(state)
-                state.append(1 if ordered else 0)
-                pv.append(v)
-                x[v] += 1 if ordered else 0
-                ids.append(pid)
-        if ui > 0:   # the root's flip changes nothing
-            groups.append(ids)
-    groups.sort(key=len)
-    total = sum(min(xv, s - xv) for xv, s in zip(x, sizes))
-    best = total
-    k = len(groups)
-    for i in range(1, 1 << k):
-        g = groups[(i & -i).bit_length() - 1]
-        for pid in g:
-            v = pv[pid]
-            s, xv = sizes[v], x[v]
-            total -= min(xv, s - xv)
-            if state[pid]:
-                state[pid] = 0
-                xv -= 1
-            else:
-                state[pid] = 1
-                xv += 1
-            x[v] = xv
-            total += min(xv, s - xv)
-        if total < best:
-            best = total
-            if best == 0:
-                break
-    return f"n={n}", best
+    # Signed coefficient for a left and a right lowest common ancestor:
+    # +1 if these base orders agree, -1 otherwise. Reversing either of the
+    # two LCAs toggles precisely this pair of leaves.
+    def pair_lca(groups):
+        out = {}
+        for i, (a, b) in enumerate(groups):
+            for p in a:
+                for q in b:
+                    out[p, q] = i, 1
+                    out[q, p] = i, -1
+        return out
+
+    lca_l, lca_r = pair_lca(linternal), pair_lca(rinternal)
+    m = n - 1
+    matrix = [[0] * m for _ in range(m)]
+    for p in range(n):
+        for q in range(p + 1, n):
+            u, a = lca_l[p, q]
+            v, b = lca_r[p, q]
+            matrix[u][v] += a * b
+
+    # Maximize x^T M y for independent signs at all internal vertices.
+    # The number of crossings is (number of leaf pairs - agreement)/2.
+    agreement = max_agreement(matrix)
+    return f"n={n}", (n * (n - 1) // 2 - agreement) // 2
+
+
+def max_agreement(matrix):
+    """Exact maximization of a signed bipartite bilinear form.
+
+    A degree-one vertex may choose its sign to align with its only edge, no
+    matter what its neighbor's sign is. Removing that edge adds its absolute
+    coefficient to the maximum. This applies recursively, including cancellation
+    zeros. Remaining disconnected components optimize independently.
+    """
+    from collections import deque
+    m, n = len(matrix), len(matrix[0])
+    adj = [{} for _ in range(m + n)]
+    for i, row in enumerate(matrix):
+        for j, z in enumerate(row):
+            if z:
+                adj[i][m + j] = z
+                adj[m + j][i] = z
+    pending = deque(i for i, row in enumerate(adj) if len(row) == 1)
+    total = 0
+    while pending:
+        i = pending.popleft()
+        if len(adj[i]) != 1:
+            continue
+        j, z = adj[i].popitem()
+        total += abs(z)
+        del adj[j][i]
+        if len(adj[j]) == 1:
+            pending.append(j)
+
+    seen = set()
+    for i, row in enumerate(adj):
+        if not row or i in seen:
+            continue
+        component = [i]
+        seen.add(i)
+        for v in component:
+            for u in adj[v]:
+                if u not in seen:
+                    component.append(u)
+                    seen.add(u)
+        left = [v for v in component if v < m]
+        right = [v for v in component if v >= m]
+        if len(left) > len(right):
+            left, right = right, left
+        # All signs of a component may be negated simultaneously, so fix
+        # one sign. Choose the largest-degree vertex to fix and visit the
+        # sparsest remaining rows most often in Gray-code order.
+        left.sort(key=lambda v: len(adj[v]))
+        ridx = {v: j for j, v in enumerate(right)}
+        sums = [sum(adj[v].values()) for v in right]
+        groups = [[(ridx[v], z) for v, z in adj[u].items()] for u in left[:-1]]
+        value = best = sum(abs(z) for z in sums)
+        signs = 0
+        for step in range(1, 1 << len(groups)):
+            g = (step & -step).bit_length() - 1
+            delta = 2 if signs & (1 << g) else -2
+            signs ^= 1 << g
+            for j, z in groups[g]:
+                value -= abs(sums[j])
+                sums[j] += delta * z
+                value += abs(sums[j])
+            best = max(best, value)
+        total += best
+    return total
