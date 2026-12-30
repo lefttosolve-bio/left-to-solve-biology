@@ -39,8 +39,8 @@ and `results.json` from it.
 | `tests/` | Tests of the tools, the data and the workflows (`for t in tests/test_*.py; do python3 -I $t; done; bash tests/test_biology_run.sh`). |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Lean v4.33.1 and Mathlib v4.33.1, the same pins as the mathematics checker. |
 
-The problem files carry their statements in prose and LaTeX only: **no problem has a Lean statement yet**, so
-`Statements/` is empty and no proof can be accepted until a Formalizer writes one and a maintainer reviews it. A
+The problem files carry their statements in prose and LaTeX only: **only some problems have a Lean statement yet**, in
+`Statements/`, and for the others no proof can be accepted until a Formalizer writes one and a maintainer reviews it. A
 machine can check that a statement compiles, never that it says what the problem says.
 
 ## The contribution contract
