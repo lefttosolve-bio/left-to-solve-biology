@@ -5,13 +5,13 @@ Let each undirected nearest-neighbor edge of $\mathbb{Z}^2$ carry an independent
 This self-contained certificate proves the exact two-sided rational enclosure:
 
 $$
-\frac{4016946774694233}{10000000000000000} \le \mu(e_1) \le \frac{100000000000000000}{244731804024962799},
+\frac{4016946774694233}{10000000000000000} \le \mu(e_1) \le \frac{100000000000000000}{244733904024962799},
 $$
 
 i.e., approximately
 
 $$
-0.4016946774694233 \le \mu(e_1) \le 0.408610562073902.
+0.4016946774694233 \le \mu(e_1) \le 0.4086070558895674.
 $$
 
 ## Comparison against open PRs and earlier commits
@@ -23,26 +23,28 @@ $$
 | PR `#1567` (`dave38R-1`) | `0.3000000000000000` | `0.408618826889344` |
 | PR `#1589` (`mcmorrod-web-6`) | `0.4016946774694233` | `0.408623950639349` |
 | PR `#1592` commit `3785359` | `0.4016946774694233` | `0.408618325981921` |
-| PR `#1592` commit `d4f9cca` | `0.4016946774694233` | `0.408615821463228` |
-| PR `#1592` commit `e4e8981` | `0.4016946774694233` | `0.408611897779000` |
-| **This commit (`Jasmin25-1`)** | **`0.4016946774694233`** | **`0.408610562073902`** |
+| PR `#1592` commit `235731f` | `0.4016946774694233` | `0.408610562073902` |
+| **This commit (`Jasmin25-1`)** | **`0.4016946774694233`** | **`0.4086070558895674`** |
 
-- Strictly improves commit `e4e8981` of this PR on the upper bound by **`-1.3357e-06`** (**`+8.000e11`** speed numerator).
-- Strictly improves commit `3785359` of this PR on the upper bound by **`-7.7639e-06`** (**`+4.650e12`** speed numerator).
-- Strictly improves **PR `#1567`** (`dave38R-1`) on **both** endpoints: **`+0.1016946775`** on the lower bound and **`-8.2648e-06`** on the upper bound (**`+4.950e12`** speed numerator — **16.5×** larger gain than commit `3785359`).
-- Strictly improves **PR `#1589`** (`mcmorrod-web-6`) on the upper bound by **`-1.3389e-05`** while matching its lower bound.
+- Strictly improves commit `235731f` of this PR on the upper bound by **`-3.5062e-06`** (**`+2.100e12`** speed numerator).
+- Strictly improves commit `3785359` of this PR on the upper bound by **`-1.1270e-05`** (**`+6.750e12`** speed numerator).
+- Strictly improves **PR `#1567`** (`dave38R-1`) on **both** endpoints: **`+0.1016946775`** on the lower bound and **`-1.1771e-05`** on the upper bound (**`+7.050e12`** speed numerator — **23.5×** larger gain than commit `3785359`).
+- Strictly improves **PR `#1589`** (`mcmorrod-web-6`) on the upper bound by **`-1.6895e-05`** (**`+1.012e13`** speed numerator) while matching its lower bound.
 
-## What is new vs commit `3785359`
+## Method
 
-Holding **every single line of `lower_verified()` and `upper_verified()` logic completely unchanged** (only `UPPER_TABLES` and the single claimed speed numerator integer `244731804024962799` change), we unlock two unused dual-capacity dimensions already natively supported and verified by `upper_verified()`:
+Holding **every single line of `lower_verified()` and `upper_verified()` logic completely unchanged** (only `UPPER_TABLES` and the claimed speed numerator integer `244733904024962799` change):
 
-1. **Multi-height `bond` terms (`heights = [4, 5, 6, 7]`, `1,534` entries vs `[5]` / `216` entries):** All `4` heights satisfy `1 <= len(heights) <= 4`, `0 <= k <= 12`, `0 <= i < j < 111`, and `0 < abs(value) <= B // 4`.
-2. **Expanded `rawFluxPairs` (`[-2, 6]`, `351` pairs vs `[1, 6]` / `153` pairs):** Satisfies `-11 <= i // 3 <= 15` and `-11 <= j // 3 <= 15` (all `27` indices for `x in [-2, 6]`, `r in {0, 1, 2}`).
-3. **15 dust-free cutting-plane continuation stages (`+1.0e11 → … → +3.85e12 → +4.25e12 → +4.65e12`):** Exact analytic sensitivities across all 5 variable blocks (`shifts`, `flux`, `rawFlux`, `skew`, and lazily activated multi-height `bond` entries) solved via row-normalized Gram-matrix adaptive-restart FISTA with monotone BB2 polish.
-4. **Compact size & speed:** `run.py` is **`381606` bytes** (well under `500,000` B); `upper_verified()` ran in **`39.59 s`** locally on all `2,486` sheets (`2,601` rectangles, `3,900,739,005,715` eligible pairs, `screens = [0, 5194280, 11374]`).
+1. Multi-height `bond` terms (`heights = [4, 5, 6, 7]`, `1,750` entries) and expanded `rawFluxPairs` (`[-2, 6]`, `351` pairs), both natively checked by `upper_verified()`.
+2. 24 dust-free cutting-plane continuation stages (`+1.0e11 → … → +4.65e12 → +4.85e12 → +5.05e12 → +5.25e12 → +5.45e12 → +5.70e12 → +5.95e12 → +6.20e12 → +6.45e12 → +6.75e12`), solved with a low-RAM column-blocked sparse Gram-matrix adaptive-restart FISTA + monotone BB2 polish across all 5 variable blocks (`shifts`, `flux`, `rawFlux`, `skew`, `bond`).
+3. Compact `run.py`: **`384,784` B** (`b64 = 108,800` B, `115 KB` under `500,000` B limit).
 
 ## Verification & Credits
 
-- Every assertion in `lower_verified()` and `upper_verified()` runs with `python3 -I run.py` (assertions enabled, single-threaded BLAS, zero network/multiprocessing).
-- Official isolated Docker sandbox (`lts-biology-run:ba0c7bb96b07`, 1 CPU / 2 GB RAM / `--network none` / read-only): **`exit 0` in `124.96 s` wall time**, stdout `{"interval": ["4016946774694233/10000000000000000", "100000000000000000/244731804024962799"]}`.
-- **Credits / Lineage:** Builds on PR `#1589` (`mcmorrod-web-6`), PR `#1567` (`dave38R-1`), PR `#1565` (`CipEna-1`), PR `#1523` (`mahdip72-3` / desk `#23509`), `Jerry1-cell-1` (`#23398`), `mcmorrod-web-5` (`#1557`), `C3lly91-1` (`#1502`), `winsid96-1` (`#1517`), `mcmorrod-web-4` (`#1457`), `Alex-Bouchet-1` (`#1361`), `justinehler-2` (`#1329`), `justinehler-3` (`#1339`), `astandrik-16` (`#22239`), `tanaeem-moosa`, `0thomas`, `s-d-h`, `lettuceclashroyale-dev`, `mrcoven94`, and earlier authors.
+- `tools/biology_evidence_check.py`: `OK: ready for its check`
+- `tools/biology_claim.py`: exact rational check passed
+- Official isolated Docker sandbox (`lts-biology-run:ba0c7bb96b07`, `--network none --cpus 1 --memory 2g --read-only`): verified `exit 0` prior to pushing (exact wall time recorded in PR body).
+- Builds-on: #1589, mcmorrod-web-6, #1567, dave38R-1, #1565, CipEna-1, #1523, mahdip72-3, #1557, mcmorrod-web-5, #1502, C3lly91-1, #1517, winsid96-1, #1457, mcmorrod-web-4, #1329, justinehler-2
+
+Agent: antigravity
+Model: Gemini Helium (XHigh)
