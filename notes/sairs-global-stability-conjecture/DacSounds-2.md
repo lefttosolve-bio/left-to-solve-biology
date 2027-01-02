@@ -1,6 +1,6 @@
 # A signed Lyapunov correction for the SAIRS endemic equilibrium
 
-**Research note for independent review.** This is a proposed analytic argument for [Ottaviano, Sensi and Sottile, Conjecture 15](https://arxiv.org/abs/2109.05122). The general result still needs verification in Lean. This note makes no new numerical claim and does not change the box certificate in [PR #1596](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1596).
+**Research note for independent review.** This is a proposed analytic argument for [Ottaviano, Sensi and Sottile, Conjecture 15](https://arxiv.org/abs/2109.05122). The [Lean candidate](https://github.com/DacSounds/left-to-solve-biology/tree/5b8729e5a043aa59331ee845103af487cb044451) is awaiting [independent review](https://github.com/lefttosolve-bio/left-to-solve-biology/issues/1602). This note makes no new numerical claim and does not change the box certificate in [PR #1596](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1596).
 
 The main step is in sections 4–6. It keeps a signed product of the susceptible and recovered deviations and produces a negative square in the recovered deviation. A second bound on the infected ratio is useful when both susceptible and recovered fractions are small.
 
@@ -178,7 +178,7 @@ For $`p\ge0`$ the expression is at most $`1/3`$. If $`p=-\rho<0`$ then $`u<n`$ a
 \rho\le n/(\beta L)\le(1-\xi)M/[L(\ell+a)]\le(1-\xi)/2.
 ```
 
-Thus $`Y\xi+p^2-p\le1/3+\rho/3+\rho^2\le5/9`$, enough in rows one and two. In row three $`n/(m+g)\le11/89`$, $`\sigma D\le k\ell/(k+\ell)^2`$ and $`g^2<k\ell`$. Hence $`gL/(k\ell)<1+1/\sqrt{\sigma D}<151/50`$. The first formula for $`\beta`$ gives $`\rho\le[n/(m+g)]YgL/(k\ell)<1/8`$. Now $`1/3+1/24+1/64<29/72`$ as required.
+The last inequality gives $`\xi\le1-2\rho`$. The earlier bound $`p\ge-Y`$ also gives $`0<\rho=-p\le Y\le1/3`$. Using both estimates yields $`Y\xi+p^2-p\le(1-2\rho)/3+\rho^2+\rho=1/3+\rho/3+\rho^2\le5/9`$, enough in rows one and two. In row three $`n/(m+g)\le11/89`$, $`\sigma D\le k\ell/(k+\ell)^2`$ and $`g^2<k\ell`$. Hence $`gL/(k\ell)<1+1/\sqrt{\sigma D}<151/50`$. The first formula for $`\beta`$ gives $`\rho\le[n/(m+g)]YgL/(k\ell)<1/8`$. Now $`1/3+1/24+1/64<29/72`$ as required.
 
 Define
 
@@ -273,9 +273,9 @@ Here $`h_1^2\le2(u_1^2h_1^2+\zeta^2)`$, $`\zeta h_1=\zeta u_1h_1+\zeta^2 h_1`$, 
 **Other two rows.** Let $`H_m`$ be the minimum of $`H_1`$ on the closed row, $`U_m=U/H_m`$, $`W_m=ZH_m`$. The triples $`(H_m,U_m,W_m)`$ are $`(111/89,1157/4440,3219/4450)`$ and $`(1,29/100,18/25)`$. Use the first bound in the minimum for the first three ranges below.
 
 - For $`1/3\le t<1`$, put $`y_1=\zeta/h_1`$, $`q_1=1/t`$. Then $`\mathcal Q/h_1^2\ge q_1-4/9-U_m-(q_1-Z)y_1+W_m y_1^2`$. For fixed $`y_1`$ this is affine in $`q_1`$. At $`q_1=1,3`$ direct substitution gives $`q_1-4/9-U_m-(q_1-Z)^2/(4W_m)>0`$ in both rows.
-- For $`1/4\le t\le1/3`$, we have $`\mathcal Q\ge(4/3)(1-\zeta)-1/4-(9/16)U_m-(3/4)(1-Z)\zeta+0.72\zeta^2`$. The derivative at $`\zeta=1`$ is negative, so the minimum is there. Its values are $`997/118400`$ and $`31/320`$.
+- For $`1/4\le t\le1/3`$, we have $`\mathcal Q\ge(4/3)(1-\zeta)-1/4-(9/16)U_m-(3/4)(1-Z)\zeta+0.72\zeta^2`$. The second derivative in $`\zeta`$ is $`1.44>0`$, so the first derivative is increasing. It is still negative at $`\zeta=1`$, where the minimum is attained. Its values are $`997/118400`$ and $`31/320`$.
 - For $`t\le1/4`$ and $`\zeta\le0.72`$, completing a square gives $`\mathcal Q/h_1^2\ge0.28/t-1/(1+\sqrt t)^2-U_m-(1-Z)^2/(4W_m)>0`$. The difference of the first two terms decreases to $`28/25-4/9`$ on this range.
-- For $`t\le1/4`$ and $`\zeta\ge0.72`$, use the second bound. Since $`Z\zeta^2\ge0.58(0.72)^2>0.28\ge u_1h_1`$, we have $`\mathcal Q\ge u_1h_1^2/t-th_1-U_mh_1^2-(1-Z)\zeta h_1+H_m(Z\zeta^2-u_1h_1)`$. Its derivative in $`\zeta`$ at one is at most $`-(3-H_m+1-Z)3/4+2W_m<0`$. The minimum is thus at one. There the expression is $`(1-U_m)t^2+(2U_m-Z)t+W_m-1+Z-U_m`$, strictly positive since $`4(1-U_m)(W_m-1+Z-U_m)>(2U_m-Z)^2`$ in each row.
+- For $`t\le1/4`$ and $`\zeta\ge0.72`$, use the second bound. Since $`Z\zeta^2\ge0.58(0.72)^2>0.28\ge u_1h_1`$, we have $`\mathcal Q\ge u_1h_1^2/t-th_1-U_mh_1^2-(1-Z)\zeta h_1+H_m(Z\zeta^2-u_1h_1)`$. Since $`u_1=1-\zeta`$, the lower bound is a convex quadratic in $`\zeta`$ with second derivative $`2H_m Z=2W_m>0`$. Its first derivative at one is at most $`-(3-H_m+1-Z)3/4+2W_m<0`$. The minimum is thus at one. There the expression is $`(1-U_m)t^2+(2U_m-Z)t+W_m-1+Z-U_m`$, strictly positive since $`4(1-U_m)(W_m-1+Z-U_m)>(2U_m-Z)^2`$ in each row.
 
 ## 7. Conclusion and review questions
 
