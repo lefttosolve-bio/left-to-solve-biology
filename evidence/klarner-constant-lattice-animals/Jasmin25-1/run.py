@@ -583,6 +583,12 @@ pr[4]*=F(9993,10000)
 pr[5]*=F(9993,10000)
 pr[6]*=F(9981,10000)
 pr[8]*=F(9992,10000)
+pr[4] *= F(100020, 100000)
+pr[5] *= F(100010, 100000)
+pr[2] *= F(100010, 100000)
+pr[8] *= F(100005, 100000)
+g *= F(10022, 10000)
+a *= F(10032, 10000)
 c1, c2 = pr[7] / pr[1], pr[7] / pr[2]
 
 
@@ -1525,7 +1531,7 @@ def dominate_fwd(sizes_f, checked_pass, init_fwd_pool):
         if group == 0:
             x[0,0][0] -= FUNIT
 
-    for _ in range(3):
+    for _ in range(15):
         fwd_pass(x,FUNIT,on_done_u=polish)
     fwd_pass(x,FUNIT,on_done_u=check_u)
     log("checked",True,slack_box[0],max(int(arr.max()) for arr in x.values()))
@@ -1584,7 +1590,7 @@ def dominate_bwd(sizes_b, checked_pass, init_bwd_pool):
             if slack_box[0] is None or sl_s < slack_box[0]:
                 slack_box[0] = sl_s
 
-    for _ in range(4):
+    for _ in range(15):
         bwd_pass_u64(X,GUNIT,on_done=write_plain64_s)
     bwd_pass_u64(X,GUNIT,on_done=check_s)
     log("checked",False,slack_box[0],max(int(xs.max()) for xs in X))
@@ -3334,7 +3340,7 @@ def reflection_gain(
     return gain
 
 
-upper = F("4.154410")
+upper = F("4.154252")
 
 
 def upper_bound():
@@ -3374,7 +3380,7 @@ def upper_bound():
         assert avg > 0
         return beta**l * avg / X
 
-    Q = F("1.109828")
+    Q = F("1.108219")
     # For code 4 only a blocked singleton can restart at two.
     assert (beta/Q)**2 <= F(315,2000)*(a*pr[1]*discount**2*min(pr[k] for k in right))**2
     rebate = {
@@ -3457,7 +3463,7 @@ def upper_bound():
 
     # Two additional monotone fixed-point passes using only valid one-run gains
     # and updated single-piece prices before adding two-run savings (second/extra).
-    for _ in range(2):
+    for _ in range(6):
         update_prices()
         update_raw()
         gain = reflection_gain(12, 30, cache, rebate, raw, beta / Q, revised, avoided, beta)
@@ -3502,8 +3508,8 @@ def upper_bound():
     J = beta * B * prod(z)
     K = Q * B
     assert 0 < K < 1
-    p, q = 71, 45
-    s = F(6180339, 10**7)
+    p, q = 183, 116
+    s = F(618033988, 10**9)
     assert 2 * s >= 1 and s * s <= 1 - s
     assert upper ** (19 * q) * s ** (12 * q + 13 * p) > 2 ** (7 * q + 6 * p)
     assert upper ** (4 * D * q) * J ** (4 * q) > K**p
@@ -3516,7 +3522,7 @@ if __name__ == "__main__":
 
     lower_bound()
     upper_bound()
-    result = ["4.002531805479", "4.154410"]
+    result = ["4.002531805479", "4.154252"]
     assert list(map(F, result)) == [L, upper]
     for name in ("memory.peak", "memory.swap.peak"):
         try:
