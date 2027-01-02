@@ -1,0 +1,18 @@
+{
+  "id": "relaxed-agreement-forest-two-block-complexity",
+  "title": "Is the two-block relaxed agreement forest problem NP-complete?",
+  "plain_statement": "Given two evolutionary trees for the same species, can we efficiently decide whether the species split into two groups so that the trees agree within each group?",
+  "statement": "The input is two unrooted binary phylogenetic trees $T_1,T_2$ with the same leaf-label set $X$. For each nonempty $S\\subseteq X$, define $T_i|_S$ by taking the minimal subtree spanning $S$ and suppressing degree-two vertices. A relaxed agreement forest is a partition of $X$ into nonempty blocks $S$ for which $T_1|_S$ and $T_2|_S$ are isomorphic by a map preserving the labels. The subtrees spanning different blocks are allowed to overlap. Decide the complexity of testing whether a relaxed agreement forest with at most two blocks exists. Give a deterministic polynomial-time algorithm or prove NP-completeness under polynomial-time many-one reductions.",
+  "why_open": "Ardévol Martínez et al. prove NP-hardness when the block bound is part of the input and give polynomial-time tests for each fixed bound when one tree is a caterpillar. Section 7 of the 2026 journal version explicitly asks about the two-block case for general trees. Equivalently, form a 4-uniform hypergraph on the taxa with an edge for every quartet on which the induced trees disagree. A two-block forest exists exactly when the hypergraph has a two-coloring with no monochromatic edge. The complexity question concerns hypergraphs realized by pairs of trees.",
+  "references": [
+    "https://doi.org/10.7155/jgaa.v30i1.2962"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics",
+    "Bioinformatics Algorithms"
+  ],
+  "verify": "lean",
+  "verify_note": "Use a finite encoding of the two trees and the label-preserving restriction predicate. Prove algorithm correctness and a polynomial running-time bound, or prove membership in NP and verify a polynomial-time reduction that outputs valid input trees. Quartet comparison provides a polynomial-time check of a proposed partition.",
+  "proposer": "Nick-Maro"
+}

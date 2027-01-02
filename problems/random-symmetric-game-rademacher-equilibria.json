@@ -1,0 +1,19 @@
+{
+  "id": "random-symmetric-game-rademacher-equilibria",
+  "title": "Do random signs give the Gaussian equilibrium asymptotic in symmetric evolutionary games?",
+  "plain_statement": "Give each group composition an independent random sign for the payoff advantage of one strategy. Does the average number of internal equilibria grow at the same rate as with Gaussian payoff differences?",
+  "statement": "Consider a symmetric two-strategy game with $m$ co-players, in which the payoff difference between the two focal strategies when $k$ co-players use the first strategy is an independent random sign $\\xi_k$, with each sign equally likely. The interior replicator equilibria are the distinct $y\\in(0,1)$ at which $\\sum_{k=0}^m\\binom{m}{k}\\xi_k y^k(1-y)^{m-k}=0$. Equivalently, let $N_m$ be the number of distinct positive real roots of $P_m(t)=\\sum_{k=0}^m\\binom{m}{k}\\xi_k t^k$. Prove or refute $\\lim_{m\\to\\infty}\\mathbb E[N_m]/\\sqrt{m}=1/\\sqrt{2}$.",
+  "why_open": "Can, Duong, and Pham proved the stated asymptotic for Gaussian coefficients. Duong and Han report Rademacher simulations and conjecture universality for the symmetric-game model; their rigorous universality theorem concerns the asymmetric model, whose Gaussian polynomial has square roots of binomial coefficients. The sign model isolates a concrete discrete case of the symmetric-game question.",
+  "references": [
+    "https://arxiv.org/abs/2010.14198",
+    "https://arxiv.org/abs/2304.13831",
+    "https://doi.org/10.1209/0295-5075/ada0d8"
+  ],
+  "fields": [
+    "Evolutionary Game Theory",
+    "Probability"
+  ],
+  "verify": "lean",
+  "verify_note": "Express the expectation as the average of the number of distinct positive roots over the finite set of sign vectors. Prove the normalized limit or a contradictory asymptotic bound. The Gaussian formula alone does not establish a limit for the discrete sign law.",
+  "proposer": "Nick-Maro"
+}

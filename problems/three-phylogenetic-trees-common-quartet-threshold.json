@@ -1,0 +1,19 @@
+{
+  "id": "three-phylogenetic-trees-common-quartet-threshold",
+  "title": "How many taxa force a common quartet in three phylogenetic trees?",
+  "plain_statement": "Find the smallest number of species for which any three evolutionary trees on those species must agree on how some four species are related.",
+  "statement": "An unrooted binary phylogenetic tree on $[n]=\\{1,\\ldots,n\\}$ is a finite tree with leaves bijectively labeled by $[n]$ and every internal vertex of degree three. Its restriction to four distinct labels is the minimal subtree spanning them, with vertices of degree two suppressed. The restriction has one internal edge, which splits the four labels into two unordered pairs. Let $h(3)$ be the least $n\\ge4$ such that every triple of unrooted binary phylogenetic trees on $[n]$ has a four-element subset on which all three induced splits coincide. Determine $h(3)$. A strict improvement to either of the bounds $11\\le h(3)\\le14$ also counts as progress.",
+  "why_open": "Snir and Yuster construct three trees on 10 taxa without a common quartet (Figure 4), giving the lower bound 11. Their simultaneous separation theorem ensures that three trees on 14 taxa admit an edge in each tree separating the same two disjoint pairs, giving the upper bound 14. Currie et al. study general bounds for arbitrary numbers of trees. Their bound for the three-tree case does not determine the exact threshold.",
+  "references": [
+    "https://doi.org/10.1016/j.dam.2026.02.042",
+    "https://arxiv.org/html/2602.23096",
+    "https://arxiv.org/abs/2607.12778"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Formalize the common-quartet predicate via restrictions or an edge in each tree separating the same two pairs. For an exact value m, prove the property for every triple on m taxa and give an explicit triple on m-1 taxa with no common quartet. Restricting trees to fewer labels shows monotonicity of the property in n. For a finite search, prove coverage up to relabeling and check any counterexample by enumerating the four-element subsets.",
+  "proposer": "Nick-Maro"
+}

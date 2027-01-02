@@ -1,0 +1,18 @@
+{
+  "id": "phylogenetic-network-level-minimization-treewidth",
+  "title": "Is phylogenetic Level Decision fixed-parameter tractable in input treewidth?",
+  "plain_statement": "Can networks with structurally simple underlying graphs be efficiently simplified so that no region contains too many merging points?",
+  "statement": "Let $N$ be a rooted binary phylogenetic network, a finite simple directed acyclic graph with one root of indegree zero and outdegree one or two, distinct labeled leaves of degrees $(1,0)$, and other vertices of degrees $(1,2)$ or $(2,1)$, with indegree listed first. A support network is a spanning subgraph with the same root and the same labeled leaves and with internal degree pairs $(1,1)$, $(1,2)$ or $(2,1)$. The level of a support network is the maximum number of vertices of degrees $(2,1)$ in any block of its underlying undirected graph, where a block is a maximal connected subgraph without a cut vertex. Given $N$ and an integer $k\\ge0$, determine whether deciding if some support network has level at most $k$ is fixed-parameter tractable when the sole parameter is the treewidth $w$ of the underlying undirected graph of $N$. An algorithm must run in $f(w)L^c$ time for the input encoding length $L$, a computable $f$, and a constant $c$ independent of $w$ and $k$. A parameterized hardness reduction also counts as progress.",
+  "why_open": "Suzuki (November 2026) proves NP-completeness for every fixed positive target level, even for binary input networks. Section 7 proposes the treewidth of the input network as a parameter because hardness for the target level does not settle this case. Here the target level is part of the input.",
+  "references": [
+    "https://doi.org/10.1007/s11538-026-01789-y"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics",
+    "Bioinformatics Algorithms"
+  ],
+  "verify": "lean",
+  "verify_note": "Use the support predicate on a fixed vertex set with a chosen arc subset. Count reticulations by their degrees after choosing arcs. Formalize algorithm correctness and the parameterized time bound in a finite model of computation, or verify a parameterized reduction from an established hardness problem with an explicit treewidth bound.",
+  "proposer": "Nick-Maro"
+}

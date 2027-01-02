@@ -1,0 +1,20 @@
+{
+  "id": "planar-ricker-local-implies-global-stability",
+  "title": "Does local coexistence stability imply global attraction in the planar Ricker map?",
+  "plain_statement": "In a model of two populations that reproduce in discrete generations, suppose the coexistence equilibrium attracts nearby populations. Must every starting point with both populations present approach that same equilibrium?",
+  "statement": "For $r,s,\\alpha,\\beta>0$ define $F(x,y)=(x\\exp(r-x-\\alpha y),y\\exp(s-y-\\beta x))$ on the positive quadrant. Suppose $F$ has a unique positive fixed point $(p,q)$, equivalently $p+\\alpha q=r$ and $\\beta p+q=s$ with $p,q>0$ and $1-\\alpha\\beta\\ne0$. Prove or disprove that if $(p,q)$ is locally asymptotically stable, every orbit $F^n(x,y)$ with $x,y>0$ converges to $(p,q)$. The hyperbolic case where both eigenvalues of $DF(p,q)$ have modulus strictly less than one is an explicit intermediate target.",
+  "why_open": "Balreira, Elaydi and Luís established the implication under geometric and analytic assumptions. Baigent et al. (2023) obtained global attraction under local stability for both growth parameters strictly between zero and two. Naderi Yeganeh and Baigent (2026) extended the verified parameter region outside that square via forward-invariant sets and a Lyapunov function, while leaving the unrestricted implication open.",
+  "references": [
+    "https://doi.org/10.3934/dcdsb.2014.19.323",
+    "https://doi.org/10.1080/10236198.2023.2222855",
+    "https://doi.org/10.1080/10236198.2026.2636481"
+  ],
+  "fields": [
+    "Population Dynamics",
+    "Dynamical Systems",
+    "Ecology"
+  ],
+  "verify": "lean",
+  "verify_note": "Define the map on pairs of reals and its natural-number iterates. Formalize local stability and local attraction, or use strict eigenvalue bounds for the hyperbolic subproblem. Prove convergence for all positive initial pairs, or exhibit admissible parameters and a rigorously verified positive orbit that fails to converge, for example a distinct cycle.",
+  "proposer": "Nick-Maro"
+}

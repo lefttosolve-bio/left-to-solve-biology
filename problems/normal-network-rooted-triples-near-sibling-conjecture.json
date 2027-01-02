@@ -1,0 +1,17 @@
+{
+  "id": "normal-network-rooted-triples-near-sibling-conjecture",
+  "title": "Do rooted triples encode normal networks without near-sibling reticulations?",
+  "plain_statement": "Can a branching network be recovered from all the three-species trees it contains if no two merging points occur in a certain neighboring arrangement?",
+  "statement": "A rooted binary phylogenetic network on a finite label set $X$ is a finite simple directed acyclic graph with one root of degrees $(0,2)$, one leaf of degrees $(1,0)$ for each label, and other vertices of degrees $(1,2)$ (tree vertices) or $(2,1)$ (reticulations). Degree pairs list indegree first. It is normal if each nonleaf has a child that is not a reticulation and no arc entering a reticulation has an alternative directed path with the same endpoints. Reticulations $u,v$ are near siblings if a tree vertex has children $v$ and a tree vertex that is a parent of $u$. Let $R(N)$ be the set of labeled rooted binary trees on three distinct leaves that embed in $N$ as directed subdivisions. Prove or refute that if two normal networks on the same $X$ both have no near-sibling reticulations and have equal sets $R$, then they are isomorphic by a label-preserving directed graph isomorphism.",
+  "why_open": "Conjecture 1.4 of the November 2026 Journal of Mathematical Biology paper asks exactly this. Theorem 1.3 proves the result with a further exclusion of near-stack reticulations, where the sole child of one reticulation is a tree vertex that parents another reticulation. The paper exhibits ambiguity when near siblings are permitted, leaving the near-stack case within the near-sibling-free class unresolved.",
+  "references": [
+    "https://doi.org/10.1007/s00285-026-02483-2"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Specify a subdivision embedding by distinct images for the triple's vertices and internally vertex-disjoint directed paths for its arcs, with the path interiors disjoint from all vertex images. A counterexample must verify normality and absence of near siblings in both networks, equality of all displayed rooted triples, and nonisomorphism.",
+  "proposer": "Nick-Maro"
+}

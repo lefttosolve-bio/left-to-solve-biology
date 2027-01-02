@@ -1,0 +1,19 @@
+{
+  "id": "steiner-triple-neural-code-universal-dimension",
+  "title": "What is the smallest universal open embedding dimension for Steiner triple neural codes?",
+  "plain_statement": "A Steiner triple system specifies which triples of model neurons can be active together. What is the smallest dimension in which every such activity code can be represented by open convex receptive fields?",
+  "statement": "A Steiner triple system on $[n]$, with $n\\ge3$, is a family $\\mathcal B$ of three-element subsets in which each unordered pair of labels occurs in exactly one block. Its neural code $\\mathcal C(\\mathcal B)$ consists of the blocks, all singleton subsets, and the empty set. A realization in dimension $d$ is a family of convex open sets $U_1,\\ldots,U_n\\subseteq\\mathbb R^d$ whose set of membership patterns $\\{\\{i:x\\in U_i\\}:x\\in\\mathbb R^d\\}$ equals $\\mathcal C(\\mathcal B)$. Let $D$ be the least nonnegative integer $d$ that works for every Steiner triple system of every finite size, or infinity if none exists. Determine $D$. Partial progress includes a finite system with no realization in dimension four or a universal construction in dimension at most 22.",
+  "why_open": "Jeffs, Siegel, Staudinger, and Wang proved that the Fano plane code needs at least four dimensions and conjectured that the dimensions of Steiner triple codes are unbounded. In September 2026, Yoo reported an explicit four-dimensional realization of the Fano code and, in a separate preprint, a universal construction in dimension 23. The latter preprint would disprove unboundedness and leaves the optimal dimension between 4 and 23. Its universal bound has not been independently formalized.",
+  "references": [
+    "https://doi.org/10.2140/involve.2026.19.405",
+    "https://zenodo.org/records/22329171",
+    "https://zenodo.org/records/22728409"
+  ],
+  "fields": [
+    "Neuroscience",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Define the finite block system and its exact membership code. Prove a universal upper bound with open convex subsets of a finite-dimensional real vector space, or prove that a specified finite system cannot be realized in the stated dimension. A realization must witness every block, every singleton, and the empty pattern, and exclude all other membership patterns.",
+  "proposer": "Nick-Maro"
+}

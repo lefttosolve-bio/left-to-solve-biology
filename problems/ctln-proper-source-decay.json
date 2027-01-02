@@ -1,0 +1,20 @@
+{
+  "id": "ctln-proper-source-decay",
+  "title": "Must a proper source in a combinatorial threshold-linear network fall silent?",
+  "plain_statement": "In a model of recurrent neural activity, take a node with no incoming graph edges and at least one outgoing edge. Must its activity tend to zero from every initial state?",
+  "statement": "Let $G$ be a finite loopless directed graph on $[n]$. A proper source is a vertex $s$ with no incoming edge and at least one outgoing edge. Take parameters $\\theta>0$, $\\delta>0$ and $0<\\varepsilon<\\delta/(1+\\delta)$. Define $W_{ii}=0$ and, for $i\\ne j$, set $W_{ij}=-1+\\varepsilon$ if $j\\to i$ is an edge of $G$ and $W_{ij}=-1-\\delta$ otherwise. Consider the combinatorial threshold-linear network $\\dot x_i=-x_i+\\max(0,\\theta+\\sum_{j=1}^n W_{ij}x_j)$ on the nonnegative orthant. Prove that for every such graph, legal parameter triple and initial state $x(0)\\ge0$, the solution satisfies $\\lim_{t\\to\\infty}x_s(t)=0$ for every proper source $s$, or give a rigorous counterexample.",
+  "why_open": "Curto and Morrison pose this as Open Question 13 in Section 7.1 of their extended survey. Their sources rule excludes a proper source from every equilibrium support, and they report numerical decay along trajectories. Lienkaemper's thesis gives partial dynamical results, including convergence for directed acyclic graphs. Curto's later graphical domination theorems identify fixed points of reduced networks but do not show proper-source decay along general trajectories, which may have nonstationary limit sets.",
+  "references": [
+    "https://arxiv.org/abs/2301.12638",
+    "https://arxiv.org/abs/2209.07583",
+    "https://arxiv.org/abs/2510.05098"
+  ],
+  "fields": [
+    "Neuroscience",
+    "Dynamical Systems",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Formalize the graph predicate and the ODE on finite real vectors. Prove convergence at each proper source for all forward solutions from nonnegative initial data, or exhibit a graph, legal parameters and a forward solution with a strictly positive limit superior at a proper source. Establishing only that all equilibria vanish at the source leaves the trajectory claim open.",
+  "proposer": "Nick-Maro"
+}

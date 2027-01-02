@@ -1,0 +1,18 @@
+{
+  "id": "phylogenetic-three-tree-simultaneous-separation",
+  "title": "What fraction of labels can three bounded-degree trees always separate?",
+  "plain_statement": "Given three trees on the same labels, cut one edge per tree and look for the same two groups on opposite sides in every tree. Find how large the smaller group can always be made.",
+  "statement": "Fix a maximum degree $r\\ge4$. Each of three finite unrooted trees has $n$ distinct vertices bijectively labeled by $[n]$, and may have other unlabeled vertices. For a triple of such trees, let its separation number be the largest $s$ for which there are disjoint label sets $A,B\\subseteq[n]$ with $|A|,|B|\\ge s$ such that in each tree a single edge deletion puts every label in $A$ in one component and every label in $B$ in the other. The edge and the choice of sides can vary by tree. Let $F_r(n)$ be the minimum separation number over all triples of maximum degree at most $r$. Prove or disprove Snir and Yuster's conjecture $\\lim_{n\\to\\infty}F_r(n)/n=(r-1)/r^3$ for all $r\\ge4$. Establishing the limit value at a single new degree, starting with $r=4$, counts as progress.",
+  "why_open": "Snir and Yuster prove existence of the normalized limit and an upper bound of $(r-1)/r^3$ for three trees. They match it at degree three, where their related result for leaf-labeled binary phylogenetic trees yields a sharp asymptotic guarantee of two simultaneously separated taxa sets of size about $2n/27$. The general bounded-degree equality is their Conjecture 1.2.",
+  "references": [
+    "https://doi.org/10.1016/j.dam.2026.02.042",
+    "https://arxiv.org/abs/2602.23096"
+  ],
+  "fields": [
+    "Phylogenetics",
+    "Combinatorics"
+  ],
+  "verify": "lean",
+  "verify_note": "Model edge deletion by connected components of a finite tree and use the same label sets in the three component predicates. For a proof of equality, formalize the limit or its equivalent upper and lower bounds with an arbitrary positive error for all sufficiently large n. For a degree-specific result, choose a fixed degree of at least four. Labels may occur at internal vertices.",
+  "proposer": "Nick-Maro"
+}

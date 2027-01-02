@@ -1,0 +1,20 @@
+{
+  "id": "lotka-volterra-wave-speed-diffusion-monotonicity",
+  "title": "Does the front speed decrease with relative diffusion in bistable Lotka–Volterra competition?",
+  "plain_statement": "Two competing populations occupy opposite sides of a moving front. If one population spreads faster, must the front's speed shift in that population's favor?",
+  "statement": "Fix $r>0$ and $k_1,k_2>1$. For each relative diffusion coefficient $d>0$, denote by $c(d)$ the unique speed for which there are twice continuously differentiable profiles $U,V:\\mathbb R\\to(0,1)$ solving $U''+c(d)U'+U(1-U-k_1V)=0$ and $dV''+c(d)V'+rV(1-V-k_2U)=0$ on $\\mathbb R$. Require $U'<0$, $V'>0$, with $(U,V)\\to(1,0)$ at $-\\infty$ and $(U,V)\\to(0,1)$ at $+\\infty$. This is the bistable front in the coordinate $x-c(d)t$, so a negative speed favors the second population. Prove or disprove that $c$ is strictly decreasing on $(0,\\infty)$ for every fixed $(r,k_1,k_2)$.",
+  "why_open": "Alzahrani, Davidson and Dodds (2012) studied reversal of these fronts and conjectured monotonicity in the relative motility, with the opposite speed convention. Ma, Xiao and Zhou (2026) determine the sign via a zero-speed threshold and distinguish that classification from monotonicity of the speed itself in Remark 5.6. Kenne (August 2026, Theorem 1.1) proves a strictly negative derivative in explicit regions, including every standing front, but does not establish the unrestricted conjecture.",
+  "references": [
+    "https://doi.org/10.1007/s00285-011-0490-9",
+    "https://arxiv.org/abs/2608.20795",
+    "https://arxiv.org/abs/2608.27431"
+  ],
+  "fields": [
+    "Ecology",
+    "Population Dynamics",
+    "Dynamical Systems"
+  ],
+  "verify": "lean",
+  "verify_note": "Use the traveling-profile ODEs, derivative signs, and end limits to define admissible fronts. Prove the speed ordering for every pair of admissible fronts at ordered diffusion values and the same reaction parameters, or verify a counterexample at two diffusion values. The conditional ordering formulation works directly with profiles and avoids assuming a choice of normalization.",
+  "proposer": "Nick-Maro"
+}
