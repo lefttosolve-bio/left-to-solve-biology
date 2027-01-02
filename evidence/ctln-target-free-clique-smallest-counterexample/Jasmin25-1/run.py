@@ -4,19 +4,21 @@ counterexample size around the standard parameters (eps, delta) = (1/4, 1/2).
 
 Theorem certified by this script:
   Let s = 1/eps - 1 and t = 1 + delta/eps, so (eps, delta) = (1/4, 1/2) is
-  (s, t) = (3, 3), and let B_rho = [3 - rho, 3 + rho]^2 with rho = 1/448 (matching PR #124's existence square; 36x wider radius and 1,338x larger area than PR #266's 1/16384).
+  (s, t) = (3, 3), and let B_rho = [3 - rho, 3 + rho]^2 with rho = 173/20000
+  (matching PR #253's existence square; 3.875x wider radius / 15.0x larger area
+  than PR #1570's 1/448, and 141.7x wider radius / 20,085x larger area than
+  PR #266's 1/16384).
   Every (s, t) in B_rho lies strictly inside the legal CTLN parameter range
   delta > 0, 0 < eps < delta/(1 + delta).
   1. Positive control (n = 9): The 9-neuron non-clique digraph with missing-arc
      row masks (160, 24, 290, 128, 320, 130, 10, 272, 10) has a strictly positive,
      Hurwitz-stable full-support fixed point at EVERY (s, t) in B_rho (certified
-     in fact on the larger square |s - 3|, |t - 3| <= 1/448 via exact rational
-     Bernstein polynomials).
+     via exact rational Bernstein polynomials).
   2. Uniform exclusion (2 <= n <= 8): NO loopless non-clique digraph on
      2 <= n <= 8 vertices has a strictly positive, Hurwitz-stable full-support
      fixed point at ANY (s, t) in B_rho.
   Consequently, n_min(eps, delta) = 9 uniformly everywhere on the 2D closed
-  square |s - 3| <= 1/448, |t - 3| <= 1/448 (and in particular at (1/4, 1/2)).
+  square |s - 3| <= 173/20000, |t - 3| <= 173/20000 (and in particular at (1/4, 1/2)).
 
 Soundness:
   - Every pruning step is mathematically sound. Floating-point arithmetic is used
@@ -47,8 +49,8 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np
 
-RHO = F(1, 448)
-WITNESS_RHO = F(1, 448)
+RHO = F(173, 20000)
+WITNESS_RHO = F(173, 20000)
 RUMP_SCALE = 1024
 POP8 = [bin(i).count("1") for i in range(256)]
 POP8_ARR = np.array(POP8, dtype=np.uint8)
@@ -392,99 +394,126 @@ def batch_certify_hurwitz_neg_int(c_int, c_rad_num, n, S=RUMP_SCALE):
     return certified
 
 
-def batch_certify_eq_nonpos_int(packed, n, rho):
-    """Exact-int64 Krawczyk certificate that for EVERY t in [3 - rho, 3 + rho],
-    the equilibrium y(t) = (I + t N)^{-1} 1 exists and has at least one strictly
-    negative coordinate y(t)_i < 0 (hence NO positive full-support fixed point on B_rho).
+def _eq_nonpos_interval(N_int, t_lo, t_hi, n, depth=0, max_depth=3):
+    """Exact int64 Krawczyk proof that min_i ((I + t*N)^{-1} 1)_i < 0 for ALL t in [t_lo, t_hi].
 
-    Proof (100% exact integer arithmetic, overflow-guarded):
-      Let Q = rho.denominator (= 16384), M = 2^16, A0 = I + 3*N.
-      For any integer matrix Y with |Y| <= 2^18, set y0_M = Y @ 1 (exact int64),
-      E = |M*I - Y @ A0|, P = |Y| @ N, H = Q*E + P.
-      For every |dt| <= 1/Q, |I - (1/M)*Y*(A0 + dt*N)| <= H / (Q*M).
-      If alpha_num = max_i sum_j H_ij < Q*M, then I + t*N is nonsingular for all
-      t in [3 - 1/Q, 3 + 1/Q] and M*||y(t) - y0||_inf <= max_r (H |y0_M|)_r / (Q*M - alpha_num).
-      Hence if min_i y0_M[i] < 0 and (Q*M - alpha_num) * (-min_i y0_M[i]) > max_r (H |y0_M|)_r,
-      then min_i y(t)_i < 0 for EVERY t in [3 - 1/Q, 3 + 1/Q].
+    Exact algebra (zero floating-point in bounds, strict overflow guards):
+      Write t_mid = p_m / q_t, t_rad = p_r / q_t with common integer denominator q_t.
+      Set A_m = q_t * I + p_m * N, so q_t * (I + t*N) = A_m + delta * N with |delta| <= p_r.
+      Given integer matrix Y (|Y| <= 2^18) and scalar integer Mg (1 <= Mg <= 2^20):
+        qM = q_t * Mg,  E = |qM * I - Y @ A_m|,  P = |Y| @ N,  H = E + p_r * P.
+      Then |I - (1/Mg) * Y * (I + t*N)| <= H / qM entrywise for all t in [t_lo, t_hi].
+      If alpha = max_i sum_j H_ij < qM, then I + t*N is nonsingular everywhere on [t_lo, t_hi]
+      and Mg * ||y(t) - y0||_inf <= max_r (H @ |y0_M|)_r / (qM - alpha), where y0_M = Y @ 1.
+      Thus min_i y0_M[i] < 0 and (qM - alpha) * (-min_i y0_M[i]) > max_r (H @ |y0_M|)_r
+      certifies y(t) has a strictly negative coordinate for ALL t in [t_lo, t_hi].
     """
-    B = len(packed)
-    certified = np.zeros(B, dtype=bool)
+    B = len(N_int)
+    cert = np.zeros(B, dtype=bool)
     if B == 0:
-        return certified
-    P_num, Q = rho.numerator, rho.denominator
-    assert 0 < P_num <= 1024 and 0 < Q <= (1 << 16)
-    M = 1 << 16
-    QM = Q * M
+        return cert
+    t_mid = (t_lo + t_hi) / 2
+    t_rad = (t_hi - t_lo) / 2
+    q_t = math.lcm(t_mid.denominator, t_rad.denominator)
+    p_m = int(t_mid * q_t)
+    p_r = int(t_rad * q_t)
+    if q_t < (1 << 20) and p_m < (1 << 22) and p_r < (1 << 16):
+        eye = np.eye(n, dtype=np.int64)
+        A_f = eye[None, :, :] + float(t_mid) * N_int
+        try:
+            Yf = np.linalg.inv(A_f)
+            cand = np.arange(B, dtype=np.int64)
+        except np.linalg.LinAlgError:
+            cl = []
+            Yl = []
+            for ii in range(B):
+                try:
+                    Yl.append(np.linalg.inv(A_f[ii]))
+                    cl.append(ii)
+                except np.linalg.LinAlgError:
+                    pass
+            if not cl:
+                return cert
+            cand = np.array(cl, np.int64)
+            Yf = np.stack(Yl, axis=0)
+        y0_f = np.sum(Yf, axis=2)
+        neg = np.min(y0_f, axis=1) < -1e-7
+        if neg.any():
+            c1 = cand[neg]
+            Yf1 = Yf[neg]
+            N1 = N_int[c1]
+            rmax = np.max(np.abs(Yf1), axis=(1, 2))
+            with np.errstate(divide="ignore"):
+                shifts = np.clip(
+                    np.floor(17.0 - np.log2(np.maximum(rmax, 1e-30))).astype(np.int64), 0, 20
+                )
+            Mg = (1 << shifts).astype(np.int64)
+            Y2 = np.rint(Yf1 * Mg[:, None, None].astype(np.float64)).astype(np.int64)
+            okY = (np.max(np.abs(Y2), axis=(1, 2)) <= (1 << 18)) & (Mg <= (1 << 20))
+            if okY.any():
+                c3 = c1[okY]
+                Y3 = Y2[okY]
+                Mg3 = Mg[okY]
+                N3 = N1[okY]
+                # Entries of Am3 <= q_t + p_m < 2^23, |Y3| <= 2^18 => |YA3| <= 8*2^41 = 2^44 << 2^63
+                Am3 = q_t * eye[None, :, :] + p_m * N3
+                YA3 = np.einsum("bik,bkj->bij", Y3, Am3)
+                qM3 = q_t * Mg3  # <= 2^40
+                E3 = np.abs(qM3[:, None, None] * eye[None, :, :] - YA3)
+                P3 = np.einsum("bik,bkj->bij", np.abs(Y3), N3)  # <= 8*2^18 = 2^21
+                ok_h = (np.max(E3, axis=(1, 2)) < (1 << 34)) & (np.max(P3, axis=(1, 2)) < (1 << 22))
+                if ok_h.any():
+                    c4 = c3[ok_h]
+                    Y4 = Y3[ok_h]
+                    qM4 = qM3[ok_h]
+                    E4 = E3[ok_h]
+                    P4 = P3[ok_h]
+                    # p_r < 2^16, P4 < 2^22 => p_r * P4 < 2^38; guard H4 < 2^36
+                    H4 = E4 + p_r * P4
+                    ok_e = np.max(H4, axis=(1, 2)) < (1 << 36)
+                    if ok_e.any():
+                        c5 = c4[ok_e]
+                        Y5 = Y4[ok_e]
+                        qM5 = qM4[ok_e]
+                        H5 = H4[ok_e]
+                        alpha = np.max(np.sum(H5, axis=2), axis=1)  # < 2^39
+                        y0_M = np.sum(Y5, axis=2)  # |y0_M| <= 2^21
+                        min_y0 = np.min(y0_M, axis=1)
+                        # H5 < 2^36, |y0_M| <= 2^21, n <= 8 => err_num < 2^60 << 2^63
+                        # (qM5 - alpha) * (-min_y0) < 2^40 * 2^21 = 2^61 << 2^63
+                        err_num = np.max(np.einsum("bij,bj->bi", H5, np.abs(y0_M)), axis=1)
+                        ok5 = (alpha < qM5) & (min_y0 < 0) & ((qM5 - alpha) * (-min_y0) > err_num)
+                        cert[c5[ok5]] = True
+    if depth < max_depth and (~cert).any():
+        rem_pos = np.nonzero(~cert)[0]
+        if depth == 0:
+            eye = np.eye(n, dtype=np.int64)
+            N_r = N_int[rem_pos]
+            maybe = np.zeros(len(rem_pos), dtype=bool)
+            for tv in (float(t_lo), float(t_hi), float(t_mid)):
+                try:
+                    ys = np.sum(np.linalg.inv(eye[None, :, :] + tv * N_r), axis=2)
+                    maybe |= np.min(ys, axis=1) < -1e-6
+                except np.linalg.LinAlgError:
+                    maybe[:] = True
+                    break
+            rem_pos = rem_pos[maybe]
+        if len(rem_pos) > 0:
+            ok_l = _eq_nonpos_interval(N_int[rem_pos], t_lo, t_mid, n, depth + 1, max_depth)
+            if ok_l.any():
+                lp = np.nonzero(ok_l)[0]
+                ok_r = _eq_nonpos_interval(N_int[rem_pos[lp]], t_mid, t_hi, n, depth + 1, max_depth)
+                cert[rem_pos[lp[ok_r]]] = True
+    return cert
 
-    raw_rows = packed.view(np.uint8).reshape(-1, 8)[:, :n]
-    N_int = ((raw_rows[:, :, None] >> np.arange(n)) & 1).astype(np.int64)
-    eye = np.eye(n, dtype=np.int64)
-    A0_int = eye[None, :, :] + 3 * N_int
-    A0_f = A0_int.astype(np.float64)
 
-    try:
-        Yf = np.linalg.inv(A0_f)
-        cand = np.arange(B, dtype=np.int64)
-    except np.linalg.LinAlgError:
-        cand_list = []
-        Y_list = []
-        for ii in range(B):
-            try:
-                Y_list.append(np.linalg.inv(A0_f[ii]))
-                cand_list.append(ii)
-            except np.linalg.LinAlgError:
-                pass
-        if not cand_list:
-            return certified
-        cand = np.array(cand_list, dtype=np.int64)
-        Yf = np.stack(Y_list, axis=0)
-        A0_int = A0_int[cand]
-        N_int = N_int[cand]
-
-    # Quick filter: only keep graphs with some negative entry in Yf @ 1
-    y0_f = np.sum(Yf, axis=2)
-    neg = np.min(y0_f, axis=1) < -1e-6
-    if not neg.any():
-        return certified
-    cand = cand[neg]
-    Yf = Yf[neg]
-    A0_int = A0_int[neg]
-    N_int = N_int[neg]
-
-    Y_int = np.rint(Yf * float(M)).astype(np.int64)
-    safe_Y = np.max(np.abs(Y_int), axis=(1, 2)) <= (1 << 18)
-    if not safe_Y.any():
-        return certified
-    cand = cand[safe_Y]
-    Y_int = Y_int[safe_Y]
-    A0_int = A0_int[safe_Y]
-    N_int = N_int[safe_Y]
-
-    # Exact int64 bounds: |Y_int @ A0_int| <= 24 * 2^18 < 2^23
-    YA = np.einsum("bik,bkj->bij", Y_int, A0_int)
-    E_int = np.abs(M * eye[None, :, :] - YA)
-    ok_E = np.max(E_int, axis=(1, 2)) < (1 << 14)
-    if not ok_E.any():
-        return certified
-    cand = cand[ok_E]
-    Y_int = Y_int[ok_E]
-    N_int = N_int[ok_E]
-    E_int = E_int[ok_E]
-
-    P_int = np.einsum("bik,bkj->bij", np.abs(Y_int), N_int)
-    H_int = Q * E_int + P_num * P_int  # exact int64: Q<=2^16, E<2^14, P_num<=2^10, P<=2^21 => H < 2^32
-    alpha_num = np.max(np.sum(H_int, axis=2), axis=1)  # < 2^32
-    y0_M = np.sum(Y_int, axis=2)  # |y0_M| <= 8 * 2^18 = 2^21
-    min_y0 = np.min(y0_M, axis=1)
-    # err_num = max_r (H_int @ |y0_M|)_r < 8 * 2^29 * 2^21 = 2^53 << 2^63
-    err_num = np.max(np.einsum("bij,bj->bi", H_int, np.abs(y0_M)), axis=1)
-    ok = (alpha_num < QM) & (min_y0 < 0) & ((QM - alpha_num) * (-min_y0) > err_num)
-    certified[cand[ok]] = True
-    return certified
-
-    certified[cand[ok]] = True
-    return certified
-
+def batch_certify_eq_nonpos_int(packed, n, rho, max_depth=3):
+    B = len(packed)
+    if B == 0:
+        return np.zeros(0, dtype=bool)
+    raw = packed.view(np.uint8).reshape(-1, 8)[:, :n]
+    N_int = ((raw[:, :, None] >> np.arange(n)) & 1).astype(np.int64)
+    return _eq_nonpos_interval(N_int, F(3) - rho, F(3) + rho, n, 0, max_depth)
 
 
 # ============================================================================
@@ -557,7 +586,7 @@ def verify_legal_box(rho):
     s_lo = F(3) - rho
     t_lo = F(3) - rho
     assert s_lo > 0 and t_lo > 2 and s_lo * (t_lo - 2) - 1 > 0
-    log(f"[legal] Box |s-3|<=1/{rho.denominator}, |t-3|<=1/{rho.denominator} strictly inside legal CTLN range")
+    log(f"[legal] Box |s-3|<={rho}, |t-3|<={rho} strictly inside legal CTLN range")
 
 
 def verify_nine_witness_on_square(rho):
@@ -586,7 +615,7 @@ def verify_nine_witness_on_square(rho):
         Hh = hurwitz_poly_in_s(alpha, beta, h)
         assert poly_strictly_positive_on(Hh, s_prime_lo, s_prime_hi)
     log(
-        f"[witness n=9] Certified strictly positive & Hurwitz-stable everywhere on |s-3|,|t-3|<=1/{rho.denominator}"
+        f"[witness n=9] Certified strictly positive & Hurwitz-stable everywhere on |s-3|,|t-3|<={rho}"
     )
 
 
@@ -967,6 +996,8 @@ PATTERNS_N = {
     7: (1 + ((np.arange(128, dtype=np.uint16)[:, None] >> np.arange(7)) & 1)).astype(np.float32),
     8: (1 + ((np.arange(256, dtype=np.uint16)[:, None] >> np.arange(8)) & 1)).astype(np.float32),
 }
+PATTERNS_F32 = {n_: arr.astype(np.float32) for n_, arr in PATTERNS_N.items()}
+PATTERNS_N01_F32 = {n_: (arr - 1.0).astype(np.float32) for n_, arr in PATTERNS_N.items()}
 
 
 @lru_cache(None)
@@ -999,82 +1030,478 @@ def budget_table_v(k, i, d):
     )
 
 
+CENTER_CACHE = {}
+AB_CACHE = {}
+CENTER_SCALE = 64
+MID_SCALE = 256
+
+
+def _get_centered_constants(n, max_L, max_rp, rho, S=CENTER_SCALE):
+    key = (n, max_L, max_rp, rho, S)
+    cached = CENTER_CACHE.get(key)
+    if cached is not None:
+        return cached
+    t_min = F(3) - rho
+    s_lo = (F(3) - rho) ** 2 / (F(3) + rho)
+    s_hi = F(3) + rho
+    s_mid = (s_lo + s_hi) / 2
+    s_rad = (s_hi - s_lo) / 2
+    ds_t = max(abs(t_min - s_lo), abs(s_hi - t_min))
+    # Schur bound depends only on ||N||_F^2 = L <= max_L, and |u_2| = rp <= max_rp.
+    U = exact_cauchy_U(n, max_L)
+    U[2] = min(U[2], max_rp)
+    C_int = [S]
+    D_int = [0]
+    E_int = [0]
+    for m in range(1, n + 1):
+        tm = t_min ** (m - 1)
+        cm = s_mid * tm
+        cs = cm * S
+        ci = round(cs)
+        dm_s = s_rad * tm * S + abs(cs - ci)
+        em_s = ds_t * tm * U[m] * S
+        C_int.append(int(ci))
+        D_int.append(math.ceil(dm_s))
+        E_int.append(math.ceil(em_s))
+        assert F(D_int[-1], S) >= s_rad * tm + abs(cm - F(ci, S))
+        assert F(E_int[-1], S) >= ds_t * tm * U[m]
+    val = (C_int, D_int, E_int)
+    CENTER_CACHE[key] = val
+    return val
+
+
+def _make_ab_tables(n, rho, s_lo_f, s_hi_f, S):
+    key = (n, rho, s_lo_f, s_hi_f, S)
+    cached = AB_CACHE.get(key)
+    if cached is not None:
+        return cached
+    t_min = F(3) - rho
+    s_mid = (s_lo_f + s_hi_f) / 2
+    s_rad = (s_hi_f - s_lo_f) / 2
+    tp = [F(1)]
+    for _ in range(n):
+        tp.append(tp[-1] * t_min)
+    Wa = np.zeros((n + 1, n + 1), dtype=np.int64)
+    Ea = np.zeros((n + 1, n + 1), dtype=np.int64)
+    Wb = np.zeros((n + 1, n), dtype=np.int64)
+    Eb = np.zeros((n + 1, n), dtype=np.int64)
+    for k in range(n + 1):
+        for j in range(k + 1):
+            ws = comb(n - j, k - j) * tp[j] * S
+            wi = round(ws)
+            err = abs(ws - wi)
+            Wa[k, j] = int(wi)
+            Ea[k, j] = int(-(-err.numerator // err.denominator)) if err else 0
+        for j in range(k):
+            wb_raw = comb(n - 1 - j, k - 1 - j) * tp[j]
+            ws = s_mid * wb_raw * S
+            wi = round(ws)
+            err = abs(ws - wi) + s_rad * abs(wb_raw) * S
+            Wb[k, j] = int(wi)
+            Eb[k, j] = int(-(-err.numerator // err.denominator)) if err else 0
+    assert (
+        max(
+            int(np.max(np.abs(Wa))),
+            int(np.max(Ea)),
+            int(np.max(np.abs(Wb))),
+            int(np.max(Eb)),
+        )
+        < (1 << 28)
+    )
+    val = (Wa, Ea, Wb, Eb)
+    AB_CACHE[key] = val
+    return val
+
+
+def _batch_uv_newton_f32(packed, b_mat, n):
+    """Exact U[0..n], V[0..n-1] for loopless binary N (n <= 8) via float32 Newton identities
+    and v_{m-1} = b_m - u_m. Since max row sum of loopless N is <= 7, every partial sum in
+    N^2..N^4 and tr(N^k) (k <= 8) is a non-negative integer <= 8 * 7^7 = 6,588,344 < 2^23,
+    hence bit-for-bit exact in IEEE-754 float32 (24-bit mantissa)."""
+    assert n <= 8
+    B = len(packed)
+    N = PATTERNS_N01_F32[n][packed.view(np.uint8).reshape(-1, 8)[:, :n]]
+    U = np.zeros((B, n + 1), dtype=np.int64)
+    U[:, 0] = 1
+    S = N @ N
+    tr2 = np.einsum("bii->b", S).astype(np.int64)
+    assert np.all(tr2 % 2 == 0)
+    U[:, 2] = -(tr2 // 2)
+    C = S @ N
+    tr3 = np.einsum("bii->b", C).astype(np.int64)
+    assert np.all(tr3 % 3 == 0)
+    powers = [None, np.zeros(B, np.int64), tr2, tr3]
+    U[:, 3] = tr3 // 3
+    Ft = None
+    for k in range(4, n + 1):
+        if k == 4:
+            pk = np.einsum("bij,bji->b", S, S).astype(np.int64)
+        elif k == 5:
+            pk = np.einsum("bij,bji->b", C, S).astype(np.int64)
+        elif k == 6:
+            pk = np.einsum("bij,bji->b", C, C).astype(np.int64)
+        elif k == 7:
+            Ft = S @ S
+            pk = np.einsum("bij,bji->b", Ft, C).astype(np.int64)
+        else:
+            pk = np.einsum("bij,bji->b", Ft, Ft).astype(np.int64)
+        assert np.all((pk >= 0) & (pk < (1 << 23)))
+        powers.append(pk)
+        num = np.zeros(B, dtype=np.int64)
+        for j in range(1, k + 1):
+            num += (1 if (j & 1) else -1) * U[:, k - j] * powers[j]
+        assert np.all(num % k == 0)
+        U[:, k] = num // k
+    V = b_mat[:, 1 : n + 1] - U[:, 1 : n + 1]
+    safe = (np.max(np.abs(U), axis=1) < (1 << 30)) & (np.max(np.abs(V), axis=1) < (1 << 30))
+    return U, V, safe
+
+
+def _certify_c_mat_int(c_mid, c_rad, n, check_neg_c=True):
+    """Exact int64 positivity-fail + Krawczyk/Rump + Bareiss certification for |S*c_k - c_mid| <= c_rad."""
+    B = len(c_mid)
+    certified = np.zeros(B, dtype=bool)
+    if B == 0:
+        return certified
+    if check_neg_c:
+        certified |= np.any((c_mid[:, 1:] + c_rad[:, 1:]) <= 0, axis=1)
+    c_ok = (np.max(np.abs(c_mid), axis=1) < (1 << 32)) & (np.max(c_rad, axis=1) < (1 << 32))
+    remaining = np.nonzero((~certified) & c_ok)[0]
+    h_order = (n - 1, n - 2, 4, 5, 3, 2) if n == 8 else tuple(range(2, n))
+    for h in h_order:
+        if h < 2 or h >= n or len(remaining) == 0:
+            continue
+        Cs = c_mid[remaining]
+        Rs = c_rad[remaining]
+        m = len(remaining)
+        A_int = np.zeros((m, h, h), dtype=np.int64)
+        R_int = np.zeros((m, h, h), dtype=np.int64)
+        for i in range(h):
+            for j in range(h):
+                idx = 2 * j + 1 - i
+                if 0 <= idx <= n:
+                    A_int[:, i, j] = Cs[:, idx]
+                    R_int[:, i, j] = Rs[:, idx]
+        A_f = A_int.astype(np.float64)
+        dets = np.linalg.det(A_f)
+        neg = np.nonzero(dets < 0.0)[0]
+        if len(neg) == 0:
+            continue
+        Ac_f = A_f[neg]
+        Ac = A_int[neg]
+        Rc = R_int[neg]
+        try:
+            Yf = np.linalg.inv(Ac_f)
+        except np.linalg.LinAlgError:
+            ok_i = []
+            Yl = []
+            for ii in range(len(neg)):
+                try:
+                    Yl.append(np.linalg.inv(Ac_f[ii]))
+                    ok_i.append(ii)
+                except np.linalg.LinAlgError:
+                    pass
+            if not ok_i:
+                continue
+            ok_i = np.array(ok_i, dtype=np.int64)
+            neg = neg[ok_i]
+            Ac = Ac[ok_i]
+            Rc = Rc[ok_i]
+            Yf = np.stack(Yl, axis=0)
+        Mf = np.abs(Yf) @ Rc.astype(np.float64)
+        inf_norm = np.max(np.sum(Mf, axis=2), axis=1)
+        good = inf_norm < 0.99
+        vf = np.ones((len(neg), h), dtype=np.float64)
+        need_pi = np.nonzero(~good)[0]
+        if len(need_pi) > 0:
+            Mf_p = Mf[need_pi]
+            vp = np.ones((len(need_pi), h), dtype=np.float64)
+            for _ in range(8):
+                vp = np.einsum("bij,bj->bi", Mf_p, vp) + 1e-12
+                vp /= np.max(vp, axis=1, keepdims=True)
+            good[need_pi] = np.max(np.einsum("bij,bj->bi", Mf_p, vp) / vp, axis=1) < 0.99
+            vf[need_pi] = vp
+        if not good.any():
+            continue
+        neg = neg[good]
+        Ac = Ac[good]
+        Rc = Rc[good]
+        Yf = Yf[good]
+        v_int = np.maximum(1, np.rint(vf[good] * 256.0).astype(np.int64))
+        row_max_Y = np.max(np.abs(Yf), axis=2)
+        with np.errstate(divide="ignore"):
+            shifts = np.clip(
+                np.floor(17.0 - np.log2(np.maximum(row_max_Y, 1e-30))).astype(np.int64), 0, 42
+            )
+        M_arr = (1 << shifts).astype(np.int64)
+        Y_int = np.rint(Yf * M_arr[:, :, None].astype(np.float64)).astype(np.int64)
+        safe = (np.max(np.abs(Y_int), axis=(1, 2)) <= (1 << 18)) & (
+            np.max(M_arr, axis=1) < (1 << 44)
+        )
+        if not safe.any():
+            continue
+        neg = neg[safe]
+        Ac = Ac[safe]
+        Rc = Rc[safe]
+        M_arr = M_arr[safe]
+        Y_int = Y_int[safe]
+        v_int = v_int[safe]
+        # |Y_int| <= 2^18, |Ac| < 2^32, h <= 7 => |YA| < 7*2^50 < 2^53 << 2^63
+        YA = np.einsum("bik,bkj->bij", Y_int, Ac)
+        eye = np.eye(h, dtype=np.int64)[None, :, :]
+        E_int = np.abs(M_arr[:, :, None] * eye - YA)
+        YR = np.einsum("bik,bkj->bij", np.abs(Y_int), Rc)
+        ok_e = (np.max(E_int, axis=(1, 2)) < (1 << 49)) & (np.max(YR, axis=(1, 2)) < (1 << 49))
+        if not ok_e.any():
+            continue
+        neg = neg[ok_e]
+        Ac = Ac[ok_e]
+        M_arr = M_arr[ok_e]
+        E_int = E_int[ok_e]
+        YR = YR[ok_e]
+        v_int = v_int[ok_e]
+        # E_int + YR < 2^50, v_int <= 256, h <= 7 => lhs < 2^61 << 2^63; rhs < 2^52
+        lhs = np.einsum("bij,bj->bi", E_int + YR, v_int)
+        rhs = M_arr * v_int
+        ok_rump = np.all(lhs < rhs, axis=1)
+        if not ok_rump.any():
+            continue
+        newly = []
+        for pos in np.nonzero(ok_rump)[0].tolist():
+            if bareiss_det_int(Ac[pos].tolist()) < 0:
+                certified[remaining[neg[pos]]] = True
+                newly.append(neg[pos])
+        if newly:
+            kp = np.ones(len(remaining), dtype=bool)
+            kp[newly] = False
+            remaining = remaining[kp]
+    return certified
+
+
+def exact_rouche_int(cm_row, cr_row, n, d_list=(256,)):
+    """100% exact arbitrary-precision integer verification of Rouche's theorem on
+    D(z0, r) strictly inside {Re(z) > 0}, given |S*c_k - cm_row[k]| <= cr_row[k]
+    with S = cm_row[0] > 0 and cr_row[0] == 0. Pure Python int (zero Fraction/gcd)."""
+    S = int(cm_row[0])
+    assert S > 0 and int(cr_row[0]) == 0
+    cm_i = [int(x) for x in cm_row]
+    cr_i = [int(x) for x in cr_row]
+    roots = np.roots([float(x) for x in cm_i])
+    unstable = [z for z in roots if z.real > 1e-8 and z.imag >= -1e-9]
+    if not unstable:
+        return False
+    unstable.sort(key=lambda z: -z.real)
+    for D in d_list:
+        Dk = [1]
+        for _ in range(n):
+            Dk.append(Dk[-1] * D)
+        for z_f in unstable[:3]:
+            u = max(1, int(round(z_f.real * D)))
+            v = int(round(z_f.imag * D))
+            zp_re = [1]
+            zp_im = [0]
+            for _ in range(n):
+                zp_re.append(zp_re[-1] * u - zp_im[-1] * v)
+                zp_im.append(zp_re[-2] * v + zp_im[-1] * u)
+            a_lo = []
+            a_hi = []
+            for m in range(n + 1):
+                re_m = 0
+                im_m = 0
+                for k in range(n + 1 - m):
+                    c_km = cm_i[k] * Dk[k] * comb(n - k, m)
+                    p = n - k - m
+                    re_m += c_km * zp_re[p]
+                    im_m += c_km * zp_im[p]
+                sq = re_m * re_m + im_m * im_m
+                lo_m = math.isqrt(sq)
+                hi_m = lo_m if lo_m * lo_m == sq else lo_m + 1
+                a_lo.append(lo_m)
+                a_hi.append(hi_m)
+            zsq = u * u + v * v
+            z0_lo = math.isqrt(zsq)
+            z0_hi = z0_lo if z0_lo * z0_lo == zsq else z0_lo + 1
+            for num in (95, 75, 50, 30, 15, 6, 2):
+                r_num = u * num
+                assert 0 < r_num < 100 * u
+                Z_num = 100 * z0_hi + r_num
+                rp = [1]
+                hp = [1]
+                zp_abs = [1]
+                for _ in range(n):
+                    rp.append(rp[-1] * r_num)
+                    hp.append(hp[-1] * 100)
+                    zp_abs.append(zp_abs[-1] * Z_num)
+                err = 0
+                for k in range(1, n + 1):
+                    if cr_i[k]:
+                        err += cr_i[k] * Dk[k] * zp_abs[n - k] * hp[k]
+                terms_hi = [a_hi[j] * rp[j] * hp[n - j] for j in range(n + 1)]
+                tot_hi = sum(terms_hi)
+                for m in (1, 2):
+                    dom = a_lo[m] * rp[m] * hp[n - m]
+                    if dom > (tot_hi - terms_hi[m]) + err:
+                        return True
+    return False
+
+
+def _batch_certify_mid_plus_rouche(packed, b_mat, n, rho, S=MID_SCALE, max_depth=4):
+    B = len(packed)
+    cert = np.zeros(B, dtype=bool)
+    if B == 0:
+        return cert
+    U, V, safe = _batch_uv_newton_f32(packed, b_mat, n)
+    s_idx = np.nonzero(safe)[0]
+    if len(s_idx) == 0:
+        return cert
+    t_min = F(3) - rho
+    s_lo = t_min ** 2 / (F(3) + rho)
+    s_hi = F(3) + rho
+
+    # Step 1: depth-0 exact int64 Hurwitz Rump at (s_mid, t_min)
+    Wa, Ea, Wb, Eb = _make_ab_tables(n, rho, s_lo, s_hi, S)
+    cm = U[s_idx] @ Wa.T + V[s_idx] @ Wb.T
+    cr = np.abs(U[s_idx]) @ Ea.T + np.abs(V[s_idx]) @ Eb.T
+    ok0 = _certify_c_mat_int(cm, cr, n, check_neg_c=True)
+    cert[s_idx[ok0]] = True
+    rem_pos = np.nonzero(~ok0)[0]
+    if len(rem_pos) == 0:
+        return cert
+
+    # Step 2: exact pure-int Rouche (D=256) directly on depth-0 (cm, cr)
+    still = []
+    for rp in rem_pos.tolist():
+        if exact_rouche_int(cm[rp], cr[rp], n, d_list=(256,)):
+            cert[s_idx[rp]] = True
+        else:
+            still.append(rp)
+    if not still:
+        return cert
+
+    # Step 3: recursive exact int64 Hurwitz Rump (depths 1..max_depth)
+    still_arr = np.array(still, dtype=np.int64)
+    still_idx = s_idx[still_arr]
+
+    def _sub(idxs, a, b, depth):
+        if len(idxs) == 0:
+            return np.zeros(0, dtype=bool)
+        Wa_, Ea_, Wb_, Eb_ = _make_ab_tables(n, rho, a, b, S)
+        ok = _certify_c_mat_int(
+            U[idxs] @ Wa_.T + V[idxs] @ Wb_.T,
+            np.abs(U[idxs]) @ Ea_.T + np.abs(V[idxs]) @ Eb_.T,
+            n,
+            check_neg_c=True,
+        )
+        if depth < max_depth and (~ok).any():
+            m = (a + b) / 2
+            rp_ = np.nonzero(~ok)[0]
+            ri_ = idxs[rp_]
+            ok_l = _sub(ri_, a, m, depth + 1)
+            if ok_l.any():
+                lp = np.nonzero(ok_l)[0]
+                ok_r = _sub(ri_[lp], m, b, depth + 1)
+                ok[rp_[lp[ok_r]]] = True
+        return ok
+
+    m_s = (s_lo + s_hi) / 2
+    ok_l = _sub(still_idx, s_lo, m_s, 1)
+    if ok_l.any():
+        lp = np.nonzero(ok_l)[0]
+        ok_r = _sub(still_idx[lp], m_s, s_hi, 1)
+        win = lp[ok_r]
+        cert[still_idx[win]] = True
+
+    # Step 4: finer pure-int Rouche (D=4096, 65536) on any remaining depth-0 survivors
+    final_pos = np.nonzero(~cert[s_idx])[0]
+    for rp in final_pos.tolist():
+        if exact_rouche_int(cm[rp], cr[rp], n, d_list=(4096, 65536)):
+            cert[s_idx[rp]] = True
+    return cert
+
+
 def check_vec_batch(packed, weight, reciprocal, walks_cycles, n, D_int, E_int, rho, survivors):
-    """Exact-integer vectorized filter + exact-int64 Krawczyk/Rump Hurwitz certification
-    for n in {7, 8} across B_rho.
-    Returns (surviving_packed) that still require `exact_exclude_graph_on_box` (typically < 0.01%).
+    """Exact vectorized filter + centered (s_mid, t_min) exact-int64 Krawczyk/Rump Hurwitz +
+    adaptive bisection equilibrium non-positivity + Newton float32 mid-box Hurwitz + pure-int
+    Rouche certification for n in {7, 8} across B_rho.
+    Returns surviving packed digraphs that still require `exact_exclude_graph_on_box`.
     """
-    S = RUMP_SCALE
-    mats = PATTERNS_N[n][packed.view(np.uint8).reshape(-1, 8)[:, :n]]
+    S = CENTER_SCALE
+    max_L = int(np.max(weight - reciprocal)) if len(weight) else 0
+    max_rp = int(np.max(reciprocal)) if len(reciprocal) else 0
+    C_int, D_c, E_c = _get_centered_constants(n, max_L, max_rp, rho, S)
+    # Exact float32 M = J + N for k = 4..6 when n <= 8 and max_L <= 21:
+    # ||M||_F^2 = n^2 + 3*L <= 64 + 63 = 127 => tr(M^6) <= 127^3 = 2,048,383 < 2^24 (bit-exact in float32).
+    use_f32 = n <= 8 and max_L <= 21
+    mats = (PATTERNS_F32 if use_f32 else PATTERNS_N)[n][
+        packed.view(np.uint8).reshape(-1, 8)[:, :n]
+    ]
     square = mats @ mats
     m3 = walks_cycles.astype(np.int64) - n * reciprocal
-    weight = weight.astype(np.int64)
-
-    def trace_product(a, b):
-        return np.einsum("bij,bji->b", a, b, dtype=np.float64).astype(np.int64)
-
-    m2p = n * n + 2 * weight
-    m3p = n * m2p + n * weight + 3 * m3
+    weight_i = weight.astype(np.int64)
+    m2p = n * n + 2 * weight_i
+    m3p = n * m2p + n * weight_i + 3 * m3
     classes = [
         np.ones(len(mats), np.int64),
         np.full(len(mats), n, np.int64),
-        -weight,
+        -weight_i,
         m3,
     ]
     powers = [None, classes[1], m2p, m3p]
 
-    # Exact integer c_k(3, 3) and exact integer radius numerator r_k (so |dc_k| <= r_k / S)
     c_int_list = []
     r_num_list = []
     for k in range(4):
-        ck = np.full(len(mats), comb(n, k), dtype=np.int64)
+        ck = np.full(len(mats), comb(n, k) * S, dtype=np.int64)
         rk = np.zeros(len(mats), dtype=np.int64)
         for m in range(1, k + 1):
             w = comb(n - m, k - m)
             bm = classes[m]
-            ck += w * (3**m) * bm
-            rk += w * (D_int[m] * np.abs(bm) + E_int[m])
+            ck += w * C_int[m] * bm
+            rk += w * (D_c[m] * np.abs(bm) + E_c[m])
         c_int_list.append(ck)
         r_num_list.append(rk)
 
     cube = fourth = None
     even_deg = n // 2
     odd_deg = (n - 1) // 2
+    invS = 1.0 / float(S)
     for k in range(4, n + 1):
         if k == 4:
-            power = trace_product(square, square)
+            power = np.einsum("bij,bji->b", square, square).astype(np.int64)
         elif k == 5:
             cube = square @ mats
-            power = trace_product(cube, square)
+            power = np.einsum("bij,bji->b", cube, square).astype(np.int64)
         elif k == 6:
-            power = trace_product(cube, cube)
+            power = np.einsum("bij,bji->b", cube, cube).astype(np.int64)
         elif k == 7:
+            if use_f32:
+                square = square.astype(np.float64)
+                cube = cube.astype(np.float64)
             fourth = square @ square
-            power = trace_product(fourth, cube)
+            power = np.einsum("bij,bji->b", fourth, cube).astype(np.int64)
         else:
-            power = trace_product(fourth, fourth)
+            power = np.einsum("bij,bji->b", fourth, fourth).astype(np.int64)
         powers.append(power)
         num = sum((1 if j % 2 else -1) * classes[k - j] * powers[j] for j in range(1, k + 1))
         assert np.all(num % k == 0)
         classes.append(num // k)
 
-        ck = np.full(len(mats), comb(n, k), dtype=np.int64)
+        ck = np.full(len(mats), comb(n, k) * S, dtype=np.int64)
         rk = np.zeros(len(mats), dtype=np.int64)
         for m in range(1, k + 1):
             w = comb(n - m, k - m)
             bm = classes[m]
-            ck += w * (3**m) * bm
-            rk += w * (D_int[m] * np.abs(bm) + E_int[m])
+            ck += w * C_int[m] * bm
+            rk += w * (D_c[m] * np.abs(bm) + E_c[m])
         c_int_list.append(ck)
         r_num_list.append(rk)
 
-        # Outward-sound positivity + Maclaurin check (exact integer / outward float64)
-        good = (S * ck + rk) > 0
-        c_lo_f = (ck - rk / float(S)) * (1.0 - 1e-12) - 1e-6
-        c1_lo_f = np.maximum(1.0, (c_int_list[1] - r_num_list[1] / float(S)) - 1e-6)
-        c1_hi_f = (c_int_list[1] + r_num_list[1] / float(S)) + 1e-6
-        c2_hi_f = (c_int_list[2] + r_num_list[2] / float(S)) + 1e-6
-        c3_hi_f = (c_int_list[3] + r_num_list[3] / float(S)) + 1e-6
+        good = (ck + rk) > 0
+        c_lo_f = (ck - rk) * invS * (1.0 - 1e-12) - 1e-6
+        c1_lo_f = np.maximum(1.0, (c_int_list[1] - r_num_list[1]) * invS - 1e-6)
+        c1_hi_f = (c_int_list[1] + r_num_list[1]) * invS + 1e-6
+        c2_hi_f = (c_int_list[2] + r_num_list[2]) * invS + 1e-6
+        c3_hi_f = (c_int_list[3] + r_num_list[3]) * invS + 1e-6
         if k % 2 == 0:
             j = k // 2
             hi_b = comb(even_deg, j) * ((c2_hi_f / float(even_deg)) ** j) * (1.0 + 1e-9)
@@ -1085,9 +1512,9 @@ def check_vec_batch(packed, weight, reciprocal, walks_cycles, n, D_int, E_int, r
             good &= c_lo_f <= hi_b
 
         if k == 5:
-            c3_lo_p = np.maximum(0.0, (c_int_list[3] - r_num_list[3] / float(S)) - 1e-6)
-            c4_lo_p = np.maximum(0.0, (c_int_list[4] - r_num_list[4] / float(S)) - 1e-6)
-            c5_hi_f = (ck + rk / float(S)) + 1e-6
+            c3_lo_p = np.maximum(0.0, (c_int_list[3] - r_num_list[3]) * invS - 1e-6)
+            c4_lo_p = np.maximum(0.0, (c_int_list[4] - r_num_list[4]) * invS - 1e-6)
+            c5_hi_f = (ck + rk) * invS + 1e-6
             h3_hi = c3_hi_f * c1_hi_f * c2_hi_f - c3_lo_p * c3_lo_p - (c1_lo_f * c1_lo_f) * c4_lo_p + c1_hi_f * c5_hi_f
             good &= h3_hi > 0.0
 
@@ -1106,16 +1533,22 @@ def check_vec_batch(packed, weight, reciprocal, walks_cycles, n, D_int, E_int, r
         c_int_list = [val[good] for val in c_int_list]
         r_num_list = [val[good] for val in r_num_list]
 
-    # Exact-int64 Krawczyk/Rump + Bareiss Hurwitz certification on all surviving graphs in this batch!
     c_mat = np.stack(c_int_list, axis=1)
     r_mat = np.stack(r_num_list, axis=1)
-    cert = batch_certify_hurwitz_neg_int(c_mat, r_mat, n, S)
-    rem = packed[~cert]
+    cert = _certify_c_mat_int(c_mat, r_mat, n, check_neg_c=False)
+    rem_mask = ~cert
+    rem = packed[rem_mask]
     if len(rem) == 0:
         return None
-    # Exact-int64 Krawczyk equilibrium non-positivity certification on Hurwitz-passing graphs!
+    b_mat = np.stack(classes, axis=1)[rem_mask]
     cert_eq = batch_certify_eq_nonpos_int(rem, n, rho)
-    rem = rem[~cert_eq]
+    keep = ~cert_eq
+    rem = rem[keep]
+    b_mat = b_mat[keep]
+    if len(rem) == 0:
+        return None
+    cert_mid = _batch_certify_mid_plus_rouche(rem, b_mat, n, rho, S=MID_SCALE, max_depth=4)
+    rem = rem[~cert_mid]
     return rem if len(rem) > 0 else None
 
 
@@ -1298,24 +1731,38 @@ def exclude_n8_high_L(max_cost, rho):
     # Schur gives sum |lam_i|^2 <= ||N||_F^2 = L <= cost, hence
     # 0 <= 3*u_3 = tr(N^3) = sum lam_i^3 <= sum |lam_i|^3 <= (sum |lam_i|^2)^(3/2) <= cost^(3/2).
     b3_by_cost = {}
+    def _max_quad_on(a2, a1, a0, lo, hi):
+        vals = [a2 * lo * lo + a1 * lo + a0, a2 * hi * hi + a1 * hi + a0]
+        if a2 < 0:
+            x = -a1 / (2 * a2)
+            if lo < x < hi:
+                vals.append(a2 * x * x + a1 * x + a0)
+        return max(vals)
+
     for cost in range(19, max_cost + 1):
-        c2_max = 28 + 56 * s_hi - s_lo * t_min * cost
-        assert c2_max > 0
-        u2_max = cost // 3
+        # Exact piecewise-quadratic upper bound on c_1(s')*c_2(s') - c_3(s') over [s_lo, s_hi]
+        # using u_2 = -rp with 0 <= rp <= min(cost - 19, cost // 3) and 0 <= u_3 <= floor(cost^(3/2)/3).
+        max_rp = min(cost - 19, cost // 3)
         u3_max = math.isqrt(cost**3) // 3
         assert (u3_max + 1) ** 2 * 9 > cost**3
-        c3_base_lo = (
-            56
-            + 168 * s_lo
-            - 6 * s_hi * t_min * cost
-            - 6 * ds_t * t_min * u2_max
-            - ds_t * (t_min**2) * u3_max
-        )
-        rhs = c1_max * c2_max - c3_base_lo
-        assert rhs > 0
-        denom = s_lo * (t_min**2)
-        b3_max = math.floor(rhs / denom)
-        assert denom * (b3_max + 1) > rhs
+
+        def _f_max(cand_b3):
+            a2 = 8 * (56 - t_min * cost)
+            a1 = 8 * 28 + 8 * (56 - t_min * cost) - (168 - 6 * t_min * cost + (t_min**2) * cand_b3)
+            a0 = 8 * 28 - 56
+            # On [s_lo, t_min]: t_min - s' >= 0, so rp=0 and u_3=0 maximize c_1*c_2 - c_3.
+            m1 = _max_quad_on(a2, a1, a0, s_lo, t_min)
+            # On [t_min, s_hi]: s' - t_min >= 0, so rp=max_rp and u_3=u3_max maximize c_1*c_2 - c_3.
+            b2 = a2 + 8 * t_min * max_rp
+            b1 = a1 + (2 - 8 * t_min) * t_min * max_rp + (t_min**2) * u3_max
+            b0 = a0 - 2 * (t_min**2) * max_rp - (t_min**3) * u3_max
+            m2 = _max_quad_on(b2, b1, b0, t_min, s_hi)
+            return max(m1, m2)
+
+        b3_max = 60
+        while b3_max >= 0 and _f_max(b3_max) <= 0:
+            b3_max -= 1
+        assert _f_max(b3_max + 1) <= 0
         b3_by_cost[cost] = b3_max
     log(f"[n=8 L=19..{max_cost}] Exact b_3 upper bounds: {b3_by_cost}")
 
@@ -1508,15 +1955,34 @@ def main():
     s_lo = (F(3) - RHO) ** 2 / (F(3) + RHO)
     s_hi = F(3) + RHO
     assert 21 * (1 + 2 * s_hi) - t_min * s_lo * 17 < 0
-    # Exact c_2 upper bound for n = 8 on B_rho: 28*(1 + 2*s_hi) - t_min*s_lo*22 < 0 => cost <= 21
-    assert 28 * (1 + 2 * s_hi) - t_min * s_lo * 22 < 0
+    # Exact affine-in-s' c_2 upper bound for n = 8 on B_rho:
+    #   c_2(s', t_min) = 28 + (56 - t_min*cost)*s' - (t_min - s')*t_min*rp,  0 <= rp <= cost // 3.
+    # Verify c_2 < 0 at both endpoints for cost = 22 and strictly decreasing slope in cost for all cost >= 22.
+    assert 28 + (56 - t_min * 22) * s_lo < 0
+    assert 28 + (56 - t_min * 22) * s_hi + (s_hi - t_min) * t_min * (22 // 3) < 0
+    assert -t_min * s_lo < 0 and -t_min * s_hi + (s_hi - t_min) * t_min / 3 < 0
     log("[n=8 cost>=22] Certified c_2(s', t_min) < 0 everywhere on B_rho")
+    # Runtime exactness cross-check of _batch_uv_newton_f32 on K_8 and an 8-cycle against faddeev_N_exact
+    _chk_graphs = [
+        tuple(255 ^ (1 << i) for i in range(8)),
+        tuple(1 << ((i + 1) % 8) for i in range(8)),
+    ]
+    _chk_pk = np.array([sum(ms[i] << (8 * i) for i in range(8)) for ms in _chk_graphs], dtype=np.uint64)
+    _chk_b = []
+    for _ms in _chk_graphs:
+        _ue, _ve, _, _ = faddeev_N_exact(_ms, 8)
+        _chk_b.append([1] + [_ue[m] + _ve[m - 1] for m in range(1, 9)])
+    _ut, _vt, _okt = _batch_uv_newton_f32(_chk_pk, np.array(_chk_b, dtype=np.int64), 8)
+    assert bool(_okt.all())
+    for _i, _ms in enumerate(_chk_graphs):
+        _ue, _ve, _, _ = faddeev_N_exact(_ms, 8)
+        assert _ut[_i].tolist() == _ue and _vt[_i].tolist() == _ve
     exclude_order_vectorized(7, 16, RHO)
     exclude_order_vectorized(8, 18, RHO)
     exclude_n8_high_L(21, RHO)
     log(
-        f"[DONE] Uniform 2D minimality n_min(eps, delta) = 9 certified on |s-3|,|t-3|<=1/{RHO.denominator} "
-        f"(with n=9 positive control certified on |s-3|,|t-3|<=1/{WITNESS_RHO.denominator}) "
+        f"[DONE] Uniform 2D minimality n_min(eps, delta) = 9 certified on |s-3|,|t-3|<={RHO} "
+        f"(with n=9 positive control certified on |s-3|,|t-3|<={WITNESS_RHO}) "
         f"in {time.perf_counter() - t_all:.2f}s"
     )
     print(json.dumps({"interval": ["9", "9"]}))
