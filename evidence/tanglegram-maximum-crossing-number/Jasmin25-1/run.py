@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact certificate for an explicit 34-leaf rooted binary tanglegram with crt(T) = 245.
+"""Exact certificate for an explicit 34-leaf rooted binary tanglegram with crt(T) = 246.
 
 Pure Python 3.12 stdlib, zero floats, zero external dependencies, zero assert
 statements (all checks use require(), active even under python3 -I -B -OO).
@@ -25,14 +25,14 @@ Method:
     2. Parses L and R, verifies both are rooted binary trees with exact leaf set
        0..33 (each occurring once), and builds exact integer factor tables from
        all C(34, 2) = 561 pairs (checking the pair sum equals 561).
-    3. Computes S = 71 exactly by variable elimination (max intermediate clique
+    3. Computes S = 69 exactly by variable elimination (max intermediate clique
        width = 6, so at most 2^6 = 64 states per step, exact Python int).
     4. Traces back a maximizing assignment s*, flips the corresponding tree nodes,
        counts leaf inversions directly in O(n^2), and checks the direct crossing
-       count equals exactly (561 - 71) // 2 = 245.
+       count equals exactly (561 - 69) // 2 = 246.
     5. Runs an independent consistency check directly counting agreements minus
        inversions for the recovered reference-flipped trees, and checks that
-       no single-vertex flip reduces crossings below 245.
+       no single-vertex flip reduces crossings below 246.
 """
 import json
 import random
@@ -40,15 +40,15 @@ import sys
 import time
 
 N_LEAVES = 34
-EXPECTED_S = 71
-EXPECTED_CRT = 245
+EXPECTED_S = 69
+EXPECTED_CRT = 246
 
 # 34-leaf tanglegram obtained by grafting leaves 32 and 33 onto the 32-leaf
 # Walsh tanglegram of PR #1235 (markdaviswork-code-1):
 #   - On L: leaf 32 grafted onto 30, leaf 33 grafted onto 8.
-#   - On R: cherry (3, 21) becomes ((3, 32), (21, 33)).
+#   - On R: cherry (3, 21) becomes ((3, 32), (21, 33)), and leaves 0 <-> 8 are swapped.
 TREE_L = (((((0, 1), (2, 3)), ((4, 5), (6, 7))), ((((8, 33), 9), (10, 11)), ((12, 13), (14, 15)))), ((((16, 17), (18, 19)), ((20, 21), (22, 23))), (((24, 25), (26, 27)), ((28, 29), ((30, 32), 31)))))
-TREE_R = (((((0, 16), (8, 24)), ((4, 28), (12, 20))), (((2, 18), (14, 30)), ((6, 26), (10, 22)))), ((((1, 23), (9, 31)), ((7, 25), (15, 17))), ((((3, 32), (21, 33)), (13, 27)), ((5, 29), (11, 19)))))
+TREE_R = (((((8, 16), (0, 24)), ((4, 28), (12, 20))), (((2, 18), (14, 30)), ((6, 26), (10, 22)))), ((((1, 23), (9, 31)), ((7, 25), (15, 17))), ((((3, 32), (21, 33)), (13, 27)), ((5, 29), (11, 19)))))
 
 
 def require(cond, msg):
