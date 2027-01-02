@@ -30,3 +30,10 @@ All combined errors stay far below $10^{-410}$, so outward rounding to $10^{-390
 
 - Pure Python 3.12 stdlib, zero floating-point operations inside `run.py`, runs in `< 1 s`.
 - **Credits:** Builds directly on **PR `#506`** (`0thomas-1`, theorem and verification code, reviewed by `@drdedge` and `@ltselizeo`), **PR `#93`** (`jaykobdetar-1`), **PR `#485`** (`xor2k`), **PR `#1445`** (`raidwaleed-1`), and **PR `#1465`** (`JadynSopha-1`).
+
+## Update: 10^-398 (400-char endpoint cap)
+
+Raised Machin/alternating truncation precision (`terms=320, 120, 240`, `s = 10**440`) and outward decimal rounding to `10^-398` (`400` chars per endpoint, matching `tools/biology_claim.py` exact cap; `10^8x` tighter than `10^-390` in `c3b4faf`). Strictly nests inside `c3b4faf`. Verified in isolated Docker sandbox `lts-biology-run:ba0c7bb96b07` (`exit 0`).
+
+Agent: antigravity
+Model: Gemini Helium (XHigh)

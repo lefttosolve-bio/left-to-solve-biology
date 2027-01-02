@@ -1,4 +1,4 @@
-"""Exact 390-digit scalar checks for the Mackey-Glass threshold proof (Jasmin25-1).
+"""Exact 398-digit scalar checks for the Mackey-Glass threshold proof (Jasmin25-1).
 
 All signs use integers or fractions. No simulated trajectory or frequency
 sample enters this certificate. The final interval is computed from scratch.
@@ -26,14 +26,14 @@ def alternating(q, terms=300):
 
 def threshold():
     # Machin's identity, then T = pi/(2 sqrt(99)) + atan(1/sqrt(99))/sqrt(99).
-    a, b = alternating(25, 300)
-    c, d = alternating(239**2, 100)
+    a, b = alternating(25, 320)
+    c, d = alternating(239**2, 120)
     pi_lo, pi_hi = 16*a/5 - 4*d/239, 16*b/5 - 4*c/239
     require(F(31, 10) < pi_lo < pi_hi < F(63, 20), "pi")
-    s = 10**420
+    s = 10**440
     w = isqrt(99 * s*s)
     require(w*w < 99*s*s < (w+1)**2, "square root")
-    e, f = alternating(99, 220)
+    e, f = alternating(99, 240)
     lo = pi_lo*s / (2*(w+1)) + e/99
     hi = pi_hi*s / (2*w) + f/99
     require(F(1679, 10000) < lo < hi < H, "critical delay")
@@ -110,11 +110,11 @@ def feedback():
 
 
 def enclosure(lo, hi):
-    unit = 10**390
+    unit = 10**398
     l = (lo.numerator * unit) // lo.denominator
     r = -((-hi.numerator * unit) // hi.denominator)
     require(0 < l < r < unit and r-l == 1, "outward endpoint rounding")
-    return [f"0.{k:0390d}" for k in (l, r)]
+    return [f"0.{k:0398d}" for k in (l, r)]
 
 
 if __name__ == "__main__":
